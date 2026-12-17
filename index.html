@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
-  ระบบ: ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย (SBK) · SBK_Guard_Probation_v2.html · คู่กับ Code_Guard_Probation_v1.gs
+  ระบบ: ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย (SBK) · SBK_Guard_Probation_v3.html · คู่กับ Code_Guard_Probation_v1.gs
   PROJECT (ย่อ): ฟอร์ม 31 ข้อ 6 หมวด + แดชบอร์ด + รายงาน A4 ในไฟล์เดียว · เก็บใน Google Sheets หรือในเครื่อง · รายละเอียดใน PROJECT.md
+  v3 (17 ธ.ค. 2569): แยกสิทธิ์บนหน้าจอ ผู้ประเมิน = ดู/บันทึก · หัวหน้า = แก้ไข/ลบ/ส่งออก/สำรอง
   v2 (17 ธ.ค. 2569): ฝัง URL Apps Script, ซิงค์อัตโนมัติทุก 1 นาที, จำ PIN ผู้ประเมินได้, หน้าเข้าระบบและพื้นหลังเคลื่อนไหวชุดใหม่
   v1 (17 ธ.ค. 2569): เวอร์ชันแรก
   วิธีใช้: เปิดไฟล์ → ใส่ PIN ผู้ประเมิน → ข้อมูลบันทึกและดึงจาก Google Sheets อัตโนมัติ
@@ -104,7 +105,7 @@
   /* ===== จอเล็ก ===== */
   @media (max-width:1080px) { .kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } .formgrid { grid-template-columns:minmax(0,1fr); } .side { position:static; } }
   @media (max-width:760px) {
-    header.hero { padding-bottom:0; } .brand b { font-size:16px; } .brand { flex-basis:90px; } .brand span { display:none; }
+    header.hero { padding-bottom:0; } #connState[data-state=ok] span { display:none; } #connState[data-state=ok] { padding:4px 10px; } .brand b { font-size:16px; } .brand { flex-basis:90px; } .brand span { display:none; }
     nav.tabs { position:fixed; left:0; right:0; bottom:0; z-index:60; background:var(--card); border-top:1px solid var(--line); padding:4px 6px calc(4px + env(safe-area-inset-bottom)); gap:2px; } nav.tabs button { flex:1 1 0; min-width:0; flex-direction:column; gap:0; padding:5px 2px; font-size:12.5px; border-radius:12px; color:var(--muted); min-height:52px; line-height:1.4; } nav.tabs button.on { background:#1d4ed8; color:#fff; }
     main { padding-bottom:calc(84px + env(safe-area-inset-bottom)); } main.has-live { padding-bottom:calc(158px + env(safe-area-inset-bottom)); } #toastBox { bottom:calc(76px + env(safe-area-inset-bottom)); }
     .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .kpi b { font-size:27px; } .card { padding:15px; } .big { font-size:40px; }
@@ -197,6 +198,7 @@
     <div class="brand"><b>ประเมินทดลองงาน รปภ.</b><span data-org></span></div>
     <div class="hero-actions">
       <span id="connState" class="chip"><i></i><span>ในเครื่องนี้</span></span>
+      <button type="button" id="roleBadge" class="chip" hidden></button>
       <button type="button" id="queueBadge" class="chip" hidden></button>
       <button class="chip" id="btnTheme" type="button" aria-label="สลับธีมสว่าง/มืด">🌓</button>
     </div>
@@ -287,7 +289,8 @@
         <div><label for="fUrl">URL Web App</label><input id="fUrl" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><div class="err-msg" id="eUrl"></div></div>
         <div class="row"><button class="btn" id="btnUrl" type="button">บันทึกและเชื่อมต่อ</button><button class="btn ghost" id="btnUrlOff" type="button">กลับไปเก็บในเครื่อง</button></div></div>
       <div class="card stack"><h3>สถานะระบบ</h3><div class="tw" id="health"></div><div class="row"><button class="btn ghost" id="btnPing" type="button">ตรวจอีกครั้ง</button><button class="btn ghost" id="btnPin" type="button">ใส่ PIN</button><button class="btn" id="btnFlush" type="button">ส่งรายการที่รอ</button><button class="btn" id="btnMigrate" type="button" hidden></button></div><div id="queueList" class="stack" style="gap:8px"></div></div>
-      <div class="card stack"><h3>สำรองข้อมูล</h3><p class="small muted">ไฟล์สำรองมีผลประเมินรายบุคคล ควรเก็บในที่ที่จำกัดสิทธิ์</p><div class="row"><button class="btn ghost" id="btnBackup" type="button">ดาวน์โหลดไฟล์สำรอง (JSON)</button><button class="btn ghost" id="btnRestore" type="button">นำเข้าไฟล์สำรอง</button><input type="file" id="fRestore" accept=".json,application/json" hidden></div></div>
+      <div class="card stack" id="cardBackup"><h3>สำรองข้อมูล</h3><p class="small muted">ไฟล์สำรองมีผลประเมินรายบุคคล ควรเก็บในที่ที่จำกัดสิทธิ์</p><div class="row"><button class="btn ghost" id="btnBackup" type="button">ดาวน์โหลดไฟล์สำรอง (JSON)</button><button class="btn ghost" id="btnRestore" type="button">นำเข้าไฟล์สำรอง</button><input type="file" id="fRestore" accept=".json,application/json" hidden></div></div>
+      <div class="card stack"><h3>สิทธิ์การใช้งาน</h3><div class="tw"><table><thead><tr><th>ทำได้</th><th>ผู้ประเมิน</th><th>หัวหน้า</th></tr></thead><tbody><tr><td>ดูผลและออกรายงาน A4</td><td>ได้</td><td>ได้</td></tr><tr><td>บันทึกผลประเมินใหม่</td><td>ได้</td><td>ได้</td></tr><tr><td>แก้ไขและลบผลประเมิน</td><td>ไม่ได้</td><td>ได้</td></tr><tr><td>ส่งออก CSV และสำรองข้อมูล</td><td>ไม่ได้</td><td>ได้</td></tr></tbody></table></div></div>
       <div class="card stack"><h3>เอฟเฟกต์และอนิเมชัน</h3><p class="small muted">ปิดได้หากเครื่องช้าหรือต้องการประหยัดแบตเตอรี่ ตัวเลขและรายงานเหมือนเดิม</p><div class="row"><button class="btn ghost" id="btnFx" type="button"></button></div></div>
       <div class="card stack"><h3>ข้อมูลตัวอย่าง</h3><p class="small muted">ดูหน้าตาแดชบอร์ดและรายงานด้วยรายชื่อสมมติ โดยไม่บันทึกลงระบบ</p><div class="row"><button class="btn ghost" id="btnDemo" type="button">แสดงข้อมูลตัวอย่าง</button></div></div>
     </div>
@@ -350,8 +353,8 @@ function judge(calc, violation) {
 const CONFIG = {
   APP_NAME: 'ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย',
   ORG: 'แผนกรักษาความปลอดภัย ศูนย์การค้าซีคอนบางแค',
-  APP_VERSION: 'v2',
-  BACKEND_VERSION: 'v1',      // Code.gs ยังเป็น v1 (v2 แก้เฉพาะหน้าเว็บ ไม่ต้อง Deploy ใหม่)
+  APP_VERSION: 'v3',
+  BACKEND_VERSION: 'v1',      // Code.gs ยังเป็น v1 (v2–v3 แก้เฉพาะหน้าเว็บ ไม่ต้อง Deploy ใหม่)
   API_URL: 'https://script.google.com/macros/s/AKfycbxzjuLYvnukfgl2dNNI434kevVpiTsqQR-sUQkRuAPEGgJRItzLIkjugBoGNl-vQ-8_jA/exec', // Web App ที่ฝังไว้ ทุกเครื่องเชื่อมชีตเดียวกันทันที
   REFRESH_MS: 60000,          // ดึงข้อมูลใหม่อัตโนมัติทุก 1 นาที (เฉพาะตอนเปิดหน้าจออยู่)
   APP_KEY: 'sbk_guard_probation',
@@ -520,22 +523,53 @@ async function confirmWrite(data) {
 }
 // ขอ PIN เมื่อยังไม่มีหรือสิทธิ์ไม่พอ แล้วทำคำสั่งเดิมต่อ · ตรวจสิทธิ์ก่อนส่ง เพราะ POST แบบ no-cors บอกไม่ได้ว่า PIN ผิด
 let ROLE = { pin: '', role: '' }; // จำสิทธิ์ที่ตรวจแล้ว ไม่ต้องถามเซิร์ฟเวอร์ซ้ำทุกครั้งที่บันทึก
+// สิทธิ์จริงบังคับที่ Code.gs (ACTION_ROLE) — ตรงนี้ใช้ซ่อน/แสดงปุ่มให้ตรงกับสิทธิ์เท่านั้น · โหมดในเครื่องไม่มี PIN จึงเป็นเจ้าของข้อมูลเอง
+const isAdmin = () => !online() || (ROLE.role === 'admin' && ROLE.pin === getPin());
+async function checkRole() { // ถามสิทธิ์ของ PIN ปัจจุบัน คืน true เมื่อ PIN ใช้ได้
+  const pin = getPin(), r = await api('auth');
+  if (r.ok) { ROLE = { pin, role: r.role }; applyRole(); return true; }
+  if (r.code !== 'AUTH') throw new Error(r.error);
+  if (LS.get('pin', '') === pin) LS.del('pin'); // PIN ที่จำไว้ถูกเปลี่ยนแล้ว
+  return false;
+}
 async function ensureRole(level) {
-  if (getPin() && ROLE.pin === getPin() && (level === 'staff' || ROLE.role === 'admin')) return;
-  for (let i = 0; i < 4; i++) {
-    if (getPin()) {
-      const r = await api('auth');
-      if (r.ok) ROLE = { pin: getPin(), role: r.role };
-      if (r.ok && ASK_REMEMBER) { ASK_REMEMBER = false; if (r.role === 'staff') LS.set('pin', getPin()); else toast('ระบบไม่จำ PIN หัวหน้าไว้ในเครื่อง เพื่อความปลอดภัย', 'info'); }
-      if (!r.ok && r.code === 'AUTH' && LS.get('pin', '') === getPin()) LS.del('pin'); // PIN ที่จำไว้ถูกเปลี่ยนแล้ว
-      if (r.ok && (level === 'staff' || r.role === 'admin')) return;
-      if (!r.ok && r.code !== 'AUTH') throw new Error(r.error);
+  const okNow = () => !!getPin() && ROLE.pin === getPin() && (level === 'staff' || ROLE.role === 'admin');
+  if (okNow()) return;
+  if (getPin() && await checkRole() && okNow()) return;
+  const before = ROLE.pin === getPin() ? getPin() : ''; // PIN เดิมที่ใช้ได้ — คืนให้เมื่อยกเลิกหรือใส่ PIN หัวหน้าผิด
+  const intro = level === 'admin' ? 'การแก้ไขและลบผลประเมินทำได้เฉพาะหัวหน้า' : 'ผลประเมินเป็นข้อมูลบุคคล จึงต้องใส่ PIN ก่อนใช้งาน';
+  try {
+    for (let i = 0; i < 4; i++) {
+      const pin = await ask({ title: level === 'admin' ? 'ใส่ PIN หัวหน้า' : 'ใส่ PIN', text: i ? 'PIN นี้ไม่ถูกต้องหรือสิทธิ์ไม่พอ กรุณาใส่ใหม่' : intro, ok: 'ยืนยัน', input: 'PIN', remember: level === 'staff' });
+      if (!pin) { const e = new Error('ยกเลิก'); e.code = 'CANCEL'; throw e; }
+      const remember = ASK_REMEMBER; setPin(pin);
+      if (!(await checkRole()) || !okNow()) continue;
+      if (ROLE.role === 'admin') { if (before) STAFF_PIN = before; if (remember) toast('ระบบไม่จำ PIN หัวหน้าไว้ในเครื่อง เพื่อความปลอดภัย', 'info'); }
+      else if (remember) LS.set('pin', pin);
+      return;
     }
-    const pin = await ask({ title: level === 'admin' ? 'ใส่ PIN หัวหน้า' : 'ใส่ PIN ผู้ประเมิน', text: i || getPin() ? 'PIN นี้ไม่ถูกต้องหรือสิทธิ์ไม่พอ กรุณาใส่ใหม่' : 'ผลประเมินเป็นข้อมูลบุคคล จึงต้องใส่ PIN ก่อนใช้งาน', ok: 'ยืนยัน', input: 'PIN', remember: level === 'staff' });
-    if (!pin) { const e = new Error('ยกเลิก'); e.code = 'CANCEL'; throw e; }
-    setPin(pin);
+    throw new Error('ใส่ PIN ไม่ถูกต้องหลายครั้ง กรุณาสอบถามหัวหน้า');
+  } catch (e) {
+    if (getPin() !== before) { setPin(before); ROLE = { pin: before, role: before ? 'staff' : '' }; applyRole(); }
+    throw e;
   }
-  throw new Error('ใส่ PIN ไม่ถูกต้องหลายครั้ง กรุณาสอบถามหัวหน้า');
+}
+let STAFF_PIN = ''; // PIN ผู้ประเมินที่ใช้อยู่ก่อนเข้าสิทธิ์หัวหน้า
+function leaveAdmin() { // ออกจากสิทธิ์หัวหน้า กลับเป็นผู้ประเมิน (หรือหน้าใส่ PIN ถ้าเข้ามาด้วย PIN หัวหน้าตั้งแต่แรก)
+  if (!online() || ROLE.role !== 'admin') return;
+  setPin(STAFF_PIN); STAFF_PIN = '';
+  const p = getPin(); ROLE = { pin: p, role: p ? 'staff' : '' };
+  if (STATE.editing) { resetForm(); restoreDraft(); showTab('list'); }
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  if (!p) { LOAD_SEQ++; STATE.server = []; STATE.stamp = ''; STATE.loaded = false; rebuild(); }
+  applyRole();
+}
+function applyRole() {
+  const b = $('roleBadge'), known = online() && !STATE.demo && ROLE.role && ROLE.pin === getPin(), adm = isAdmin();
+  b.hidden = !known; b.textContent = adm ? 'หัวหน้า · ออก' : 'ผู้ประเมิน';
+  b.setAttribute('aria-label', adm ? 'ออกจากสิทธิ์หัวหน้า' : 'ผู้ประเมิน แตะเพื่อเข้าสิทธิ์หัวหน้า');
+  b.style.background = adm ? '#f5b52e' : ''; b.style.color = adm ? '#23085a' : '';
+  $('btnCsv').hidden = $('cardBackup').hidden = !adm;
 }
 
 // ===== OFFLINE QUEUE =====
@@ -624,7 +658,7 @@ async function loadRows(silent = false) {
   const r = await api('list', { since: STATE.stamp });
   if (seq !== LOAD_SEQ) return;
   if (!r || !r.ok) { if (r && r.code === 'AUTH') ROLE = { pin: '', role: '' }; throw new Error((r && r.error) || 'ดึงข้อมูลไม่สำเร็จ'); }
-  const first = !STATE.loaded; STATE.loaded = true;
+  const first = !STATE.loaded; STATE.loaded = STATE.hadLoad = true;
   if (!r.notModified) { STATE.stamp = r.stamp || ''; STATE.server = Array.isArray(r.rows) ? r.rows : []; }
   if (first || !silent || !r.notModified) rebuild(); // ข้อมูลไม่เปลี่ยน = ไม่วาดใหม่ หน้าจอไม่กระพริบ
   if (!silent) toast(`ข้อมูลล่าสุด ${fmt(STATE.server.length)} รายการ`);
@@ -634,7 +668,7 @@ let SYNCING = false;
 async function autoSync() {
   if (SYNCING || !online() || !getPin() || APP_BUSY || STATE.demo || document.hidden || navigator.onLine === false) return;
   SYNCING = true;
-  try { await loadRows(true); if (Queue.load().some((x) => !x.failed)) flushQueue(); }
+  try { await loadRows(true); if (ROLE.pin !== getPin()) await checkRole(); if (Queue.load().some((x) => !x.failed)) flushQueue(); }
   catch (e) { console.warn('autoSync', e.message); setConnState('ซิงค์ไม่สำเร็จ', 'err'); STATE.syncErr = e.message; if (!STATE.loaded) renderDash(); }
   finally { SYNCING = false; }
 }
@@ -852,15 +886,16 @@ function openDetail(id) {
     <div class="g2"><div class="stack" style="gap:10px">${catBars(recCats(r))}</div><div class="stack" style="gap:10px;align-content:start"><h3>เงื่อนไขพิเศษ</h3>${condHTML(r)}${r.violationNote ? `<p class="small">${esc(r.violationNote)}</p>` : ''}<h3>ความคิดเห็น</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.comment || 'ไม่ได้ระบุ')}</p></div></div>
     ${hist.length > 1 ? `<div><h3>ประวัติการประเมิน</h3><div class="tw"><table><thead><tr><th>ครั้งที่</th><th>วันที่</th><th class="n">คะแนน</th><th>ผลการพิจารณา</th></tr></thead><tbody>${hist.map((h) => `<tr><td>${h.round}${h.id === r.id ? ' (รายการนี้)' : ''}</td><td>${esc(thaiDate(h.evalDate, true))}</td><td class="n"><b>${h.total.toFixed(2)}%</b></td><td>${decTag(h.decision)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
     <details><summary style="cursor:pointer;font-weight:700;min-height:44px">คะแนนรายข้อ ${ITEM_COUNT} ข้อ</summary><div class="tw"><table><tbody>${r.calc.cats.map((c, i) => c.vals.map((v, k) => `<tr><td class="num">${i + 1}.${k + 1}</td><td>${esc(CRITERIA[i].items[k])}</td><td class="n"><b>${v}</b> ${SCALE[v]}</td></tr>`).join('')).join('')}</tbody></table></div></details>
-    ${STATE.demo ? '' : '<div class="row"><button class="btn ghost" type="button" data-a="edit">แก้ไข</button><button class="btn danger" type="button" data-a="del">ลบรายการ</button></div>'}</div>`;
+    ${STATE.demo ? '' : r.pending ? '<p class="muted small">รายการนี้รอส่งขึ้นชีต แก้ไขหรือลบได้หลังส่งสำเร็จ</p>' : isAdmin() ? '<div class="row"><button class="btn ghost" type="button" data-a="edit">แก้ไข</button><button class="btn danger" type="button" data-a="del">ลบรายการ</button></div>' : '<p class="muted small">แก้ไขและลบได้เฉพาะหัวหน้า <button class="linkish" type="button" data-a="admin" style="margin-left:6px">เข้าสิทธิ์หัวหน้า</button></p>'}</div>`;
   d.onclick = (e) => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a;
     if (a === 'close') d.close();
     if (a === 'report') openReport(personReport(r), 'portrait', `ผลประเมินทดลองงาน_${safeName(r.empName)}_${r.evalDate}`);
     if (a === 'copy') copyText(resultText(r));
-    if (a === 'edit') { d.close(); startEdit(r); }
-    if (a === 'del') removeRec(r, b);
+    if (a === 'admin') withLoading(b, () => ensureRole('admin')).then(() => { if (isAdmin()) openDetail(id); });
+    if (a === 'edit' && isAdmin()) { d.close(); startEdit(r); }
+    if (a === 'del' && isAdmin()) removeRec(r, b);
   };
   if (!d.open) d.showModal();
   d.scrollTop = 0;
@@ -892,6 +927,7 @@ async function removeRec(r, btn) {
   });
 }
 function exportCsv() {
+  if (!isAdmin()) return;
   const rows = listRows(); if (!rows.length) { toast('ไม่มีข้อมูลให้ส่งออก', 'warn'); return; }
   const head = ['เลขที่เอกสาร', 'วันที่ประเมิน', 'ครั้งที่', 'รหัสพนักงาน', 'ชื่อ-นามสกุล', 'วันที่เริ่มงาน', 'ผู้ประเมิน', 'คะแนนรวม (%)', 'ระดับตามคะแนน', 'ผลตามเกณฑ์', 'ผลการพิจารณา', 'เหตุผล', 'พฤติกรรมร้ายแรง', 'รายละเอียดพฤติกรรม', 'วันที่ติดตาม', 'ความคิดเห็น', ...CRITERIA.map((c, i) => `หมวด ${i + 1} (%)`), ...CRITERIA.flatMap((c, i) => c.items.map((t, k) => `${i + 1}.${k + 1} ${t}`))];
   const cell = (v) => { let s = String(v ?? ''); if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; // กันสูตรแฝงเมื่อเปิดใน Excel
@@ -1067,7 +1103,7 @@ function showTab(t) {
   if (t === 'sys') renderSys(true); if (t === 'form') renderLive();
 }
 function renderAll() {
-  renderDash(); renderList(); modeBanner(); onQueueChange();
+  renderDash(); renderList(); modeBanner(); onQueueChange(); applyRole();
   const opt = (a) => [...new Set(a)].filter(Boolean).sort((x, y) => x.localeCompare(y, 'th')).map((x) => `<option value="${esc(x)}">`).join('');
   $('dlNames').innerHTML = STATE.demo ? '' : opt(STATE.rows.map((r) => r.empName)); $('dlEvals').innerHTML = STATE.demo ? '' : opt(STATE.rows.map((r) => r.evaluator));
   if (STATE.tab === 'sys') renderSys(false);
@@ -1225,6 +1261,7 @@ async function migrateLocal() {
   await loadRows(true); renderSys(false); toast(`ย้ายข้อมูล ${n} รายการแล้ว`);
 }
 function backupJson() {
+  if (!isAdmin()) return;
   if (STATE.demo) { toast('ออกจากข้อมูลตัวอย่างก่อนสำรอง', 'warn'); return; }
   const rows = STATE.rows.map((r) => Object.fromEntries(FIELDS.concat('savedAt').map((k) => [k, r[k]])));
   saveBlob(new Blob([JSON.stringify({ app: CONFIG.APP_KEY, version: CONFIG.APP_VERSION, rows }, null, 1)], { type: 'application/json' }), `สำรองผลประเมินทดลองงาน_${today()}.json`);
@@ -1246,6 +1283,7 @@ function handleEvents() {
   document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
   on('btnTheme', 'click', () => { const t = document.body.dataset.theme === 'dark' ? 'light' : 'dark'; document.body.dataset.theme = t; LS.set('theme', t); });
   on('btnFx', 'click', () => { const v = document.body.dataset.fx === 'off' ? 'on' : 'off'; LS.set('fx', v); document.body.dataset.fx = v; renderFxBtn(); });
+  on('roleBadge', 'click', (e) => { if (isAdmin()) { leaveAdmin(); toast('ออกจากสิทธิ์หัวหน้าแล้ว', 'info'); } else withLoading(null, async () => { await ensureRole('admin'); toast('เข้าสิทธิ์หัวหน้าแล้ว แก้ไขและลบได้'); }); });
   on('queueBadge', 'click', () => showTab('sys'));
   on('segMode', 'click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; const f = STATE.filter; if (f.mode === 'all' && b.dataset.m !== 'all' && b.dataset.m !== 'custom') f.anchor = STATE.rows.slice().sort(byNewest)[0].evalDate; f.mode = b.dataset.m; renderDash(); }); // เปิดที่วันล่าสุดที่มีข้อมูล
   [['fltAnchor', 'anchor'], ['fltFrom', 'from'], ['fltTo', 'to'], ['fltEval', 'evaluator'], ['fltBasis', 'basis']].forEach(([id, k]) => on(id, 'change', (e) => { if (!e.target.value && k !== 'evaluator') return; STATE.filter[k] = e.target.value; renderDash(); }));
@@ -1265,7 +1303,7 @@ function handleEvents() {
   on('btnUrl', 'click', connectUrl);
   on('btnUrlOff', 'click', async () => { if (Queue.load().length) { toast('ยังมีรายการรอส่งขึ้นชีต กรุณาส่งให้หมดก่อน', 'warn'); return; } LS.set('url_v2', ''); STATE.server = []; STATE.stamp = ''; rebuild(); });
   on('btnPing', 'click', (e) => withLoading(e.currentTarget, () => renderSys(true)));
-  on('btnPin', 'click', (e) => withLoading(e.currentTarget, async () => { setPin(''); LS.del('pin'); ROLE = { pin: '', role: '' }; await loadRows(); }));
+  on('btnPin', 'click', (e) => withLoading(e.currentTarget, async () => { setPin(''); STAFF_PIN = ''; LS.del('pin'); ROLE = { pin: '', role: '' }; applyRole(); await loadRows(); }));
   on('btnFlush', 'click', (e) => withLoading(e.currentTarget, async () => { await ensureRole('staff'); const n = await flushQueue(); toast(n ? `ส่งสำเร็จ ${n} รายการ` : 'ยังส่งไม่ได้ ดูสาเหตุใต้ปุ่ม', n ? 'ok' : 'warn'); renderSys(false); }));
   on('btnMigrate', 'click', (e) => withLoading(e.currentTarget, migrateLocal));
   on('queueList', 'click', async (e) => {
@@ -1296,6 +1334,8 @@ function init() {
   document.addEventListener('visibilitychange', autoSync);
   window.addEventListener('app:unlock', () => { if (STATE.tab === 'dash') { if (STATE.rows.length) renderDash(); } });
   window.addEventListener('app:unlock', () => { if (online()) checkBackend().then((r) => { if (r && r.pinRequired && !getPin() && !STATE.demo) openSheet(); }); }, { once: true });
+  window.addEventListener('app:lock', leaveAdmin); // วางเครื่องทิ้งไว้ 4 นาที = หมดสิทธิ์หัวหน้าเอง
+  window.addEventListener('app:unlock', () => { if (online() && STATE.hadLoad && !getPin() && !STATE.demo) openSheet(); });
 }
 init();
 </script>
