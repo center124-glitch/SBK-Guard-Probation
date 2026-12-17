@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
-  ระบบ: ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย (SBK) · SBK_Guard_Probation_v5.html · คู่กับ Code_Guard_Probation_v1.gs
+  ระบบ: ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย (SBK) · SBK_Guard_Probation_v6.html · คู่กับ Code_Guard_Probation_v6.gs
   PROJECT (ย่อ): ฟอร์ม 31 ข้อ 6 หมวด + แดชบอร์ด + รายงาน A4 ในไฟล์เดียว · เก็บใน Google Sheets หรือในเครื่อง · รายละเอียดใน PROJECT.md
+  v6 (17 ธ.ค. 2569): ตรวจทานทั้งระบบ — กันแก้ไขทับกัน, ตรวจคุณภาพข้อมูล, บันทึกข้อผิดพลาด, รองรับปี พ.ศ., รายงานสรุปแบบทางการ 8 หัวข้อ
   v5 (17 ธ.ค. 2569): เมนู ระบบ แสดงเฉพาะ Admin · ผู้ประเมินส่งรายการค้างจากป้าย "รอส่ง"
   v4 (17 ธ.ค. 2569): เปลี่ยนคำเรียกสิทธิ์ "หัวหน้า" เป็น "Admin" ทั้งแอป
   v3 (17 ธ.ค. 2569): แยกสิทธิ์บนหน้าจอ ผู้ประเมิน = ดู/บันทึก · Admin = แก้ไข/ลบ/ส่งออก/สำรอง
@@ -58,6 +59,7 @@
   .card.stack, .side { align-content:start; }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; min-width:0; }
   .g2 { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); }
+  .sysgrid { columns:3 340px; column-gap:16px; } .sysgrid > .card { break-inside:avoid; margin-bottom:16px; }
   .fields { display:grid; gap:12px 14px; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); }
   label, .lbl { display:block; font-size:14px; font-weight:600; margin-bottom:4px; }
   input, select, textarea { width:100%; min-width:0; font:inherit; font-size:16px; padding:9px 12px; min-height:46px; border:1px solid #9fb2c6; border-radius:12px; background:var(--card); color:var(--text); }
@@ -116,7 +118,7 @@
     table.cards thead { display:none; } table.cards tr { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 10px; padding:10px 0; border-bottom:1px solid var(--line); } table.cards td { border:0; padding:2px 0; } table.cards td[data-l]::before { content:attr(data-l) ' '; color:var(--muted); font-size:13px; } table.cards td.full { grid-column:1/-1; } table.cards td.n { text-align:left; }
     .mh .btn { flex:1 1 auto; padding:9px 12px; }
   }
-  @media print { body { background:#fff; } body > *:not(#printRoot) { display:none !important; } #printRoot { display:block; } #printRoot .rp { break-after:page; } #printRoot .rp:last-child { break-after:auto; } * { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+  @media print { body.printing { background:#fff; } body.printing > *:not(#printRoot) { display:none !important; } body.printing #printRoot { display:block; } #printRoot .rp { break-after:page; } #printRoot .rp:last-child { break-after:auto; } body:not(.printing) #bgfx, body:not(.printing) nav.tabs { display:none; } * { -webkit-print-color-adjust:exact; print-color-adjust:exact; animation:none !important; } }
   /* ===== พื้นหลังเคลื่อนไหวของแอป (อยู่หลังเนื้อหาเสมอ ไม่รับการแตะ) ===== */
   #bgfx { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; } #bgfx canvas { position:absolute; inset:0; width:100%; height:100%; }
   #bgfx i { position:absolute; width:70vmax; height:70vmax; border-radius:50%; opacity:.5; will-change:transform; animation:drift 24s ease-in-out infinite alternate; }
@@ -173,11 +175,13 @@
   .rp .cc { display:flex; gap:12px; } .rp .cc > * { flex:1; min-width:0; }
   .rp table { font-size:13px; width:100%; border-collapse:collapse; } .rp th { background:#0b2545; color:#ffffff; font-size:12.5px; padding:5px 8px 6px; border:0; } .rp td { padding:4px 8px 5px; border-bottom:1px solid #d8e2ec; color:#0b1f38; } .rp tr:nth-child(even) td { background:#f4f8fb; }
   .rp.pt table { font-size:12px; } .rp.pt td { padding:2px 7px 3px; line-height:1.45; }
-  .rp .bar { background:#e2eaf2; height:10px; } .rp .bar > u { background:#0b1f38; } .rp .tag { font-size:12px; padding:1px 9px 2px; } .rp .catrow { margin-bottom:7px; } .rp .ins { padding:4px 10px 5px; background:#f4f8fb; margin-bottom:5px; font-size:13px; line-height:1.45; } .rp .legend div { border-color:#d8e2ec; font-size:13.5px; padding-bottom:3px; } .rp .legend { gap:5px; } .rp .donut { flex-wrap:nowrap; gap:16px; } .rp .ring { width:132px !important; height:132px !important; } .rp .mid b { font-size:27px; } .rp .mid span { font-size:12px; color:#51647c; } .rp .muted { color:#51647c; } .rp .cols { height:128px; } .rp .collab { color:#51647c; font-size:12px; } .rp .cols .c { font-size:12px; }
+  .rp .bar { background:#e2eaf2; height:10px; } .rp .bar > u { background:#0b1f38; } .rp .tag { font-size:12px; padding:1px 9px 2px; } .rp .catrow { margin-bottom:7px; } .rp .ins { padding:4px 10px 5px; background:#f4f8fb; margin-bottom:5px; font-size:13px; line-height:1.45; } .rp .legend div { border-color:#d8e2ec; font-size:13.5px; padding-bottom:3px; } .rp .legend { gap:5px; } .rp .donut { flex-wrap:nowrap; gap:16px; } .rp .ring { width:156px !important; height:156px !important; } .rp .mid b { font-size:27px; } .rp .mid span { font-size:12px; color:#51647c; } .rp .muted { color:#51647c; } .rp .cols { height:128px; } .rp .collab { color:#51647c; font-size:12px; } .rp .cols .c { font-size:12px; }
   .rp .kv { display:grid; grid-template-columns:repeat(4,1fr); gap:4px 14px; } .rp .kv span { color:#51647c; display:block; font-size:11.5px; line-height:1.35; } .rp .kv b { display:block; line-height:1.4; }
   .rp .sc { width:26px; text-align:center; font-weight:700; }
   .rp .cond { font-size:12.5px; margin-bottom:4px; gap:8px; } .rp .cond::before { width:18px; height:18px; font-size:12px; border-radius:5px; }
   .rp .pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .rp h3.sec { font-size:15.5px; line-height:1.45; color:#0b2545; margin:0 0 -4px; padding-left:10px; border-left:5px solid #f5b52e; }
+  .rp .gr:nth-last-child(2) { flex:1; } .rp td, .rp b, .rp span, .rp .sum { overflow-wrap:anywhere; } .rp td.n { overflow-wrap:normal; } .rp .sum { line-height:1.7; font-size:14px; } .rp ol { margin:0; padding-left:20px; line-height:1.65; } .rp .cc.mid2 > * { flex:1; }
 </style>
 </head>
 <body data-theme="light">
@@ -285,15 +289,17 @@
 
   <section data-panel="sys" class="stack" hidden>
     <h2>ระบบและการเชื่อมต่อ</h2>
-    <div class="g2">
+    <div class="sysgrid">
       <div class="card stack"><h3>เชื่อมต่อ Google Sheets</h3>
-        <ol class="small" style="margin:0;padding-left:20px"><li>เปิดชีต → ส่วนขยาย → Apps Script แล้ววางไฟล์ Code_Guard_Probation_v1.gs</li><li>Run ฟังก์ชัน <b>setup</b> 1 ครั้ง แล้วจด PIN จาก Execution log</li><li>Deploy → Web app (Execute as: Me, Access: Anyone) แล้ววาง URL ที่ลงท้าย /exec ด้านล่าง</li></ol>
+        <ol class="small" style="margin:0;padding-left:20px"><li>เปิดชีต → ส่วนขยาย → Apps Script แล้ววางไฟล์ Code_Guard_Probation_v6.gs</li><li>Run ฟังก์ชัน <b>setup</b> 1 ครั้ง แล้วจด PIN จาก Execution log</li><li>Deploy → Web app (Execute as: Me, Access: Anyone) แล้ววาง URL ที่ลงท้าย /exec ด้านล่าง</li></ol>
         <div><label for="fUrl">URL Web App</label><input id="fUrl" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><div class="err-msg" id="eUrl"></div></div>
         <div class="row"><button class="btn" id="btnUrl" type="button">บันทึกและเชื่อมต่อ</button><button class="btn ghost" id="btnUrlOff" type="button">กลับไปเก็บในเครื่อง</button></div></div>
       <div class="card stack"><h3>สถานะระบบ</h3><div class="tw" id="health"></div><div class="row"><button class="btn ghost" id="btnPing" type="button">ตรวจอีกครั้ง</button><button class="btn ghost" id="btnPin" type="button">ใส่ PIN</button><button class="btn" id="btnFlush" type="button">ส่งรายการที่รอ</button><button class="btn" id="btnMigrate" type="button" hidden></button></div><div id="queueList" class="stack" style="gap:8px"></div></div>
+      <div class="card stack"><h3>ตรวจคุณภาพข้อมูล</h3><p class="small muted">จุดที่อาจทำให้ตัวเลขสรุปคลาดเคลื่อน ระบบแจ้งอย่างเดียว ไม่แก้หรือลบให้เอง</p><div id="issues" class="stack" style="gap:8px;max-height:340px;overflow:auto"></div></div>
       <div class="card stack" id="cardBackup"><h3>สำรองข้อมูล</h3><p class="small muted">ไฟล์สำรองมีผลประเมินรายบุคคล ควรเก็บในที่ที่จำกัดสิทธิ์</p><div class="row"><button class="btn ghost" id="btnBackup" type="button">ดาวน์โหลดไฟล์สำรอง (JSON)</button><button class="btn ghost" id="btnRestore" type="button">นำเข้าไฟล์สำรอง</button><input type="file" id="fRestore" accept=".json,application/json" hidden></div></div>
       <div class="card stack"><h3>สิทธิ์การใช้งาน</h3><div class="tw"><table><thead><tr><th>ทำได้</th><th>ผู้ประเมิน</th><th>Admin</th></tr></thead><tbody><tr><td>ดูผลและออกรายงาน A4</td><td>ได้</td><td>ได้</td></tr><tr><td>บันทึกผลประเมินใหม่</td><td>ได้</td><td>ได้</td></tr><tr><td>แก้ไขและลบผลประเมิน</td><td>ไม่ได้</td><td>ได้</td></tr><tr><td>ส่งออก CSV และสำรองข้อมูล</td><td>ไม่ได้</td><td>ได้</td></tr><tr><td>เมนูระบบ (ตั้งค่าการเชื่อมต่อ)</td><td>ไม่เห็น</td><td>ได้</td></tr></tbody></table></div></div>
       <div class="card stack"><h3>เอฟเฟกต์และอนิเมชัน</h3><p class="small muted">ปิดได้หากเครื่องช้าหรือต้องการประหยัดแบตเตอรี่ ตัวเลขและรายงานเหมือนเดิม</p><div class="row"><button class="btn ghost" id="btnFx" type="button"></button></div></div>
+      <div class="card stack"><h3>บันทึกข้อผิดพลาดของเครื่องนี้</h3><div id="errlog" class="stack" style="gap:6px;overflow-wrap:anywhere"></div><div class="row"><button class="btn ghost" id="btnErrCopy" type="button">คัดลอกส่งผู้ดูแล</button><button class="btn ghost" id="btnErrClear" type="button">ล้าง</button></div></div>
       <div class="card stack"><h3>ข้อมูลตัวอย่าง</h3><p class="small muted">ดูหน้าตาแดชบอร์ดและรายงานด้วยรายชื่อสมมติ โดยไม่บันทึกลงระบบ</p><div class="row"><button class="btn ghost" id="btnDemo" type="button">แสดงข้อมูลตัวอย่าง</button></div></div>
     </div>
   </section>
@@ -355,8 +361,8 @@ function judge(calc, violation) {
 const CONFIG = {
   APP_NAME: 'ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย',
   ORG: 'แผนกรักษาความปลอดภัย ศูนย์การค้าซีคอนบางแค',
-  APP_VERSION: 'v5',
-  BACKEND_VERSION: 'v1',      // Code.gs ยังเป็น v1 (v2–v5 แก้เฉพาะหน้าเว็บ ไม่ต้อง Deploy ใหม่)
+  APP_VERSION: 'v6',
+  BACKEND_VERSION: 'v6',      // ต่ำกว่านี้ยังใช้งานได้ แต่ Admin จะเห็นคำเตือนให้ Deploy Code.gs ใหม่
   API_URL: 'https://script.google.com/macros/s/AKfycbxzjuLYvnukfgl2dNNI434kevVpiTsqQR-sUQkRuAPEGgJRItzLIkjugBoGNl-vQ-8_jA/exec', // Web App ที่ฝังไว้ ทุกเครื่องเชื่อมชีตเดียวกันทันที
   REFRESH_MS: 60000,          // ดึงข้อมูลใหม่อัตโนมัติทุก 1 นาที (เฉพาะตอนเปิดหน้าจออยู่)
   APP_KEY: 'sbk_guard_probation',
@@ -386,7 +392,15 @@ const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const toNum = (v) => { if (typeof v === 'number') return isFinite(v) ? v : 0; const n = parseFloat(String(v ?? '').replace(/[,\s%]/g, '')); return isFinite(n) ? n : 0; };
 const fmt = (n, d = 0) => Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: d, maximumFractionDigits: d });
-const pct = (a, b, d = 1) => (b ? ((a / b) * 100).toFixed(d) + '%' : '-'); // หารศูนย์ต้องได้ "-"
+const pct = (a, b, d = 1) => (b ? nf((a / b) * 100, d) + '%' : '-'); // หารศูนย์ต้องได้ "-"
+// ปัดครึ่งขึ้นแบบที่คนตรวจด้วยเครื่องคิดเลขได้ตรงกัน (toFixed ของ JS ปัด 1.005 เป็น 1.00)
+const nf = (n, d = 2) => { const k = 10 ** d, v = Number(n) || 0; return ((Math.sign(v) * Math.round(Math.abs(v) * k + 1e-7)) / k).toFixed(d); };
+// ทำความสะอาดข้อความไทยที่ "ดูเหมือนกันแต่คนละตัวอักษร": ํ+า = ำ , เ+เ = แ , อักขระล่องหนที่ติดมาจากการคัดลอก
+const cleanText = (s, multi = false) => {
+  const t = String(s ?? '').normalize('NFC').replace(/[\u200b-\u200f\u2060\ufeff\u0000-\u0008\u000b-\u001f]/g, '').replace(/\u00a0/g, ' ').replace(/\u0e4d([\u0e48-\u0e4b]?)\u0e32/g, '$1\u0e33').replace(/\u0e40\u0e40/g, '\u0e41');
+  return multi ? t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim() : t.replace(/\s+/g, ' ').trim();
+};
+const isoDate = (v) => { const d = parseDateSmart(v); return d ? isoLocal(d) : ''; }; // รับทั้ง ค.ศ./พ.ศ. คืน ค.ศ. เสมอ
 const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 const pad = (n) => String(n).padStart(2, '0');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -424,6 +438,7 @@ function toast(msg, type = 'ok', ms = 3600) {
   if (!box) { box = document.createElement('div'); box.id = 'toastBox'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
   // popover อยู่ชั้นบนสุดเหนือ <dialog> — ไม่งั้นข้อความจะถูกหน้าต่างบัง
   if (box.showPopover) { box.popover = 'manual'; try { box.hidePopover(); } catch (e) { /* ยังไม่เปิด */ } try { box.showPopover(); } catch (e) { /* เบราว์เซอร์เก่า */ } }
+  [...box.children].forEach((c, i, all) => { if (c.textContent === msg || i < all.length - 2) c.remove(); }); // ไม่ซ้ำ และค้างไม่เกิน 3 ข้อความ กันบังจอ
   const el = document.createElement('div');
   el.style.cssText = `background:${{ ok: '#047857', err: '#be123c', warn: '#b45309', info: '#1d4ed8' }[type]};color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 10px 25px rgba(0,0,0,.25);font-size:16px`;
   el.textContent = msg;
@@ -436,18 +451,32 @@ async function withLoading(btn, fn) { // กันกดซ้ำ + คืนส
   const old = btn ? btn.innerHTML : '';
   if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span> กำลังดำเนินการ…'; }
   try { return await fn(); }
-  catch (e) { if (e.code !== 'CANCEL') { console.error(e); toast(e.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่', 'err', 6000); } return undefined; }
-  finally { APP_BUSY = false; if (btn) { btn.disabled = false; btn.innerHTML = old; } }
+  catch (e) { if (e.code !== 'CANCEL') { console.error(e); logErr('ทำงาน', e); toast(e.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่', 'err', 6000); } return undefined; }
+  finally { APP_BUSY = false; if (btn) { btn.disabled = false; if (btn.querySelector('.spin')) btn.innerHTML = old; } } // ถ้างานเปลี่ยนชื่อปุ่มไปแล้ว ห้ามเขียนทับกลับ
 }
-window.addEventListener('error', (e) => { if (!e.message) return; console.error(e.error || e.message); toast('เกิดข้อผิดพลาดในหน้าเว็บ กรุณารีเฟรชหน้า', 'err'); });
-window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.code === 'CANCEL') return; console.error(e.reason); toast((e.reason && e.reason.message) || 'การเชื่อมต่อผิดพลาด', 'err'); });
+// บันทึกข้อผิดพลาดล่าสุด 30 รายการไว้ในเครื่อง ให้ Admin เปิดดูและส่งต่อผู้ดูแลได้ (ไม่มีชื่อพนักงานหรือ PIN)
+function logErr(where, e) {
+  const m = String((e && e.message) || e || '').slice(0, 300); if (!m) return;
+  const L = LS.get('errlog', []), list = Array.isArray(L) ? L : [], now = `${today()} ${time24(new Date())}`;
+  if (list[0] && list[0].m === m && list[0].w === where) { list[0].n = (list[0].n || 1) + 1; list[0].t = now; } else list.unshift({ t: now, w: where, m, n: 1 });
+  LS.set('errlog', list.slice(0, 30));
+}
+let lastErrToast = 0;
+function onCrash(e, msg) { console.error(e); logErr('หน้าเว็บ', e); if (Date.now() - lastErrToast > 10000) { lastErrToast = Date.now(); toast(msg, 'err', 6000); } }
+window.addEventListener('error', (e) => {
+  // ไม่ใช่ข้อผิดพลาดของแอป: ส่วนขยายเบราว์เซอร์ / สคริปต์ข้ามโดเมน / คำเตือนของเบราว์เซอร์
+  if (!e.message || /^Script error|ResizeObserver/.test(e.message) || /^(chrome|moz|safari-web)-extension:/.test(e.filename || '')) return;
+  onCrash(e.error || e.message, 'เกิดข้อผิดพลาดในหน้าเว็บ ข้อมูลที่กรอกยังอยู่ กรุณารีเฟรชหน้า');
+});
+window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.code === 'CANCEL') return; onCrash(e.reason, (e.reason && e.reason.message) || 'การเชื่อมต่อผิดพลาด'); });
 function showBanner(html, type = 'warn') { const b = $('sysBanner'); b.hidden = !html; b.className = 'note' + (type === 'err' ? ' err' : ''); b.innerHTML = html || ''; }
 let ASK_REMEMBER = false;
 // กล่องถามแทน alert/confirm/prompt ของเบราว์เซอร์ — คืน null เมื่อยกเลิก
 function ask({ title, text, ok = 'ตกลง', danger = false, input = '', remember = false }) {
   return new Promise((resolve) => {
     const d = $('dlgAsk');
-    d.innerHTML = `<form class="mb stack" method="dialog"><h3>${esc(title)}</h3><p>${esc(text)}</p>${input ? `<input id="askIn" type="password" inputmode="numeric" autocomplete="off" aria-label="${esc(input)}">` : ''}${remember ? '<label class="row" style="font-size:16px;font-weight:400;min-height:44px;margin:0;cursor:pointer"><input id="askRem" type="checkbox" style="width:22px;height:22px;min-height:0">จำ PIN ในเครื่องนี้ (ครั้งต่อไปเข้าได้เลย)</label>' : ''}<div class="row" style="justify-content:flex-end"><button class="btn ghost" value="no" type="button" id="askNo">ยกเลิก</button><button class="btn ${danger ? 'danger' : ''}" id="askOk" type="submit">${esc(ok)}</button></div></form>`;
+    if (d.open) d.close(); // คำถามเดิมค้างอยู่ = ถือว่ายกเลิก
+    d.innerHTML = `<form class="mb stack" method="dialog"><h3>${esc(title)}</h3><p style="white-space:pre-line">${esc(text)}</p>${input ? `<input id="askIn" type="password" inputmode="numeric" autocomplete="off" aria-label="${esc(input)}">` : ''}${remember ? '<label class="row" style="font-size:16px;font-weight:400;min-height:44px;margin:0;cursor:pointer"><input id="askRem" type="checkbox" style="width:22px;height:22px;min-height:0">จำ PIN ในเครื่องนี้ (ครั้งต่อไปเข้าได้เลย)</label>' : ''}<div class="row" style="justify-content:flex-end"><button class="btn ghost" value="no" type="button" id="askNo">ยกเลิก</button><button class="btn ${danger ? 'danger' : ''}" id="askOk" type="submit">${esc(ok)}</button></div></form>`;
     let val = null;
     d.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); val = input ? $('askIn').value.trim() : true; ASK_REMEMBER = !!(remember && $('askRem').checked); d.close(); });
     $('askNo').addEventListener('click', () => d.close());
@@ -463,6 +492,15 @@ const LS = {
   set(k, v) { try { localStorage.setItem(CONFIG.APP_KEY + '_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   del(k) { try { localStorage.removeItem(CONFIG.APP_KEY + '_' + k); } catch (e) { /* ไม่มี storage */ } },
 };
+// รายการผลประเมิน/คิว: ถ้าข้อมูลในเครื่องเสียหาย เก็บสำเนาดิบไว้ก่อน ห้ามเริ่มรายการว่างแล้วเขียนทับของเดิม
+function loadList(k) {
+  let raw = null; try { raw = localStorage.getItem(CONFIG.APP_KEY + '_' + k); } catch (e) { return []; }
+  if (raw == null) return [];
+  try { const v = JSON.parse(raw); if (Array.isArray(v)) return v.filter((x) => x && typeof x === 'object'); } catch (e) { /* จัดการด้านล่าง */ }
+  try { localStorage.setItem(`${CONFIG.APP_KEY}_${k}_corrupt_${Date.now()}`, raw); localStorage.removeItem(CONFIG.APP_KEY + '_' + k); } catch (e) { /* พื้นที่เต็ม */ }
+  logErr('ข้อมูลในเครื่อง', `ข้อมูล ${k} เสียหาย เก็บสำเนาไว้แล้ว`);
+  return [];
+}
 // PIN เก็บเฉพาะแท็บนี้ ปิดแท็บแล้วหาย (เครื่องส่วนกลางใช้ร่วมกันหลายคน)
 let PIN_MEM = '';
 // เลือก "จำ PIN" ได้เฉพาะ PIN ผู้ประเมิน · PIN Admin (แก้ไข/ลบ) ไม่จำข้ามแท็บ กันคนอื่นใช้เครื่องลบข้อมูล
@@ -479,10 +517,11 @@ function jsonp(url, params = {}, timeoutMs = 20000) {
     const cb = '__jp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     const s = document.createElement('script');
     let done = false, timer = null;
-    const finish = () => { done = true; clearTimeout(timer); s.remove(); window[cb] = () => {}; setTimeout(() => { delete window[cb]; }, 120000); };
+    // หมดเวลาแล้วแต่คำตอบมาทีหลัง → ต้องมีฟังก์ชันรอรับ ไม่งั้นขึ้น error หลอก
+    const finish = (got) => { done = true; clearTimeout(timer); s.remove(); if (got) delete window[cb]; else window[cb] = () => {}; };
     const fail = (msg, code) => { if (done) return; finish(); const e = new Error(msg); e.code = code; reject(e); };
     timer = setTimeout(() => fail('หมดเวลาเชื่อมต่อเซิร์ฟเวอร์ กรุณาลองใหม่', 'NET'), timeoutMs);
-    window[cb] = (data) => { if (!done) { finish(); if (data && data.error) data.error = String(data.error).replace('PIN หัวหน้า', 'PIN Admin'); resolve(data); } }; // Code.gs v1 ยังใช้คำเดิม แปลงที่นี่จึงไม่ต้อง Deploy ใหม่
+    window[cb] = (data) => { if (!done) { finish(true); if (data && data.error) data.error = String(data.error).replace('PIN หัวหน้า', 'PIN Admin'); resolve(data); } }; // Code.gs v1 ยังใช้คำเดิม แปลงที่นี่จึงไม่ต้อง Deploy ใหม่
     s.onerror = () => fail('เชื่อมต่อ Apps Script ไม่ได้ ตรวจ URL การ Deploy และอินเทอร์เน็ต', 'NET');
     // โหลดเสร็จแต่ไม่เรียก callback = Google ส่งหน้าเว็บมาแทนข้อมูล → แจ้งทันที ไม่ต้องรอหมดเวลา
     s.onload = () => setTimeout(() => fail('Apps Script ตอบกลับเป็นหน้าเว็บแทนข้อมูล ตรวจว่า Deploy เป็น Anyone กด Authorize แล้ว และ URL ลงท้าย /exec', 'HTML'), 0);
@@ -514,12 +553,14 @@ async function jsonpRetry(url, params, timeoutMs, waits = [1500, 4000]) {
   }
 }
 function setConnState(text, state) { const el = $('connState'); el.dataset.state = state; el.lastElementChild.textContent = text; }
+// แถวในชีตตรงกับที่ส่งไปทุกช่องหรือไม่
+const sameRow = (row, data) => Object.keys(data).every((k) => ['id', 'docNo', '_base'].includes(k) || !(k in row) || String(row[k]) === String(data[k] ?? ''));
 async function confirmWrite(data) {
   for (let i = 0; i < 5; i++) {
     await sleep(1200 * (i + 1));
     const res = await jsonp(apiUrl(), { action: 'get', id: data.id, pin: getPin() }).catch(() => null);
     const row = res && res.ok && res.row;
-    if (row && Object.keys(data).every((k) => k === 'id' || k === 'docNo' || !(k in row) || String(row[k]) === String(data[k] ?? ''))) return { ok: true, id: data.id };
+    if (row && sameRow(row, data)) return { ok: true, id: data.id };
   }
   return { ok: false, error: 'ส่งข้อมูลแล้วแต่ยังยืนยันผลไม่ได้', code: 'UNCONFIRMED' };
 }
@@ -529,7 +570,10 @@ let ROLE = { pin: '', role: '' }; // จำสิทธิ์ที่ตรว�
 const isAdmin = () => !online() || (ROLE.role === 'admin' && ROLE.pin === getPin());
 async function checkRole() { // ถามสิทธิ์ของ PIN ปัจจุบัน คืน true เมื่อ PIN ใช้ได้
   const pin = getPin(), r = await api('auth');
-  if (r.ok) { ROLE = { pin, role: r.role }; applyRole(); return true; }
+  if (r.ok) {
+    ROLE = { pin, role: r.role }; STATE.authBad = false; STATE.samePin = !!r.samePin; applyRole(); modeBanner();
+    return true;
+  }
   if (r.code !== 'AUTH') throw new Error(r.error);
   if (LS.get('pin', '') === pin) LS.del('pin'); // PIN ที่จำไว้ถูกเปลี่ยนแล้ว
   return false;
@@ -557,14 +601,16 @@ async function ensureRole(level) {
   }
 }
 let STAFF_PIN = ''; // PIN ผู้ประเมินที่ใช้อยู่ก่อนเข้าสิทธิ์ Admin
-function leaveAdmin() { // ออกจากสิทธิ์ Admin กลับเป็นผู้ประเมิน (หรือหน้าใส่ PIN ถ้าเข้ามาด้วย PIN Adminตั้งแต่แรก)
+// ออกจากสิทธิ์ Admin กลับเป็นผู้ประเมิน (หรือหน้าใส่ PIN ถ้าเข้ามาด้วย PIN Admin ตั้งแต่แรก)
+// auto = พักจอเพราะไม่ได้ใช้งาน → เก็บงานที่แก้ค้างไว้ ตอนกดบันทึกระบบจะขอ PIN Admin อีกครั้งเอง
+function leaveAdmin(auto) {
   if (!online() || ROLE.role !== 'admin') return;
   setPin(STAFF_PIN); STAFF_PIN = '';
   const p = getPin(); ROLE = { pin: p, role: p ? 'staff' : '' };
-  if (STATE.editing) { resetForm(); restoreDraft(); showTab('list'); }
+  if (STATE.editing && !auto) { resetForm(); restoreDraft(); showTab('list'); }
   document.querySelectorAll('dialog[open]').forEach((d) => d.close());
   if (!p) { LOAD_SEQ++; STATE.server = []; STATE.stamp = ''; STATE.loaded = false; rebuild(); }
-  applyRole();
+  applyRole(); modeBanner();
 }
 function applyRole() {
   const b = $('roleBadge'), known = online() && !STATE.demo && ROLE.role && ROLE.pin === getPin(), adm = isAdmin();
@@ -577,7 +623,7 @@ function applyRole() {
 
 // ===== OFFLINE QUEUE =====
 const Queue = {
-  load: () => LS.get('queue', []),
+  load: () => loadList('queue').filter((x) => x.data && x.data.id),
   save(q) { if (!LS.set('queue', q)) throw new Error('พื้นที่เก็บข้อมูลในเครื่องเต็ม กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วบันทึกใหม่'); onQueueChange(); },
   add(action, data) { // id+action เดียวกัน = ใช้ข้อมูลล่าสุด · qid ใหม่ทุกครั้ง กันข้อมูลที่แก้ระหว่างกำลังส่งหาย
     const q = Queue.load().filter((x) => !(x.data.id === data.id && x.action === action));
@@ -599,13 +645,14 @@ async function flushQueue() {
         const r = await api(it.action, {}, it.data);
         if (r.ok) { sent++; continue; }
         // PIN ผิด/เซิร์ฟเวอร์ไม่ว่าง = ลองใหม่ได้ · ข้อมูลผิด = ส่งซ้ำก็ไม่ผ่าน ให้ผู้ใช้จัดการเอง
-        keep.push({ ...it, failed: !r.retry && !['UNCONFIRMED', 'AUTH', 'SETUP'].includes(r.code), err: r.error });
+        keep.push({ ...it, failed: !r.retry && !['UNCONFIRMED', 'AUTH', 'SETUP', 'LOCKED'].includes(r.code), err: r.error });
+        if (['AUTH', 'LOCKED'].includes(r.code)) { keep.push(...snap.slice(snap.indexOf(it) + 1)); break; } // PIN ใช้ไม่ได้ = ตัวที่เหลือก็ไม่ผ่าน
       } catch (e) { keep.push({ ...it, err: e.message }); }
     }
     const seen = new Set(snap.map((x) => x.qid));
     Queue.save(keep.concat(Queue.load().filter((x) => !seen.has(x.qid))));
   } finally { FLUSHING = false; }
-  if (sent) loadRows(true).catch((e) => console.error(e));
+  if (sent) loadRows(true).catch((e) => logErr('ซิงค์', e));
   return sent;
 }
 function onQueueChange() {
@@ -620,36 +667,56 @@ const FIELDS = ['id', 'docNo', 'evalDate', 'round', 'empCode', 'empName', 'start
 // ข้อมูลทุกแหล่ง (ชีต/เครื่อง/คิว/ไฟล์สำรอง) ผ่านฟังก์ชันนี้ — คะแนนและผลตามเกณฑ์คำนวณใหม่จากคะแนนรายข้อเสมอ
 function normalize(o) {
   const r = {};
-  FIELDS.concat('savedAt', 'updatedAt', 'updatedBy').forEach((k) => { r[k] = String(o[k] ?? '').trim(); });
-  ['evalDate', 'startDate', 'followDate'].forEach((k) => { const d = parseDateSmart(r[k]); r[k] = d ? isoLocal(d) : ''; });
-  r.round = toNum(o.round) || 1;
-  if (!VIOLATIONS.includes(r.violation)) r.violation = r.violation || VIOLATIONS[0];
+  FIELDS.concat('savedAt', 'updatedAt', 'updatedBy').forEach((k) => { r[k] = cleanText(o[k], ['comment', 'reason', 'violationNote'].includes(k)); });
+  ['evalDate', 'startDate', 'followDate'].forEach((k) => { r[k] = isoDate(r[k]); });
+  r.round = Math.max(1, Math.round(toNum(o.round))) || 1;
   r.calc = computeScore(r.scores); r.j = judge(r.calc, r.violation); r.total = r.calc.total;
-  r.bad = !r.id || !r.empName || !r.evalDate || !r.calc.complete || decIdx(r.decision) < 0;
+  // ข้อมูลไม่ครบ = ไม่นำมาคำนวณ และแจ้งเหตุผล ดีกว่าเดาค่าให้ (เช่น ช่องพฤติกรรมว่าง ไม่ได้แปลว่าไม่พบ)
+  r.why = [[!r.id, 'ไม่มี ID'], [!r.empName, 'ไม่มีชื่อพนักงาน'], [!r.evalDate, 'วันที่ประเมินอ่านไม่ได้'], [!r.calc.complete, `คะแนนครบ ${r.calc.done}/${ITEM_COUNT} ข้อ`], [!VIOLATIONS.includes(r.violation), 'สถานะพฤติกรรมร้ายแรงไม่ถูกต้อง'], [decIdx(r.decision) < 0, 'ผลการพิจารณาไม่ถูกต้อง']].filter((x) => x[0]).map((x) => x[1]);
+  r.bad = r.why.length > 0;
   r.mismatch = o.total !== undefined && o.total !== '' && Math.abs(toNum(o.total) - r.total) > 0.005;
   r.override = r.decision !== r.j.system;
   r.pending = !!o.pending;
   return r;
 }
 function rebuild() {
-  let src;
+  let src, dupIds = [];
   if (STATE.demo) src = STATE.demo;
   else if (online()) {
-    const m = new Map(STATE.server.map((x) => [x.id, x]));
+    const m = new Map(); dupIds = [];
+    STATE.server.forEach((x, i) => { const k = x.id || 'row' + i; if (m.has(k)) dupIds.push(k); m.set(k, x); }); // แถวถูกคัดลอกในชีต = ID ซ้ำ นับครั้งเดียวและแจ้งเตือน
     Queue.load().forEach((x) => m.set(x.data.id, { ...(m.get(x.data.id) || {}), ...x.data, total: '', pending: true }));
     src = [...m.values()];
-  } else src = LS.get('local', []);
+  } else src = loadList('local');
   const all = src.map(normalize);
   STATE.rows = all.filter((r) => !r.bad);
-  STATE.badCount = all.length - STATE.rows.length;
-  STATE.mismatch = STATE.rows.filter((r) => r.mismatch).length;
+  STATE.day = today();
   // คนเดียวกัน: ใช้รหัสก่อน ถ้าแถวไหนไม่ได้ใส่รหัส ให้จับคู่จากชื่อเมื่อชื่อนั้นมีรหัสเดียว
   const codes = new Map();
   STATE.rows.forEach((r) => { if (r.empCode) { const s = codes.get(nameKey(r)) || new Set(); s.add(r.empCode); codes.set(nameKey(r), s); } });
   STATE.rows.forEach((r) => { const s = codes.get(nameKey(r)); const code = r.empCode || (s && s.size === 1 ? [...s][0] : ''); r.person = code ? 'c:' + code : 'n:' + nameKey(r); });
+  STATE.issues = findIssues(all.filter((r) => r.bad), dupIds);
+  STATE.badCount = all.length - STATE.rows.length;
   renderAll();
 }
-const nameKey = (r) => r.empName.replace(/\s+/g, ' ').toLowerCase();
+// ตรวจคุณภาพข้อมูล: จุดที่ทำให้ตัวเลขสรุปคลาดเคลื่อนได้ — แจ้งให้ Admin แก้ที่ต้นทาง ระบบไม่แก้หรือลบเอง
+function findIssues(bad, dupIds) {
+  const out = [], add = (t, r) => out.push({ t, id: r && !r.bad ? r.id : '' }), who = (r) => `${r.empName || r.docNo || r.id || 'ไม่ทราบชื่อ'}${r.evalDate ? ` (${thaiDate(r.evalDate, true)})` : ''}`;
+  bad.forEach((r) => add(`${who(r)} ไม่ถูกนำมานับ: ${r.why.join(', ')}`, r));
+  [...new Set(dupIds)].forEach((id) => add(`พบแถวที่ ID ซ้ำกันในชีต (${id}) นับเพียง 1 แถว`));
+  const rd = new Map(), code = new Map(), nm = new Map();
+  STATE.rows.forEach((r) => {
+    if (r.mismatch) add(`${who(r)} คะแนนรวมในชีตไม่ตรงกับคะแนนรายข้อ ระบบใช้ค่าที่คำนวณจากรายข้อ ${nf(r.total, 2)}%`, r);
+    if (!r.startDate || r.startDate > r.evalDate) add(`${who(r)} วันที่เริ่มงานว่างหรืออยู่หลังวันที่ประเมิน`, r);
+    if (r.evalDate > STATE.day) add(`${who(r)} วันที่ประเมินเป็นวันในอนาคต`, r);
+    const k = r.person + '|' + r.round; if (rd.has(k)) add(`${who(r)} มีผลประเมินครั้งที่ ${r.round} มากกว่า 1 รายการ`, r); else rd.set(k, r);
+    if (r.empCode) { const o = code.get(r.empCode); if (o && nameKey(o) !== nameKey(r)) add(`รหัส ${r.empCode} ใช้กับ 2 ชื่อ: ${o.empName} และ ${r.empName} ระบบจึงนับเป็นคนเดียวกัน`, r); else code.set(r.empCode, r); }
+    else { const o = nm.get(nameKey(r)); if (o && o.startDate !== r.startDate) add(`${r.empName} ไม่มีรหัสพนักงานและวันเริ่มงานไม่ตรงกัน อาจเป็นคนละคน`, r); else nm.set(nameKey(r), r); }
+  });
+  return out;
+}
+// คำนำหน้าชื่อและการเว้นวรรคต่างกัน ต้องยังเป็นคนเดียวกัน
+const nameKey = (r) => cleanText(r.empName).replace(/^(นางสาว|น\.\s?ส\.|นาง(?!สาว)|นาย|ว่าที่\s?ร\.?\s?ต\.?|ว่าที่\s?ร้อยตรี)\s*(?=\S{2,}\s)/, '').toLowerCase();
 const byNewest = (a, b) => b.evalDate.localeCompare(a.evalDate) || b.round - a.round || b.savedAt.localeCompare(a.savedAt);
 function latestPerPerson(rows) { const m = new Map(); rows.slice().sort(byNewest).forEach((r) => { if (!m.has(r.person)) m.set(r.person, r); }); return [...m.values()]; }
 
@@ -660,24 +727,27 @@ async function loadRows(silent = false) {
   const seq = ++LOAD_SEQ; // ผลของคำขอเก่าที่มาช้า ห้ามทับผลใหม่
   const r = await api('list', { since: STATE.stamp });
   if (seq !== LOAD_SEQ) return;
-  if (!r || !r.ok) { if (r && r.code === 'AUTH') ROLE = { pin: '', role: '' }; throw new Error((r && r.error) || 'ดึงข้อมูลไม่สำเร็จ'); }
+  if (!r || !r.ok) { const e = new Error((r && r.error) || 'ดึงข้อมูลไม่สำเร็จ'); e.code = r && r.code; if (e.code === 'AUTH') { ROLE = { pin: '', role: '' }; STATE.authBad = true; } throw e; }
+  STATE.syncErr = ''; STATE.authBad = false; STATE.syncedAt = new Date();
   const first = !STATE.loaded; STATE.loaded = STATE.hadLoad = true;
   if (!r.notModified) { STATE.stamp = r.stamp || ''; STATE.server = Array.isArray(r.rows) ? r.rows : []; }
   if (first || !silent || !r.notModified) rebuild(); // ข้อมูลไม่เปลี่ยน = ไม่วาดใหม่ หน้าจอไม่กระพริบ
+  else if (STATE.day !== today()) rebuild(); // เปิดค้างข้ามคืน: วันครบกำหนด/เกินกำหนดต้องนับใหม่
+  else modeBanner();
   if (!silent) toast(`ข้อมูลล่าสุด ${fmt(STATE.server.length)} รายการ`);
 }
 // ซิงค์เองเบื้องหลัง: เงียบเมื่อปกติ ไม่รบกวนระหว่างบันทึก/ออกรายงาน/ดูข้อมูลตัวอย่าง
 let SYNCING = false;
 async function autoSync() {
-  if (SYNCING || !online() || !getPin() || APP_BUSY || STATE.demo || document.hidden || navigator.onLine === false) return;
+  if (SYNCING || !online() || !getPin() || STATE.authBad || APP_BUSY || STATE.demo || document.hidden || navigator.onLine === false) return;
   SYNCING = true;
   try { await loadRows(true); if (ROLE.pin !== getPin()) await checkRole(); if (Queue.load().some((x) => !x.failed)) flushQueue(); }
-  catch (e) { console.warn('autoSync', e.message); setConnState('ซิงค์ไม่สำเร็จ', 'err'); STATE.syncErr = e.message; if (!STATE.loaded) renderDash(); }
+  catch (e) { logErr('ซิงค์', e); setConnState(STATE.authBad ? 'PIN ใช้ไม่ได้' : 'ซิงค์ไม่สำเร็จ', 'err'); STATE.syncErr = e.message; if (!STATE.loaded) renderDash(); modeBanner(); }
   finally { SYNCING = false; }
 }
-async function openSheet() { await withLoading(null, async () => { await loadRows(); flushQueue(); }); if (!STATE.loaded) renderDash(); }
+async function openSheet() { STATE.authBad = false; await withLoading(null, async () => { await loadRows(); flushQueue(); }); if (!STATE.loaded) renderDash(); }
 function saveLocal(rec, isNew) {
-  const rows = LS.get('local', []), i = rows.findIndex((x) => x.id === rec.id);
+  const rows = loadList('local'), i = rows.findIndex((x) => x.id === rec.id);
   const now = `${today()} ${time24(new Date())}`;
   if (i >= 0) rows[i] = { ...rows[i], ...rec, updatedAt: now, updatedBy: rec.evaluator }; else if (isNew) rows.push({ ...rec, savedAt: now });
   if (!LS.set('local', rows)) throw new Error('บันทึกลงเครื่องไม่ได้ (พื้นที่เต็มหรือเบราว์เซอร์ปิดการเก็บข้อมูล) กรุณาเชื่อม Google Sheets ที่แท็บ ระบบ');
@@ -685,14 +755,29 @@ function saveLocal(rec, isNew) {
 // คืน 'sheet' | 'queued' | 'local' เพื่อบอกผู้ใช้ตามจริงว่าข้อมูลไปถึงไหนแล้ว
 async function persist(rec, action) {
   if (!online()) { saveLocal(rec, action === 'save'); return 'local'; }
+  // การแก้ไขต้องออนไลน์เสมอ: ถ้าเก็บรอส่ง อาจไปทับข้อมูลที่คนอื่นแก้ระหว่างนั้น
+  if (action === 'update') {
+    if (navigator.onLine === false) throw new Error('แก้ไขข้อมูลได้เฉพาะตอนออนไลน์ สิ่งที่แก้ยังอยู่ในฟอร์ม กรุณากดบันทึกอีกครั้งเมื่อมีอินเทอร์เน็ต');
+    await ensureRole('admin');
+    const r = await api('update', {}, rec);
+    if (r.ok) return 'sheet';
+    if (r.code === 'AUTH') ROLE = { pin: '', role: '' };
+    throw new Error(r.code === 'UNCONFIRMED' ? 'ยังยืนยันไม่ได้ว่าบันทึกการแก้ไขแล้ว สิ่งที่แก้ยังอยู่ในฟอร์ม กดบันทึกซ้ำได้โดยไม่เกิดรายการซ้ำ' : r.error || 'บันทึกไม่สำเร็จ');
+  }
   if (navigator.onLine !== false) {
     try {
-      await ensureRole(action === 'update' ? 'admin' : 'staff');
-      const r = await api(action, {}, rec);
+      await ensureRole('staff');
+      const r = await api('save', {}, rec);
+      if (r.ok && r.duplicate) { // เคยถึงชีตแล้วจากครั้งก่อน — ต้องตรวจว่าเนื้อหาตรงกัน ไม่ใช่บอกว่าสำเร็จเฉย ๆ
+        const g = await api('get', { id: rec.id }), row = g.ok && g.row;
+        if (row && row._deleted) throw new Error('รายการนี้ถูก Admin ลบไปแล้ว กรุณากด “ล้างฟอร์ม” แล้วบันทึกใหม่');
+        if (row && !sameRow(row, rec)) throw new Error('แบบนี้เคยบันทึกลงชีตไปแล้ว แต่ข้อมูลที่แก้ภายหลังยังไม่ถูกบันทึก กรุณาให้ Admin แก้ไขรายการเดิม');
+      }
       if (r.ok) return 'sheet';
       if (r.code === 'AUTH') ROLE = { pin: '', role: '' };
       if (r.code !== 'UNCONFIRMED' && !r.retry) throw new Error(r.error || 'บันทึกไม่สำเร็จ');
-    } catch (e) { if (e.code !== 'NET' && e.code !== 'HTML') throw e; }
+      logErr('บันทึก', r.error);
+    } catch (e) { if (e.code !== 'NET' && e.code !== 'HTML') throw e; logErr('บันทึก', e); }
   }
   Queue.add(action, rec);
   return 'queued';
@@ -744,7 +829,7 @@ function computeStats(evals, basis) {
 function trendOf(evals) {
   const months = new Set(evals.map((r) => r.evalDate.slice(0, 7))), byDay = months.size <= 1, m = new Map();
   evals.forEach((r) => { const k = byDay ? r.evalDate : r.evalDate.slice(0, 7); if (!m.has(k)) m.set(k, []); m.get(k).push(r.total); });
-  return [...m].sort((a, b) => a[0].localeCompare(b[0])).slice(-12).map(([k, v]) => { const [y, mo, d] = k.split('-').map(Number); return { label: d ? `${d} ${TH_MONTHS_S[mo - 1]}` : `${TH_MONTHS_S[mo - 1]} ${String(y + 543).slice(-2)}`, n: v.length, avg: avg(v) }; });
+  return [...m].sort((a, b) => a[0].localeCompare(b[0])).slice(-12).map(([k, v], i, all) => { const [y, mo, d] = k.split('-').map(Number); return { total: m.size, unit: byDay ? 'วัน' : 'เดือน', label: d ? `${d} ${TH_MONTHS_S[mo - 1]}` : `${TH_MONTHS_S[mo - 1]} ${String(y + 543).slice(-2)}`, n: v.length, avg: avg(v) }; });
 }
 const dueDate = (r) => { const d = parseDateSmart(r.startDate); return d ? addDays(d, CONFIG.PROBATION_DAYS - 1) : null; };
 // รายชื่อที่ต้องติดตาม = สถานะ ณ วันนี้จากผลล่าสุดของทุกคน (ไม่ขึ้นกับช่วงที่กรอง เพราะเป็นงานที่ต้องทำจริง)
@@ -764,15 +849,15 @@ function watchList() {
 function buildInsights(s, p, unit) {
   const out = [];
   if (!s.n) return out;
-  out.push({ l: 'info', t: `ผ่านทดลองงาน ${s.dec[0]} จาก ${s.n} ${unit} (${pct(s.dec[0], s.n)}) คะแนนเฉลี่ย ${s.avg.toFixed(2)}%` });
-  if (p && p.n) { const d = s.avg - p.avg; out.push({ l: d >= 1 ? 'up' : d <= -1 ? 'down' : 'info', t: Math.abs(d) < 1 ? `คะแนนเฉลี่ยใกล้เคียงช่วงก่อนหน้า (${p.avg.toFixed(2)}%)` : `คะแนนเฉลี่ย${d > 0 ? 'สูงขึ้น' : 'ลดลง'} ${Math.abs(d).toFixed(2)} จุด จากช่วงก่อนหน้า (${p.avg.toFixed(2)}%)` }); }
-  const lo = s.cats.slice().sort((a, b) => a.avg - b.avg)[0], li = s.items.slice().sort((a, b) => a.avg - b.avg)[0];
-  out.push({ l: lo.avg < PASS_SCORE ? 'warn' : 'info', t: `หมวดที่ได้คะแนนน้อยสุดคือ ${lo.name} เฉลี่ย ${lo.avg.toFixed(1)}%` });
-  out.push({ l: li.avg < 4 ? 'warn' : 'info', t: `ข้อที่ได้คะแนนน้อยสุดคือ ${li.no} ${li.text} เฉลี่ย ${li.avg.toFixed(2)}/5` });
+  out.push({ l: 'info', t: `ผ่านทดลองงาน ${s.dec[0]} จาก ${s.n} ${unit} (${pct(s.dec[0], s.n)}) คะแนนเฉลี่ย ${nf(s.avg, 2)}%` });
+  if (p && p.n) { const d = s.avg - p.avg; out.push({ l: d >= 1 ? 'up' : d <= -1 ? 'down' : 'info', t: Math.abs(d) < 1 ? `คะแนนเฉลี่ยใกล้เคียงช่วงก่อนหน้า (${nf(p.avg, 2)}%)` : `คะแนนเฉลี่ย${d > 0 ? 'สูงขึ้น' : 'ลดลง'} ${nf(Math.abs(d), 2)} จุด จากช่วงก่อนหน้า (${nf(p.avg, 2)}%)` }); }
+  const lo = s.cats.slice().sort((a, b) => a.avg - b.avg)[0], li = s.items.slice().sort((a, b) => a.avg - b.avg)[0], tie = s.items.filter((x) => Math.abs(x.avg - li.avg) < 1e-9).length;
+  out.push({ l: lo.avg < PASS_SCORE ? 'warn' : 'info', t: `หมวดที่ได้คะแนนน้อยสุดคือ ${lo.name} เฉลี่ย ${nf(lo.avg, 1)}%` });
+  out.push({ l: li.avg < 4 ? 'warn' : 'info', t: tie === s.items.length ? `ทุกข้อได้คะแนนเฉลี่ยเท่ากัน ${nf(li.avg, 2)}/5` : `ข้อที่ได้คะแนนน้อยสุดคือ ${li.no} ${li.text} เฉลี่ย ${nf(li.avg, 2)}/5${tie > 1 ? ` (เท่ากัน ${tie} ข้อ)` : ''}` });
   if (s.condFail) out.push({ l: 'warn', t: `${s.condFail} ${unit} ได้คะแนนถึง ${PASS_SCORE}% แต่ยังไม่ผ่านเงื่อนไขพิเศษ` });
   if (s.override) out.push({ l: 'warn', t: `ผลการพิจารณาต่างจากเกณฑ์ ${s.override} ${unit} (${pct(s.override, s.n)}) ควรทบทวนเหตุผลประกอบ` });
   const ev = s.evaluators.filter((e) => e.n >= 3);
-  if (ev.length >= 2) { const a = ev.slice().sort((x, y) => Math.abs(y.diff) - Math.abs(x.diff))[0]; if (Math.abs(a.diff) >= 5) out.push({ l: 'warn', t: `${a.name} ให้คะแนน${a.diff > 0 ? 'สูง' : 'ต่ำ'}กว่าค่าเฉลี่ยรวม ${Math.abs(a.diff).toFixed(1)} จุด ควรปรับความเข้าใจเกณฑ์ร่วมกัน` }); }
+  if (ev.length >= 2) { const a = ev.slice().sort((x, y) => Math.abs(y.diff) - Math.abs(x.diff))[0]; if (Math.abs(a.diff) >= 5) out.push({ l: 'warn', t: `${a.name} ให้คะแนน${a.diff > 0 ? 'สูง' : 'ต่ำ'}กว่าค่าเฉลี่ยรวม ${nf(Math.abs(a.diff), 1)} จุด ควรปรับความเข้าใจเกณฑ์ร่วมกัน` }); }
   if (s.n < 3) out.push({ l: 'info', t: `มีข้อมูลเพียง ${s.n} ${unit} ยังไม่ควรสรุปแนวโน้ม` });
   return out;
 }
@@ -784,18 +869,20 @@ function donutHTML(counts, total, unit) {
   return `<div class="donut"><div class="ring"><svg viewBox="0 0 160 160" width="100%" height="100%" role="img" aria-label="สัดส่วนผลการพิจารณา"><circle cx="80" cy="80" r="${R}" fill="none" stroke="#94a3b8" stroke-opacity=".25" stroke-width="24"/>${arcs}</svg><div class="mid"><b class="num">${fmt(total)}</b><span>${unit}</span></div></div><div class="legend">${DECISIONS.map((d, i) => `<div><span><i style="background:${DEC_STYLE[i].c}"></i>${esc(d)}</span><b class="num" style="white-space:nowrap">${fmt(counts[i])} <span class="muted" style="font-weight:400">(${pct(counts[i], total, 0)})</span></b></div>`).join('')}</div></div>`;
 }
 const barHTML = (v, color, mark) => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, v || 0))}%;background:${color}"></i>${mark ? `<u style="left:${mark}%" title="เกณฑ์ ${mark}%"></u>` : ''}</div>`;
-const catBars = (cats) => cats.map((c) => `<div class="catrow"><span>${c.i + 1}. ${esc(c.name)} <span class="muted small">น้ำหนัก ${c.w}%</span></span><b>${c.avg == null ? '-' : c.avg.toFixed(1) + '%'}</b>${barHTML(c.avg, CAT_COLORS[c.i], PASS_SCORE)}</div>`).join('');
+const catBars = (cats) => cats.map((c) => `<div class="catrow"><span>${c.i + 1}. ${esc(c.name)} <span class="muted small">น้ำหนัก ${c.w}%</span></span><b>${c.avg == null ? '-' : nf(c.avg, 1) + '%'}</b>${barHTML(c.avg, CAT_COLORS[c.i], PASS_SCORE)}</div>`).join('');
 const bandBars = (s) => BANDS.map(([b, rg], i) => `<div class="catrow"><span>${esc(b)} <span class="muted small">${rg}</span></span><b>${fmt(s.band[i])} <span class="muted" style="font-weight:400">(${pct(s.band[i], s.n, 0)})</span></b>${barHTML(s.n ? (s.band[i] / s.n) * 100 : 0, BAND_STYLE[b].c)}</div>`).join('');
-const trendHTML = (t) => `<div class="colwrap"><div style="min-width:${t.length * 48}px"><div class="cols">${t.map((x) => `<div class="c"><b class="num">${x.avg.toFixed(1)}</b><i style="height:${x.avg}%;background:${BAND_STYLE[bandOf(round2(x.avg))].c}"></i></div>`).join('')}</div><div class="collab">${t.map((x) => `<span>${esc(x.label)}<br>${x.n} ครั้ง</span>`).join('')}</div></div></div>`;
+const trendHTML = (t) => `<div class="colwrap"><div style="min-width:${t.length * 48}px"><div class="cols">${t.map((x) => `<div class="c"><b class="num">${nf(x.avg, 1)}</b><i style="height:${x.avg}%;background:${BAND_STYLE[bandOf(round2(x.avg))].c}"></i></div>`).join('')}</div><div class="collab">${t.map((x) => `<span>${esc(x.label)}<br>${x.n} ครั้ง</span>`).join('')}</div></div></div>`;
 const insHTML = (a) => a.map((i) => `<div class="ins ${i.l}"><span>${esc(i.t)}</span></div>`).join('');
-const itemTable = (list) => `<table><thead><tr><th>ข้อ</th><th>หัวข้อ</th><th class="n">เฉลี่ย (เต็ม 5)</th></tr></thead><tbody>${list.map((x) => `<tr><td class="num">${x.no}</td><td>${esc(x.text)}</td><td class="n"><b>${x.avg.toFixed(2)}</b></td></tr>`).join('')}</tbody></table>`;
-const evalTable = (s) => `<table class="evt"><thead><tr><th>ผู้ประเมิน</th><th class="n">ครั้ง</th><th class="n">เฉลี่ย</th><th class="n">ต่างจากรวม</th><th class="n">ต่างจากเกณฑ์</th></tr></thead><tbody>${s.slice(0, 8).map((e) => `<tr><td>${esc(e.name)}</td><td class="n">${e.n}</td><td class="n">${e.avg.toFixed(2)}%</td><td class="n">${e.n < 3 ? '-' : (e.diff >= 0 ? '+' : '') + e.diff.toFixed(1)}</td><td class="n">${e.override}</td></tr>`).join('')}</tbody></table>`;
+const itemTable = (list) => `<table><thead><tr><th>ข้อ</th><th>หัวข้อ</th><th class="n">เฉลี่ย (เต็ม 5)</th></tr></thead><tbody>${list.map((x) => `<tr><td class="num">${x.no}</td><td>${esc(x.text)}</td><td class="n"><b>${nf(x.avg, 2)}</b></td></tr>`).join('')}</tbody></table>`;
+const trendNote = (t) => (t.length && t[0].total > t.length ? `แสดง ${t.length} ${t[0].unit}ล่าสุด จาก ${t[0].total} ${t[0].unit}ที่มีการประเมิน` : 'เฉพาะช่วงที่มีการประเมิน สีตามระดับคะแนน');
+const evalNote = (s, n) => `เทียบเมื่อประเมินตั้งแต่ 3 ครั้งขึ้นไป${s.length > n ? ` · แสดง ${n} จาก ${s.length} คน` : ''}`;
+const evalTable = (s) => `<table class="evt"><thead><tr><th>ผู้ประเมิน</th><th class="n">ครั้ง</th><th class="n">เฉลี่ย</th><th class="n">ต่างจากรวม</th><th class="n">ต่างจากเกณฑ์</th></tr></thead><tbody>${s.slice(0, 8).map((e) => `<tr><td title="${esc(e.name)}">${esc(e.name.length > 48 ? e.name.slice(0, 47) + '…' : e.name)}</td><td class="n">${e.n}</td><td class="n">${nf(e.avg, 2)}%</td><td class="n">${e.n < 3 ? '-' : (e.diff >= 0 ? '+' : '') + nf(e.diff, 1)}</td><td class="n">${e.override}</td></tr>`).join('')}</tbody></table>`;
 function kpiData(s, p, unit) {
-  const cmp = (a, b, d, suf) => (p && p.n && a != null ? `${a - b >= 0 ? '▲' : '▼'} ${Math.abs(a - b).toFixed(d)}${suf} จากช่วงก่อน` : '');
+  const cmp = (a, b, d, suf) => { if (!p || !p.n || a == null) return ''; const x = nf(Math.abs(a - b), d); return Number(x) === 0 ? 'เท่ากับช่วงก่อน' : `${a > b ? '▲' : '▼'} ${x}${suf} จากช่วงก่อน`; };
   const rate = (x) => (x && x.n ? (x.dec[0] / x.n) * 100 : 0);
   return [
     ['k1', 'พนักงานที่ประเมิน', `${fmt(s.people)} คน`, `รวม ${fmt(s.evals)} ครั้ง`],
-    ['k2', 'คะแนนเฉลี่ย', s.avg == null ? '-' : s.avg.toFixed(2) + '%', cmp(s.avg, p && p.avg, 2, ' จุด') || `เกณฑ์ผ่าน ${PASS_SCORE}%`],
+    ['k2', 'คะแนนเฉลี่ย', s.avg == null ? '-' : nf(s.avg, 2) + '%', cmp(s.avg, p && p.avg, 2, ' จุด') || `เกณฑ์ผ่าน ${PASS_SCORE}%`],
     ['k3', 'ผ่านทดลองงาน', pct(s.dec[0], s.n), `${fmt(s.dec[0])} ${unit}${p && p.n ? ' · ' + cmp(rate(s), rate(p), 1, ' จุด') : ''}`],
     ['k4', 'มีเงื่อนไข / รอพิจารณา', fmt(s.dec[1] + s.dec[3]), `มีเงื่อนไข ${s.dec[1]} · รอ ${s.dec[3]}`],
     ['k5', 'ไม่ผ่านทดลองงาน', fmt(s.dec[2]), `${pct(s.dec[2], s.n)} ของทั้งหมด`],
@@ -818,7 +905,7 @@ function renderDash() {
   if (f.evaluator && !evs.includes(f.evaluator)) f.evaluator = '';
   $('fltEval').innerHTML = '<option value="">ทุกคน</option>' + evs.map((e) => `<option ${e === f.evaluator ? 'selected' : ''}>${esc(e)}</option>`).join('');
   const none = !STATE.rows.length;
-  if (none && online() && !STATE.loaded && !STATE.demo) {
+  if (online() && !STATE.loaded && !STATE.demo) { // ยังไม่ได้ข้อมูลจากชีต ห้ามสรุปจากรายการรอส่งในเครื่อง เพราะจะดูเหมือนเป็นยอดทั้งหมด
     $('filterCard').hidden = $('btnExec').hidden = true; $('dashSub').textContent = CONFIG.ORG;
     $('dashBody').innerHTML = !getPin() ? `<div class="card empty"><img src="${ICON}" alt=""><h3>ใส่ PIN เพื่อดูข้อมูล</h3><p class="muted" style="margin:4px 0 16px">เชื่อมต่อ Google Sheets แล้ว ผลประเมินเป็นข้อมูลบุคคลจึงต้องยืนยันก่อน</p><div class="row" style="justify-content:center"><button class="btn" type="button" data-go="pin">ใส่ PIN</button><button class="btn ghost" type="button" data-go="demo">ดูข้อมูลตัวอย่าง</button></div></div>`
       : STATE.syncErr ? `<div class="card empty"><h3>ดึงข้อมูลไม่สำเร็จ</h3><p class="muted" style="margin:4px 0 16px">${esc(STATE.syncErr)}</p><button class="btn" type="button" data-go="pin">ลองอีกครั้ง</button></div>`
@@ -832,16 +919,16 @@ function renderDash() {
     return;
   }
   const { rg, s, p, unit } = currentView(), wl = watchList();
-  $('dashSub').textContent = rg.label + (f.evaluator ? ` · ผู้ประเมิน ${f.evaluator}` : '');
-  const watch = `<div class="card"><div class="head" style="margin-bottom:8px"><h3>ต้องติดตามตอนนี้ (${wl.length} คน)</h3><span class="muted small">สถานะวันนี้จากผลล่าสุดของทุกคน</span></div>${wl.length ? `<div class="tw"><table class="cards"><thead><tr><th>พนักงาน</th><th>สาเหตุ</th><th class="n">คะแนน</th><th>ครบทดลองงาน</th></tr></thead><tbody>${wl.slice(0, 10).map((x) => `<tr><td><button class="linkish" type="button" data-id="${esc(x.r.id)}">${esc(x.r.empName)}</button></td><td class="full">${x.why.map((w) => `<span class="tag ${w.p < 2 ? 't-fail' : 't-follow'}" style="margin:2px 4px 2px 0">${esc(w.t)}</span>`).join('')}</td><td class="n" data-l="คะแนน"><b>${x.r.total.toFixed(2)}%</b></td><td data-l="ครบ">${esc(thaiDate(x.due, true))}</td></tr>`).join('')}</tbody></table></div>${wl.length > 10 ? `<p class="muted small" style="margin-top:8px">แสดง 10 จาก ${wl.length} คน ดูครบได้ในรายงานสรุป</p>` : ''}` : '<p class="muted">ไม่มีรายการค้าง</p>'}</div>`;
+  $('dashSub').textContent = rg.label + (f.evaluator ? ` · ผู้ประเมิน ${f.evaluator}` : '') + (STATE.badCount ? ` · ไม่นับ ${STATE.badCount} รายการที่ข้อมูลไม่ครบ` : '');
+  const watch = `<div class="card"><div class="head" style="margin-bottom:8px"><h3>ต้องติดตามตอนนี้ (${wl.length} คน)</h3><span class="muted small">สถานะวันนี้จากผลล่าสุดของทุกคน</span></div>${wl.length ? `<div class="tw"><table class="cards"><thead><tr><th>พนักงาน</th><th>สาเหตุ</th><th class="n">คะแนน</th><th>ครบทดลองงาน</th></tr></thead><tbody>${wl.slice(0, 10).map((x) => `<tr><td><button class="linkish" type="button" data-id="${esc(x.r.id)}">${esc(x.r.empName)}</button></td><td class="full">${x.why.map((w) => `<span class="tag ${w.p < 2 ? 't-fail' : 't-follow'}" style="margin:2px 4px 2px 0">${esc(w.t)}</span>`).join('')}</td><td class="n" data-l="คะแนน"><b>${nf(x.r.total, 2)}%</b></td><td data-l="ครบ">${esc(thaiDate(x.due, true))}</td></tr>`).join('')}</tbody></table></div>${wl.length > 10 ? `<p class="muted small" style="margin-top:8px">แสดง 10 จาก ${wl.length} คน ดูครบได้ในรายงานสรุป</p>` : ''}` : '<p class="muted">ไม่มีรายการค้าง</p>'}</div>`;
   if (!s.n) { $('dashBody').innerHTML = `<div class="card empty"><h3>ไม่มีการประเมินในช่วงนี้</h3><p class="muted">ลองเลือกช่วงอื่น หรือกด “ทั้งหมด”</p></div>${watch}`; return; }
   const sorted = s.items.slice().sort((a, b) => a.avg - b.avg);
   $('dashBody').innerHTML = `<div class="kpis">${kpiData(s, p, unit).map(([c, l, v, n]) => `<div class="kpi ${c}"><span>${l}</span><b>${esc(v)}</b><small>${esc(n)}</small></div>`).join('')}</div>
     <div class="g2"><div class="card stack"><h3>ผลการพิจารณา</h3>${donutHTML(s.dec, s.n, unit)}</div><div class="card stack"><h3>ข้อสังเกตจากข้อมูล</h3><div class="stack" style="gap:8px">${insHTML(buildInsights(s, p, unit))}</div></div></div>
     ${watch}
     <div class="g2"><div class="card stack"><div><h3>คะแนนเฉลี่ยรายหมวด</h3><p class="muted small">เส้นตั้ง = เกณฑ์ผ่าน ${PASS_SCORE}%</p></div>${catBars(s.cats)}</div><div class="card stack"><div><h3>ระดับตามคะแนนรวม</h3><p class="muted small">ก่อนพิจารณาเงื่อนไขพิเศษ</p></div>${bandBars(s)}</div></div>
-    <div class="g2"><div class="card stack"><div><h3>คะแนนเฉลี่ยตามช่วงเวลา (%)</h3><p class="muted small">เฉพาะช่วงที่มีการประเมิน สีตามระดับคะแนน</p></div>${trendHTML(s.trend)}</div><div class="card stack"><div><h3>ความสม่ำเสมอของผู้ประเมิน</h3><p class="muted small">เทียบเมื่อประเมินตั้งแต่ 3 ครั้งขึ้นไป</p></div><div class="tw">${evalTable(s.evaluators)}</div></div></div>
-    <div class="g2"><div class="card stack"><h3>5 ข้อที่ต้องพัฒนา</h3><div class="tw">${itemTable(sorted.slice(0, 5))}</div></div><div class="card stack"><h3>5 ข้อที่ทำได้ดี</h3><div class="tw">${itemTable(sorted.slice(-5).reverse())}</div></div></div>`;
+    <div class="g2"><div class="card stack"><div><h3>คะแนนเฉลี่ยตามช่วงเวลา (%)</h3><p class="muted small">${trendNote(s.trend)}</p></div>${trendHTML(s.trend)}</div><div class="card stack"><div><h3>ความสม่ำเสมอของผู้ประเมิน</h3><p class="muted small">${evalNote(s.evaluators, 8)}</p></div><div class="tw">${evalTable(s.evaluators)}</div></div></div>
+    <div class="g2"><div class="card stack"><h3>5 ข้อที่คะแนนเฉลี่ยน้อยที่สุด</h3><div class="tw">${itemTable(sorted.slice(0, 5))}</div></div><div class="card stack"><h3>5 ข้อที่คะแนนเฉลี่ยมากที่สุด</h3><div class="tw">${itemTable(sorted.slice(-5).reverse())}</div></div></div>`;
   countUp();
 }
 
@@ -859,7 +946,7 @@ function countUp() {
 // ===== RENDER: รายการ =====
 const PAGE_SIZE = 25;
 function listRows() {
-  const q = $('qSearch').value.trim().toLowerCase(), d = $('qDec').value, so = $('qSort').value;
+  const q = cleanText($('qSearch').value).toLowerCase(), d = $('qDec').value, so = $('qSort').value;
   return STATE.rows.filter((r) => (!d || r.decision === d) && (!q || [r.empName, r.empCode, r.evaluator, r.docNo].join(' ').toLowerCase().includes(q)))
     .sort(so === 'hi' ? (a, b) => b.total - a.total : so === 'lo' ? (a, b) => a.total - b.total : so === 'name' ? (a, b) => a.empName.localeCompare(b.empName, 'th') || byNewest(a, b) : byNewest);
 }
@@ -867,13 +954,13 @@ function renderList() {
   const rows = listRows(), pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   STATE.page = Math.min(STATE.page, pages);
   $('listSub').textContent = `แสดง ${fmt(rows.length)} จาก ${fmt(STATE.rows.length)} รายการ`;
-  $('tBody').innerHTML = rows.slice((STATE.page - 1) * PAGE_SIZE, STATE.page * PAGE_SIZE).map((r) => `<tr class="click" data-id="${esc(r.id)}"><td><button class="linkish" type="button" data-id="${esc(r.id)}">${esc(r.empName)}</button>${r.empCode ? `<span class="muted small"> ${esc(r.empCode)}</span>` : ''}${r.pending ? ' <span class="tag t-follow">รอส่ง</span>' : ''}</td><td>${esc(thaiDate(r.evalDate, true))}</td><td class="n" data-l="ครั้งที่">${r.round}</td><td class="n" data-l="คะแนน"><b>${r.total.toFixed(2)}%</b></td><td class="full" data-l="ระดับ">${bandTag(r.j.band)}</td><td class="full" data-l="ผล">${decTag(r.decision)}</td><td class="full" data-l="ผู้ประเมิน">${esc(r.evaluator)}</td></tr>`).join('');
+  $('tBody').innerHTML = rows.slice((STATE.page - 1) * PAGE_SIZE, STATE.page * PAGE_SIZE).map((r) => `<tr class="click" data-id="${esc(r.id)}"><td><button class="linkish" type="button" data-id="${esc(r.id)}">${esc(r.empName)}</button>${r.empCode ? `<span class="muted small"> ${esc(r.empCode)}</span>` : ''}${r.pending ? ' <span class="tag t-follow">รอส่ง</span>' : ''}</td><td>${esc(thaiDate(r.evalDate, true))}</td><td class="n" data-l="ครั้งที่">${r.round}</td><td class="n" data-l="คะแนน"><b>${nf(r.total, 2)}%</b></td><td class="full" data-l="ระดับ">${bandTag(r.j.band)}</td><td class="full" data-l="ผล">${decTag(r.decision)}</td><td class="full" data-l="ผู้ประเมิน">${esc(r.evaluator)}</td></tr>`).join('');
   $('listEmpty').hidden = rows.length > 0;
   $('listEmpty').innerHTML = STATE.rows.length ? '<h3>ไม่พบรายการที่ตรงกับเงื่อนไข</h3><p class="muted">ลองล้างคำค้นหรือเลือกผลทั้งหมด</p>' : '<h3>ยังไม่มีผลประเมิน</h3><p class="muted">บันทึกรายการแรกได้ที่แท็บ ประเมิน</p>';
   $('pager').innerHTML = pages > 1 ? `<button class="btn ghost" type="button" data-p="-1" ${STATE.page <= 1 ? 'disabled' : ''}>ก่อนหน้า</button><span class="num">หน้า ${STATE.page} / ${pages}</span><button class="btn ghost" type="button" data-p="1" ${STATE.page >= pages ? 'disabled' : ''}>ถัดไป</button>` : '';
 }
 function condHTML(r) {
-  const c = (i) => `<div class="cond ${r.j.failCats.includes(i) ? 'x' : 'y'}">${esc(CRITERIA[i].name)} ${r.calc.cats[i].pct.toFixed(2)}% (ต้องไม่น้อยกว่า ${MUST_PCT}%)</div>`;
+  const c = (i) => `<div class="cond ${r.j.failCats.includes(i) ? 'x' : 'y'}">${esc(CRITERIA[i].name)} ${nf(r.calc.cats[i].pct, 2)}% (ต้องไม่น้อยกว่า ${MUST_PCT}%)</div>`;
   return MUST_CATS.map(c).join('') + `<div class="cond ${r.violation === VIOLATIONS[0] ? 'y' : r.violation === VIOLATIONS[1] ? 'w' : 'x'}">พฤติกรรมร้ายแรง: ${esc(r.violation)}</div>`;
 }
 const recCats = (r) => r.calc.cats.map((c, i) => ({ i, name: c.name, w: c.w, avg: c.pct }));
@@ -883,18 +970,18 @@ function openDetail(id) {
   const kv = [['เลขที่เอกสาร', r.docNo], ['ครั้งที่ประเมิน', r.round], ['วันที่ประเมิน', thaiDate(r.evalDate)], ['วันที่เริ่มงาน', thaiDate(r.startDate)], ['ครบทดลองงาน', due ? thaiDate(due) : '-'], ['ผู้ประเมิน', r.evaluator]];
   if (r.followDate) kv.push(['วันที่ติดตาม', thaiDate(r.followDate)]);
   d.innerHTML = `<div class="mh"><h3>${esc(r.empName)} ${r.empCode ? `<span class="muted small">${esc(r.empCode)}</span>` : ''}</h3><button class="btn" type="button" data-a="report">รายงาน A4</button><button class="btn ghost" type="button" data-a="copy">คัดลอกผล</button><button class="x" type="button" data-a="close" aria-label="ปิด">✕</button></div>
-    <div class="mb stack"><div class="row" style="gap:6px 18px"><span class="big" style="color:var(--text)">${r.total.toFixed(2)}%</span><div class="row">${bandTag(r.j.band)}${decTag(r.decision)}</div></div>
+    <div class="mb stack"><div class="row" style="gap:6px 18px"><span class="big" style="color:var(--text)">${nf(r.total, 2)}%</span><div class="row">${bandTag(r.j.band)}${decTag(r.decision)}</div></div>
     ${r.override ? `<div class="note"><b>พิจารณาต่างจากเกณฑ์</b> (ตามเกณฑ์: ${esc(r.j.system)})<br>เหตุผล: ${esc(r.reason || 'ไม่ได้ระบุ')}</div>` : ''}
     <div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))">${kv.map(([k, v]) => `<div><span class="muted small">${k}</span><br><b>${esc(v)}</b></div>`).join('')}</div>
     <div class="g2"><div class="stack" style="gap:10px">${catBars(recCats(r))}</div><div class="stack" style="gap:10px;align-content:start"><h3>เงื่อนไขพิเศษ</h3>${condHTML(r)}${r.violationNote ? `<p class="small">${esc(r.violationNote)}</p>` : ''}<h3>ความคิดเห็น</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.comment || 'ไม่ได้ระบุ')}</p></div></div>
-    ${hist.length > 1 ? `<div><h3>ประวัติการประเมิน</h3><div class="tw"><table><thead><tr><th>ครั้งที่</th><th>วันที่</th><th class="n">คะแนน</th><th>ผลการพิจารณา</th></tr></thead><tbody>${hist.map((h) => `<tr><td>${h.round}${h.id === r.id ? ' (รายการนี้)' : ''}</td><td>${esc(thaiDate(h.evalDate, true))}</td><td class="n"><b>${h.total.toFixed(2)}%</b></td><td>${decTag(h.decision)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+    ${hist.length > 1 ? `<div><h3>ประวัติการประเมิน</h3><div class="tw"><table><thead><tr><th>ครั้งที่</th><th>วันที่</th><th class="n">คะแนน</th><th>ผลการพิจารณา</th></tr></thead><tbody>${hist.map((h) => `<tr><td>${h.round}${h.id === r.id ? ' (รายการนี้)' : ''}</td><td>${esc(thaiDate(h.evalDate, true))}</td><td class="n"><b>${nf(h.total, 2)}%</b></td><td>${decTag(h.decision)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
     <details><summary style="cursor:pointer;font-weight:700;min-height:44px">คะแนนรายข้อ ${ITEM_COUNT} ข้อ</summary><div class="tw"><table><tbody>${r.calc.cats.map((c, i) => c.vals.map((v, k) => `<tr><td class="num">${i + 1}.${k + 1}</td><td>${esc(CRITERIA[i].items[k])}</td><td class="n"><b>${v}</b> ${SCALE[v]}</td></tr>`).join('')).join('')}</tbody></table></div></details>
     ${STATE.demo ? '' : r.pending ? '<p class="muted small">รายการนี้รอส่งขึ้นชีต แก้ไขหรือลบได้หลังส่งสำเร็จ</p>' : isAdmin() ? '<div class="row"><button class="btn ghost" type="button" data-a="edit">แก้ไข</button><button class="btn danger" type="button" data-a="del">ลบรายการ</button></div>' : '<p class="muted small">แก้ไขและลบได้เฉพาะ Admin <button class="linkish" type="button" data-a="admin" style="margin-left:6px">เข้าสิทธิ์ Admin</button></p>'}</div>`;
   d.onclick = (e) => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a;
     if (a === 'close') d.close();
-    if (a === 'report') openReport(personReport(r), 'portrait', `ผลประเมินทดลองงาน_${safeName(r.empName)}_${r.evalDate}`);
+    if (a === 'report') openReport(() => personReport(r), 'portrait', `ผลประเมินทดลองงาน_${safeName(r.empName)}_${r.evalDate}`);
     if (a === 'copy') copyText(resultText(r));
     if (a === 'admin') withLoading(b, () => ensureRole('admin')).then(() => { if (isAdmin()) openDetail(id); });
     if (a === 'edit' && isAdmin()) { d.close(); startEdit(r); }
@@ -905,22 +992,22 @@ function openDetail(id) {
 }
 const safeName = (s) => s.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 60);
 function resultText(r) {
-  return [`📋 ผลประเมินทดลองงาน พนักงานรักษาความปลอดภัย`, CONFIG.ORG, ``, `ชื่อ: ${r.empName}${r.empCode ? ` (${r.empCode})` : ''}`, `เริ่มงาน: ${thaiDate(r.startDate)}`, `ประเมินครั้งที่ ${r.round}: ${thaiDate(r.evalDate)}`, ``, `คะแนนรวม: ${r.total.toFixed(2)}% (${r.j.band})`, ...r.calc.cats.map((c, i) => `${i + 1}. ${c.name}: ${c.pct.toFixed(2)}%`), ``, `ผลการพิจารณา: ${r.decision}`, r.override && r.reason ? `เหตุผล: ${r.reason}` : '', r.followDate ? `ติดตาม/ประเมินซ้ำ: ${thaiDate(r.followDate)}` : '', r.comment ? `ความคิดเห็น: ${r.comment}` : '', `ผู้ประเมิน: ${r.evaluator}`].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+  return [`📋 ผลประเมินทดลองงาน พนักงานรักษาความปลอดภัย`, CONFIG.ORG, ``, `ชื่อ: ${r.empName}${r.empCode ? ` (${r.empCode})` : ''}`, `เริ่มงาน: ${thaiDate(r.startDate)}`, `ประเมินครั้งที่ ${r.round}: ${thaiDate(r.evalDate)}`, ``, `คะแนนรวม: ${nf(r.total, 2)}% (${r.j.band})`, ...r.calc.cats.map((c, i) => `${i + 1}. ${c.name}: ${nf(c.pct, 2)}%`), ``, `ผลการพิจารณา: ${r.decision}`, r.override && r.reason ? `เหตุผล: ${r.reason}` : '', r.followDate ? `ติดตาม/ประเมินซ้ำ: ${thaiDate(r.followDate)}` : '', r.comment ? `ความคิดเห็น: ${r.comment}` : '', `ผู้ประเมิน: ${r.evaluator}`].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
 }
-async function copyText(t) {
+async function copyText(t, msg = 'คัดลอกผลประเมินแล้ว วางใน LINE ได้เลย') {
   try { await navigator.clipboard.writeText(t); }
   catch (e) { // file:// หรือเบราว์เซอร์เก่าไม่ให้ใช้ clipboard API
     const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; (document.querySelector('dialog[open]') || document.body).appendChild(ta); ta.select();
     const ok = document.execCommand('copy'); ta.remove();
     if (!ok) { toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้', 'err'); return; }
   }
-  toast('คัดลอกผลประเมินแล้ว วางใน LINE ได้เลย');
+  toast(msg);
 }
 async function removeRec(r, btn) {
   const ok = await ask({ title: 'ลบผลประเมินนี้?', text: `${r.empName} ครั้งที่ ${r.round} (${thaiDate(r.evalDate)})` + (online() ? ' รายการจะถูกซ่อนจากระบบ แต่ยังอยู่ในชีต' : ' ข้อมูลในเครื่องนี้จะหายถาวร'), ok: 'ลบรายการ', danger: true });
   if (!ok) return;
   await withLoading(btn, async () => {
-    if (!online()) { if (!LS.set('local', LS.get('local', []).filter((x) => x.id !== r.id))) throw new Error('ลบไม่สำเร็จ เบราว์เซอร์ไม่ยอมให้เขียนข้อมูล'); }
+    if (!online()) { if (!LS.set('local', loadList('local').filter((x) => x.id !== r.id))) throw new Error('ลบไม่สำเร็จ เบราว์เซอร์ไม่ยอมให้เขียนข้อมูล'); }
     else {
       if (STATE.server.some((x) => x.id === r.id)) { await ensureRole('admin'); const res = await api('delete', { id: r.id }); if (!res.ok) throw new Error(res.error); }
       Queue.remove(r.id);
@@ -933,7 +1020,8 @@ function exportCsv() {
   if (!isAdmin()) return;
   const rows = listRows(); if (!rows.length) { toast('ไม่มีข้อมูลให้ส่งออก', 'warn'); return; }
   const head = ['เลขที่เอกสาร', 'วันที่ประเมิน', 'ครั้งที่', 'รหัสพนักงาน', 'ชื่อ-นามสกุล', 'วันที่เริ่มงาน', 'ผู้ประเมิน', 'คะแนนรวม (%)', 'ระดับตามคะแนน', 'ผลตามเกณฑ์', 'ผลการพิจารณา', 'เหตุผล', 'พฤติกรรมร้ายแรง', 'รายละเอียดพฤติกรรม', 'วันที่ติดตาม', 'ความคิดเห็น', ...CRITERIA.map((c, i) => `หมวด ${i + 1} (%)`), ...CRITERIA.flatMap((c, i) => c.items.map((t, k) => `${i + 1}.${k + 1} ${t}`))];
-  const cell = (v) => { let s = String(v ?? ''); if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; // กันสูตรแฝงเมื่อเปิดใน Excel
+  const cell = (v) => { let s = String(v ?? ''); if (typeof v !== 'number' && /^0\d+$/.test(s)) return `"=""${s}"""`; // รหัสขึ้นต้นด้วย 0 ต้องไม่หายเมื่อเปิดใน Excel
+    if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; // กันสูตรแฝงเมื่อเปิดใน Excel
   const body = rows.map((r) => [r.docNo, r.evalDate, r.round, r.empCode, r.empName, r.startDate, r.evaluator, r.total, r.j.band, r.j.system, r.decision, r.reason, r.violation, r.violationNote, r.followDate, r.comment, ...r.calc.cats.map((c) => c.pct), ...r.calc.cats.flatMap((c) => c.vals)]);
   saveBlob(new Blob(['\uFEFF' + [head, ...body].map((x) => x.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), `ผลประเมินทดลองงาน_${today()}.csv`);
   toast(`ส่งออก ${fmt(rows.length)} รายการ`);
@@ -947,25 +1035,25 @@ function initForm() {
   $('scaleLegend').innerHTML = [5, 4, 3, 2, 1].map((v) => `<span><b>${v}</b> ${SCALE[v]}</span>`).join('') + '<button type="button" class="linkish small" data-go="rule">ดูแนวทางให้คะแนน</button>';
   $('vioOpts').innerHTML = VIOLATIONS.map((v) => `<label><input type="radio" name="vio" value="${esc(v)}">${esc(v)}</label>`).join('');
   $('decOpts').innerHTML = DECISIONS.map((v) => `<label><input type="radio" name="dec" value="${esc(v)}">${esc(v)}</label>`).join('');
-  $('fRound').innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">ครั้งที่ ${i + 1}</option>`).join('');
+  $('fRound').innerHTML = Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}">ครั้งที่ ${i + 1}</option>`).join('');
   resetForm();
 }
 const readScores = () => CRITERIA.map((c, i) => c.items.map((t, k) => radio(`s${i}_${k}`) || '0').join('')).join('');
 function readForm() {
   const v = (id) => $(id).value.trim(), vio = radio('vio') || VIOLATIONS[0], dec = radio('dec');
-  const d = { empName: v('fName').replace(/\s+/g, ' '), empCode: v('fCode'), startDate: v('fStart'), evalDate: v('fDate'), evaluator: v('fEvaluator').replace(/\s+/g, ' '), round: Number($('fRound').value), scores: readScores(), violation: vio, violationNote: vio === VIOLATIONS[0] ? '' : v('fVioNote'), comment: v('fComment'), decision: dec, reason: '', followDate: dec === DECISIONS[1] || dec === DECISIONS[3] ? v('fFollow') : '' };
-  if (dec && dec !== judge(computeScore(d.scores), vio).system) d.reason = v('fReason');
+  const d = { empName: cleanText(v('fName')), empCode: cleanText(v('fCode')), startDate: isoDate(v('fStart')), evalDate: isoDate(v('fDate')), evaluator: cleanText(v('fEvaluator')), round: Number($('fRound').value), scores: readScores(), violation: vio, violationNote: vio === VIOLATIONS[0] ? '' : cleanText(v('fVioNote'), true), comment: cleanText(v('fComment'), true), decision: dec, reason: '', followDate: dec === DECISIONS[1] || dec === DECISIONS[3] ? isoDate(v('fFollow')) : '' };
+  if (dec && dec !== judge(computeScore(d.scores), vio).system) d.reason = cleanText(v('fReason'), true);
   return d;
 }
 function fillForm(d) {
-  $('fName').value = d.empName || ''; $('fCode').value = d.empCode || ''; $('fStart').value = d.startDate || ''; $('fDate').value = d.evalDate || today(); $('fEvaluator').value = d.evaluator || ''; $('fRound').value = String(Math.min(10, d.round || 1));
+  $('fName').value = d.empName || ''; $('fCode').value = d.empCode || ''; $('fStart').value = d.startDate || ''; $('fDate').value = d.evalDate || today(); $('fEvaluator').value = d.evaluator || ''; $('fRound').value = String(Math.min(20, d.round || 1));
   let p = 0; CRITERIA.forEach((c, i) => c.items.forEach((t, k) => setRadio(`s${i}_${k}`, String(d.scores || '')[p++] || '0')));
   setRadio('vio', d.violation || VIOLATIONS[0]); $('fVioNote').value = d.violationNote || ''; $('fComment').value = d.comment || ''; setRadio('dec', d.decision || ''); $('fReason').value = d.reason || ''; $('fFollow').value = d.followDate || '';
   document.querySelectorAll('#fForm .err-msg').forEach((e) => { e.textContent = ''; }); document.querySelectorAll('.item.miss').forEach((e) => e.classList.remove('miss'));
   renderLive();
 }
 function resetForm() {
-  STATE.editing = null; STATE.roundTouched = false;
+  STATE.editing = null; STATE.roundTouched = false; STATE.draftId = '';
   $('formTitle').textContent = 'แบบประเมินผลการทดลองงาน'; $('btnSave').textContent = 'บันทึกผลประเมิน'; $('btnCancelEdit').hidden = true; $('draftNote').hidden = true; $('btnClear').hidden = false;
   fillForm({ evalDate: today(), evaluator: getUser() });
 }
@@ -979,23 +1067,23 @@ function startEdit(r) {
 // แสดงผลสดทุกครั้งที่ฟอร์มเปลี่ยน — คะแนนรวมแสดงเมื่อครบทุกข้อเท่านั้น กันเข้าใจผิดว่าคะแนนต่ำ
 function renderLive() {
   const d = readForm(), calc = computeScore(d.scores), j = judge(calc, d.violation), full = calc.complete;
-  calc.cats.forEach((c, i) => { $('cp' + i).textContent = c.vals.every(Boolean) ? c.pct.toFixed(2) + '%' : `${c.vals.filter(Boolean).length}/${c.vals.length} ข้อ`; });
+  calc.cats.forEach((c, i) => { $('cp' + i).textContent = c.vals.every(Boolean) ? nf(c.pct, 2) + '%' : `${c.vals.filter(Boolean).length}/${c.vals.length} ข้อ`; });
   const st = parseDateSmart(d.startDate), ev = parseDateSmart(d.evalDate);
   $('hDate').textContent = ev ? thaiDate(ev) : '';
   $('hStart').textContent = st ? `${thaiDate(st)}${ev && ev >= st ? ` · ทำงานแล้ว ${dayDiff(st, ev) + 1} วัน` : ''} · ครบทดลองงาน ${thaiDate(dueDate(d), true)}` : '';
   $('hFollow').textContent = $('fFollow').value ? thaiDate($('fFollow').value) : '';
   const prev = STATE.editing ? [] : STATE.rows.filter((r) => samePerson(r, d));
-  if (!STATE.roundTouched) $('fRound').value = String(Math.min(10, prev.reduce((m, r) => Math.max(m, r.round), 0) + 1));
-  $('hRound').textContent = prev.length ? `เคยประเมินแล้ว ${prev.length} ครั้ง ล่าสุด ${prev.slice().sort(byNewest)[0].total.toFixed(2)}%` : '';
+  if (!STATE.roundTouched) $('fRound').value = String(Math.min(20, prev.reduce((m, r) => Math.max(m, r.round), 0) + 1));
+  $('hRound').textContent = !STATE.editing && online() && !STATE.loaded ? 'ยังไม่ได้ข้อมูลจากชีต กรุณาตรวจครั้งที่เอง' : prev.length ? `เคยประเมินแล้ว ${prev.length} ครั้ง ล่าสุด ${nf(prev.slice().sort(byNewest)[0].total, 2)}%` : '';
   $('vioBox').hidden = d.violation === VIOLATIONS[0];
   $('sysHint').textContent = full ? `ผลตามเกณฑ์: ${j.system} — หากเลือกต่างจากนี้ต้องระบุเหตุผล` : 'ให้คะแนนครบทุกข้อแล้วระบบจะแสดงผลตามเกณฑ์';
   $('reasonBox').hidden = !(full && d.decision && d.decision !== j.system);
   $('followBox').hidden = !(d.decision === DECISIONS[1] || d.decision === DECISIONS[3]);
   $('livePanel').innerHTML = `<div><span class="muted small">ให้คะแนนแล้ว ${calc.done}/${ITEM_COUNT} ข้อ</span>${barHTML((calc.done / ITEM_COUNT) * 100, '#1d4ed8')}</div>
-    <div><span class="lbl">คะแนนรวม</span><div class="big">${full ? calc.total.toFixed(2) + '%' : '–'}</div>${full ? bandTag(j.band) : '<span class="muted small">แสดงเมื่อให้คะแนนครบ</span>'}</div>
-    <div class="stack" style="gap:8px"><span class="lbl">เงื่อนไขพิเศษ</span>${MUST_CATS.map((i) => { const c = calc.cats[i], ok = c.vals.every(Boolean); return `<div class="cond ${!ok ? '' : j.failCats.includes(i) ? 'x' : 'y'}">หมวด ${i + 1} ไม่น้อยกว่า ${MUST_PCT}%${ok ? ` (${c.pct.toFixed(2)}%)` : ''}</div>`; }).join('')}<div class="cond ${j.violationOk ? 'y' : d.violation === VIOLATIONS[1] ? 'w' : 'x'}">พฤติกรรมร้ายแรง: ${esc(d.violation)}</div></div>
+    <div><span class="lbl">คะแนนรวม</span><div class="big">${full ? nf(calc.total, 2) + '%' : '–'}</div>${full ? bandTag(j.band) : '<span class="muted small">แสดงเมื่อให้คะแนนครบ</span>'}</div>
+    <div class="stack" style="gap:8px"><span class="lbl">เงื่อนไขพิเศษ</span>${MUST_CATS.map((i) => { const c = calc.cats[i], ok = c.vals.every(Boolean); return `<div class="cond ${!ok ? '' : j.failCats.includes(i) ? 'x' : 'y'}">หมวด ${i + 1} ไม่น้อยกว่า ${MUST_PCT}%${ok ? ` (${nf(c.pct, 2)}%)` : ''}</div>`; }).join('')}<div class="cond ${j.violationOk ? 'y' : d.violation === VIOLATIONS[1] ? 'w' : 'x'}">พฤติกรรมร้ายแรง: ${esc(d.violation)}</div></div>
     ${full ? `<div><span class="lbl">ผลตามเกณฑ์</span>${decTag(j.system)}</div>` : ''}`;
-  $('liveBar').innerHTML = `<div>${full ? `<b class="num">${calc.total.toFixed(2)}%</b><br>${esc(j.band)}` : `<b class="num">${calc.done}/${ITEM_COUNT}</b> ข้อ<br>เหลืออีก ${ITEM_COUNT - calc.done} ข้อ`}</div><button type="button" class="btn" id="btnNext" style="background:#f5b52e;color:#0b2545">${full ? 'ไปที่สรุปผล' : 'ข้อถัดไป'}</button>`;
+  $('liveBar').innerHTML = `<div>${full ? `<b class="num">${nf(calc.total, 2)}%</b><br>${esc(j.band)}` : `<b class="num">${calc.done}/${ITEM_COUNT}</b> ข้อ<br>เหลืออีก ${ITEM_COUNT - calc.done} ข้อ`}</div><button type="button" class="btn" id="btnNext" style="background:#f5b52e;color:#0b2545">${full ? 'ไปที่สรุปผล' : 'ข้อถัดไป'}</button>`;
 }
 const samePerson = (r, d) => (d.empCode && r.empCode ? r.empCode === d.empCode : !!d.empName && nameKey(r) === nameKey(d));
 function validateForm(d) {
@@ -1014,6 +1102,16 @@ function gotoNextItem() {
   for (let i = 0; i < CRITERIA.length; i++) for (let k = 0; k < CRITERIA[i].items.length; k++) if (!radio(`s${i}_${k}`)) { $(`it${i}_${k}`).scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
   $('decOpts').scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
+// จุดที่มักกรอกผิดแต่ยังบันทึกได้ — เตือนรวมในกล่องเดียวก่อนบันทึก
+function softWarnings(d, ed) {
+  const w = [], rows = STATE.rows.filter((r) => !ed || r.id !== ed.id), mine = rows.filter((r) => samePerson(r, d)), st = parseDateSmart(d.startDate), ev = parseDateSmart(d.evalDate);
+  const dup = mine.find((r) => r.round === d.round); if (dup) w.push(`มีผลประเมินครั้งที่ ${d.round} ของ ${dup.empName} อยู่แล้ว (${thaiDate(dup.evalDate)})`);
+  const other = d.empCode && rows.find((r) => r.empCode === d.empCode && nameKey(r) !== nameKey(d)); if (other) w.push(`รหัส ${d.empCode} เคยใช้กับชื่อ ${other.empName} ระบบจะนับเป็นคนเดียวกัน`);
+  const sd = mine.find((r) => r.startDate && r.startDate !== d.startDate); if (sd) w.push(`วันที่เริ่มงานไม่ตรงกับที่เคยบันทึก (${thaiDate(sd.startDate)})`);
+  const later = mine.find((r) => r.round < d.round && r.evalDate > d.evalDate); if (later) w.push(`ครั้งที่ ${d.round} มีวันที่ก่อนครั้งที่ ${later.round} (${thaiDate(later.evalDate)})`);
+  if (st && ev && dayDiff(st, ev) + 1 > 365) w.push(`อายุงาน ${fmt(dayDiff(st, ev) + 1)} วัน นานกว่าระยะทดลองงานมาก กรุณาตรวจปีของวันที่เริ่มงาน`);
+  return w;
+}
 async function submitForm() {
   const d = readForm(), { e, miss } = validateForm(d);
   ['eName', 'eEvaluator', 'eDate', 'eStart', 'eVio', 'eDec', 'eReason', 'eFollow'].forEach((k) => { $(k).textContent = e[k] || ''; });
@@ -1021,20 +1119,24 @@ async function submitForm() {
   const first = document.querySelector('#fForm .err-msg:not(:empty), #fForm .item.miss');
   if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); toast(miss ? `ยังไม่ได้ให้คะแนน ${miss} ข้อ` : 'กรุณาแก้ช่องที่มีข้อความสีแดง', 'warn'); return; }
   const ed = STATE.editing;
-  if (!ed) {
-    const dup = STATE.demo ? null : STATE.rows.find((r) => samePerson(r, d) && r.round === d.round);
-    if (dup && !(await ask({ title: 'มีผลประเมินครั้งนี้แล้ว', text: `${d.empName} มีผลประเมินครั้งที่ ${d.round} เมื่อ ${thaiDate(dup.evalDate)} อยู่แล้ว ต้องการบันทึกเพิ่มอีกรายการหรือไม่`, ok: 'บันทึกเพิ่ม' }))) return;
-  }
+  const warn = softWarnings(d, ed);
+  if (warn.length && !(await ask({ title: 'ตรวจสอบก่อนบันทึก', text: warn.map((x) => '• ' + x).join('\n') + '\n\nถูกต้องแล้วและต้องการบันทึกหรือไม่', ok: 'ยืนยันบันทึก' }))) return;
   await withLoading($('btnSave'), async () => {
     // id ผูกกับแบบร่าง: ถ้าบันทึกครั้งแรกไม่แน่ใจผลแล้วกดซ้ำ เซิร์ฟเวอร์จะรู้ว่าเป็นรายการเดิม
     const id = ed ? ed.id : (STATE.draftId = STATE.draftId || newId());
     const rec = { ...d, id, docNo: ed ? ed.docNo : `SGP-${d.evalDate.replace(/-/g, '')}-${id.slice(-4).toUpperCase()}` };
+    if (ed) rec._base = `${ed.savedAt}|${ed.updatedAt}`; // ให้เซิร์ฟเวอร์ตรวจว่ามีคนแก้ไปก่อนหรือไม่
+    else { clearTimeout(draftT); LS.set('draft', { ...d, draftId: id }); } // ปิดแท็บระหว่างส่ง แล้วบันทึกซ้ำ = ID เดิม ไม่เกิดแถวซ้ำ
     const where = await persist(rec, ed ? 'update' : 'save');
+    delete rec._base;
     LS.set('evaluator', d.evaluator);
     STATE.draftId = ''; if (!ed) LS.del('draft');
-    if (STATE.demo) STATE.demo = null;
     resetForm();
-    if (where === 'sheet') await loadRows(true).catch((er) => console.error(er));
+    if (where === 'sheet') {
+      // ใส่รายการลงจอทันที เผื่อเซิร์ฟเวอร์ยังตอบข้อมูลรอบก่อนจากแคช
+      const old = STATE.server.find((x) => x.id === id) || {}; STATE.server = STATE.server.filter((x) => x.id !== id).concat({ ...old, ...rec, total: '' });
+      await loadRows(true).catch((er) => logErr('ซิงค์', er));
+    }
     rebuild();
     openDetail(id); // เปิดก่อน toast เพื่อให้ข้อความอยู่เหนือหน้าต่าง
     toast({ sheet: 'บันทึกลง Google Sheets แล้ว', queued: 'เก็บไว้ในเครื่องแล้ว จะส่งขึ้นชีตเองเมื่อเชื่อมต่อได้', local: 'บันทึกในเครื่องนี้แล้ว' }[where], where === 'queued' ? 'warn' : 'ok');
@@ -1047,15 +1149,16 @@ function onFormInput(e) {
     const hit = latestPerPerson(STATE.rows).filter((r) => nameKey(r) === nameKey({ empName: $('fName').value.trim() }));
     if (hit.length === 1) { if (!$('fCode').value) $('fCode').value = hit[0].empCode; if (!$('fStart').value) $('fStart').value = hit[0].startDate; }
   }
+  if (e.type === 'change' && e.target.type === 'date' && /^(2[4-9]|[3-9]\d)\d\d-/.test(e.target.value)) { const v = isoDate(e.target.value); if (v) { e.target.value = v; toast(`แปลงปี พ.ศ. ให้แล้ว: ${thaiDate(v)}`, 'info'); } }
   const it = e.target.closest('.item'); if (it) it.classList.remove('miss');
   renderLive();
   if (STATE.editing) return;
-  clearTimeout(draftT); draftT = setTimeout(() => LS.set('draft', readForm()), 400); // ปิดแท็บกลางคันก็ไม่ต้องเริ่มใหม่
+  clearTimeout(draftT); STATE.draftId = STATE.draftId || newId(); draftT = setTimeout(() => LS.set('draft', { ...readForm(), draftId: STATE.draftId }), 400); // ปิดแท็บกลางคันก็ไม่ต้องเริ่มใหม่
 }
 function restoreDraft() {
   const d = LS.get('draft', null);
   if (!d || (!d.empName && !/[1-5]/.test(d.scores || ''))) return;
-  fillForm(d); STATE.roundTouched = true;
+  fillForm(d); STATE.roundTouched = true; STATE.draftId = d.draftId || '';
   $('draftNote').hidden = false; $('draftNote').textContent = 'กู้คืนแบบประเมินที่กรอกค้างไว้แล้ว กด “ล้างฟอร์ม” หากต้องการเริ่มใหม่';
 }
 
@@ -1067,14 +1170,18 @@ function renderRule() {
 }
 async function renderSys(ping) {
   $('fUrl').value = apiUrl() || '';
-  const q = Queue.load(), local = LS.get('local', []), row = (k, v, bad) => `<tr><th>${esc(k)}</th><td ${bad ? 'style="color:var(--err);font-weight:700"' : ''}>${esc(v)}</td></tr>`;
-  const base = row('เวอร์ชันแอป', CONFIG.APP_VERSION) + row('แหล่งข้อมูล', online() ? 'Google Sheets' : 'เบราว์เซอร์เครื่องนี้') + row('รายการที่ใช้งาน', fmt(STATE.rows.length)) + (STATE.badCount ? row('ข้ามเพราะข้อมูลไม่ครบ', STATE.badCount + ' แถว', true) : '') + (STATE.mismatch ? row('คะแนนรวมในชีตไม่ตรงรายข้อ', STATE.mismatch + ' แถว (แอปคำนวณใหม่จากรายข้อ)', true) : '') + (online() ? row('รอส่ง', q.length + ' รายการ', q.length > 0) : '');
+  const q = Queue.load(), local = loadList('local'), row = (k, v, bad) => `<tr><th>${esc(k)}</th><td ${bad ? 'style="color:var(--err);font-weight:700"' : ''}>${esc(v)}</td></tr>`;
+  const base = row('เวอร์ชันแอป', CONFIG.APP_VERSION) + row('แหล่งข้อมูล', online() ? 'Google Sheets' : 'เบราว์เซอร์เครื่องนี้') + row('รายการที่ใช้งาน', fmt(STATE.rows.length)) + (online() ? row('ดึงข้อมูลล่าสุด', STATE.syncedAt ? time24(STATE.syncedAt) + ' น.' : 'ยังไม่ได้ดึง') : '') + (online() ? row('รอส่ง', q.length + ' รายการ', q.length > 0) : '');
   $('health').innerHTML = `<table>${base}</table>`;
   $('btnFlush').hidden = !q.length; $('btnPin').hidden = $('btnPing').hidden = $('btnUrlOff').hidden = !online();
   $('btnMigrate').hidden = !(online() && local.length); $('btnMigrate').textContent = `ส่งข้อมูลในเครื่องขึ้นชีต (${local.length})`;
   $('btnRestore').hidden = online();
   $('btnDemo').textContent = STATE.demo ? 'ออกจากข้อมูลตัวอย่าง' : 'แสดงข้อมูลตัวอย่าง';
   $('queueList').innerHTML = q.filter((x) => x.err).map((x) => `<div class="note err"><b>${esc(x.data.empName)}</b> ${esc(x.err)}<br><button class="linkish" type="button" data-retry="${esc(x.qid)}">ลองส่งใหม่</button> &nbsp; <button class="linkish" type="button" data-drop="${esc(x.data.id)}">ลบออกจากคิว</button></div>`).join('');
+  const iss = STATE.issues || [], log = LS.get('errlog', []);
+  $('issues').innerHTML = iss.length ? iss.slice(0, 50).map((x) => `<div class="ins warn"><span>${esc(x.t)}${x.id ? ` <button class="linkish" type="button" data-id="${esc(x.id)}" style="min-height:0;padding:0">เปิดดู</button>` : ''}</span></div>`).join('') + (iss.length > 50 ? `<p class="muted small">แสดง 50 จาก ${iss.length} จุด</p>` : '') : '<div class="ins up"><span>ไม่พบจุดผิดปกติในข้อมูลที่ใช้อยู่</span></div>';
+  $('errlog').innerHTML = Array.isArray(log) && log.length ? log.slice(0, 10).map((x) => `<div class="small"><span class="muted num">${esc(x.t)}</span> ${esc(x.w)}: ${esc(x.m)}${x.n > 1 ? ` (${Number(x.n)} ครั้ง)` : ''}</div>`).join('') : '<p class="muted small">ยังไม่มีข้อผิดพลาด</p>';
+  $('btnErrCopy').hidden = $('btnErrClear').hidden = !(Array.isArray(log) && log.length);
   if (!ping || !online()) return;
   const r = await checkBackend();
   $('health').innerHTML = `<table>${base}${r ? row('เวอร์ชันเซิร์ฟเวอร์', r.version, r.version !== CONFIG.BACKEND_VERSION) + row('แถวในชีต', fmt(r.rows)) + row('เวลาเซิร์ฟเวอร์', r.now) + row('ติดตั้ง (setup)', r.pinRequired ? 'เรียบร้อย' : 'ยังไม่ได้รัน setup', !r.pinRequired) : row('การเชื่อมต่อ', 'ไม่สำเร็จ', true)}</table>`;
@@ -1083,27 +1190,38 @@ async function checkBackend() {
   try {
     const r = await api('ping');
     if (!r || !r.ok) throw new Error((r && r.error) || 'เซิร์ฟเวอร์ไม่ตอบ');
-    if (r.version !== CONFIG.BACKEND_VERSION) showBanner(`เซิร์ฟเวอร์ยังเป็น ${esc(r.version)} แต่แอปนี้ต้องใช้ ${CONFIG.BACKEND_VERSION} กรุณา Deploy Code.gs เป็น New version`);
-    else if (!r.pinRequired) showBanner('เชื่อมต่อได้แล้ว แต่ยังไม่ได้รันฟังก์ชัน setup ใน Apps Script');
-    else modeBanner();
+    STATE.backend = r; STATE.pingErr = '';
+    const m = String(r.now || '').match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d)$/); // เวลาไทยจากเซิร์ฟเวอร์ เทียบนาฬิกาเครื่อง
+    STATE.clockOff = m ? Math.round((Date.now() - Date.parse(`${m[1]}T${m[2]}+07:00`)) / 60000) : 0;
+    modeBanner();
     return r;
-  } catch (e) { showBanner(esc(e.message), 'err'); return null; }
+  } catch (e) { STATE.pingErr = e.message; logErr('ตรวจเซิร์ฟเวอร์', e); modeBanner(); return null; }
 }
 function modeBanner() {
   if (STATE.demo) showBanner('<b>กำลังแสดงข้อมูลตัวอย่าง</b> รายชื่อและคะแนนทั้งหมดเป็นข้อมูลสมมติ <button class="linkish" type="button" data-go="demo">ออกจากข้อมูลตัวอย่าง</button>');
   else if (!online()) { showBanner('ตอนนี้ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น เครื่องอื่นจะไม่เห็น <button class="linkish" type="button" data-go="sys">เชื่อม Google Sheets</button>'); setConnState('ในเครื่องนี้', 'warn'); }
-  else {
-    const n = LS.get('local', []).length; // ข้อมูลที่เคยบันทึกในเครื่องก่อนเชื่อมชีต ต้องไม่ถูกลืม
-    showBanner(n ? `มีผลประเมิน ${n} รายการที่บันทึกในเครื่องนี้ก่อนเชื่อมชีต <button class="linkish" type="button" data-go="migrate">ส่งขึ้น Google Sheets</button>` : '');
+  else { // เรียงตามความสำคัญ แสดงทีละเรื่อง · คำนวณจากสถานะปัจจุบันทุกครั้ง แบนเนอร์จึงไม่ค้างหรือหายเอง
+    const n = loadList('local').length, B = STATE.backend, adm = isAdmin() && ROLE.role === 'admin', link = (go, t) => ` <button class="linkish" type="button" data-go="${go}">${t}</button>`, at = STATE.syncedAt ? ` กำลังแสดงข้อมูล ณ ${time24(STATE.syncedAt)} น.` : '';
+    if (STATE.authBad) showBanner(`PIN ถูกเปลี่ยนหรือใช้ไม่ได้แล้ว${at}` + link('pin', 'ใส่ PIN ใหม่'), 'err');
+    else if (B && B.sheetError) showBanner(esc(B.sheetError), 'err');
+    else if (B && !B.pinRequired) showBanner('เชื่อมต่อได้แล้ว แต่ยังไม่ได้รันฟังก์ชัน setup ใน Apps Script', 'err');
+    else if (STATE.loaded && (STATE.syncErr || STATE.pingErr)) showBanner(`${esc(STATE.syncErr || STATE.pingErr)}${at}` + link('pin', 'ลองอีกครั้ง'), 'err');
+    else if (Math.abs(STATE.clockOff || 0) > 10) showBanner(`นาฬิกาของเครื่องนี้คลาดจากเวลาจริงประมาณ ${fmt(Math.abs(STATE.clockOff))} นาที วันที่ประเมินและวันครบกำหนดอาจผิด กรุณาตั้งเวลาเครื่องให้ถูกต้อง`);
+    else if (n) showBanner(`มีผลประเมิน ${n} รายการที่บันทึกในเครื่องนี้ก่อนเชื่อมชีต` + link('migrate', 'ส่งขึ้น Google Sheets'));
+    else if (adm && STATE.samePin) showBanner('PIN ผู้ประเมินกับ PIN Admin เป็นตัวเดียวกัน ทุกคนจึงแก้ไขและลบได้ กรุณาเปลี่ยนที่ Script properties', 'err');
+    else if (adm && B && B.version !== CONFIG.BACKEND_VERSION) showBanner(`Apps Script ยังเป็นเวอร์ชัน ${esc(B.version)} กรุณาวาง Code_Guard_Probation_${CONFIG.BACKEND_VERSION}.gs แล้ว Deploy เป็น New version เพื่อกันข้อมูลมากแล้วดึงไม่ได้`);
+    else if (adm && STATE.issues && STATE.issues.length && STATE.tab !== 'sys') showBanner(`พบข้อมูลที่ควรตรวจสอบ ${STATE.issues.length} จุด` + link('sys', 'ดูรายการ'));
+    else showBanner('');
   }
 }
 function showTab(t) {
+  if (t === 'form' && STATE.demo) { STATE.demo = null; rebuild(); toast('ออกจากข้อมูลตัวอย่างแล้ว เพื่อบันทึกข้อมูลจริง', 'info'); } // กันครั้งที่ประเมินคำนวณจากคนสมมติ
   if (t === 'sys' && !isAdmin()) t = 'dash'; // เมนูระบบเปิดได้เฉพาะ Admin
   STATE.tab = t;
   document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== t; });
   document.querySelectorAll('#tabs button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === t); b.toggleAttribute('aria-current', b.dataset.tab === t); });
   $('main').classList.toggle('has-live', t === 'form');
-  window.scrollTo(0, 0);
+  window.scrollTo(0, 0); modeBanner();
   if (t === 'sys') renderSys(true); if (t === 'form') renderLive();
 }
 function renderAll() {
@@ -1114,7 +1232,7 @@ function renderAll() {
 }
 
 // ===== รายงาน A4 =====
-const docStamp = () => { const d = new Date(); return { no: `RPT-${today().replace(/-/g, '')}-${pad(d.getHours())}${pad(d.getMinutes())}`, at: `${thaiDate(d)} ${time24(d)} น.` }; };
+const docStamp = () => { const d = new Date(); return { no: `RPT-${today().replace(/-/g, '')}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`, at: `${thaiDate(d)} ${time24(d)} น.` }; };
 const rpHead = (title, sub, right) => `<div class="rh"><img src="${ICON}" alt=""><div class="tt"><b>${esc(title)}</b>${[].concat(sub).map((x) => `<span>${esc(x)}</span>`).join('')}</div><div class="dd">${right}</div></div>`;
 const rpFoot = (i, n, left) => `<div class="rf"><span>${esc(left)}</span><span>${STATE.demo ? 'ข้อมูลตัวอย่าง · ' : ''}${i === n ? 'สิ้นสุดรายงาน · ' : ''}หน้า ${i}/${n}</span></div>`;
 function personReport(r) {
@@ -1122,8 +1240,8 @@ function personReport(r) {
   const head = rpHead('แบบประเมินผลการทดลองงาน', ['ตำแหน่ง พนักงานรักษาความปลอดภัย (Security Guard)', CONFIG.ORG], `<b>${esc(r.docNo)}</b><br>ออกเอกสาร ${o.at}`);
   const info = `<div class="bx kv">${[['ชื่อ-นามสกุล', r.empName], ['รหัสพนักงาน', r.empCode || '-'], ['วันที่เริ่มงาน', thaiDate(r.startDate)], ['ครบทดลองงาน', due ? thaiDate(due) : '-'], ['ผู้ประเมิน', r.evaluator], ['วันที่ประเมิน', thaiDate(r.evalDate)], ['ประเมินครั้งที่', r.round], ['อายุงาน ณ วันประเมิน', st && ev ? `${dayDiff(st, ev) + 1} วัน` : '-']].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
   const bc = BAND_STYLE[r.j.band].c;
-  const result = `<div class="bx" style="display:flex;gap:18px;align-items:center;border-left:8px solid ${bc}"><div style="width:150px"><span class="muted">คะแนนรวม</span><div style="font-size:32px;font-weight:700;line-height:1.25">${r.total.toFixed(2)}%</div></div><div style="flex:1">${barHTML(r.total, bc, PASS_SCORE)}<div class="muted" style="font-size:11.5px;margin-top:4px">เส้นตั้ง = เกณฑ์ผ่าน ${PASS_SCORE}%</div><div style="margin-top:2px">ระดับตามคะแนน <b>${esc(r.j.band)}</b></div></div><div style="width:270px"><span class="muted">ผลการพิจารณา</span><div style="font-size:14.5px;font-weight:700;line-height:1.4">${esc(r.decision)}</div>${r.followDate ? `<div>ติดตาม/ประเมินซ้ำ ${thaiDate(r.followDate, true)}</div>` : ''}</div></div>`;
-  const cat = (i) => `<table style="margin-bottom:7px"><tr><th style="text-align:left;background:${CAT_COLORS[i]};white-space:normal">${i + 1}. ${esc(CRITERIA[i].name)}</th><th style="background:${CAT_COLORS[i]};text-align:right">${CRITERIA[i].w}%</th></tr>${r.calc.cats[i].vals.map((v, k) => `<tr><td>${k + 1}. ${esc(CRITERIA[i].items[k])}</td><td class="sc">${v}</td></tr>`).join('')}<tr><td style="background:#e8eff6"><b>คะแนนหมวด ${r.calc.cats[i].sum}/${r.calc.cats[i].max}</b> (ได้ ${r.calc.cats[i].point.toFixed(2)} จาก ${CRITERIA[i].w})</td><td style="background:#e8eff6;text-align:right;white-space:nowrap"><b>${r.calc.cats[i].pct.toFixed(2)}%</b></td></tr></table>`;
+  const result = `<div class="bx" style="display:flex;gap:18px;align-items:center;border-left:8px solid ${bc}"><div style="width:150px"><span class="muted">คะแนนรวม</span><div style="font-size:32px;font-weight:700;line-height:1.25">${nf(r.total, 2)}%</div></div><div style="flex:1">${barHTML(r.total, bc, PASS_SCORE)}<div class="muted" style="font-size:11.5px;margin-top:4px">เส้นตั้ง = เกณฑ์ผ่าน ${PASS_SCORE}%</div><div style="margin-top:2px">ระดับตามคะแนน <b>${esc(r.j.band)}</b></div></div><div style="width:270px"><span class="muted">ผลการพิจารณา</span><div style="font-size:14.5px;font-weight:700;line-height:1.4">${esc(r.decision)}</div>${r.followDate ? `<div>ติดตาม/ประเมินซ้ำ ${thaiDate(r.followDate, true)}</div>` : ''}</div></div>`;
+  const cat = (i) => `<table style="margin-bottom:7px"><tr><th style="text-align:left;background:${CAT_COLORS[i]};white-space:normal">${i + 1}. ${esc(CRITERIA[i].name)}</th><th style="background:${CAT_COLORS[i]};text-align:right">${CRITERIA[i].w}%</th></tr>${r.calc.cats[i].vals.map((v, k) => `<tr><td>${k + 1}. ${esc(CRITERIA[i].items[k])}</td><td class="sc">${v}</td></tr>`).join('')}<tr><td style="background:#e8eff6"><b>คะแนนหมวด ${r.calc.cats[i].sum}/${r.calc.cats[i].max}</b> (ได้ ${nf(r.calc.cats[i].point, 2)} จาก ${CRITERIA[i].w})</td><td style="background:#e8eff6;text-align:right;white-space:nowrap"><b>${nf(r.calc.cats[i].pct, 2)}%</b></td></tr></table>`;
   const items = `<div class="cc"><div>${[0, 1, 2].map(cat).join('')}</div><div>${[3, 4, 5].map(cat).join('')}</div></div>`;
   const cond = `<div class="bx"><h4>เงื่อนไขพิเศษ</h4>${condHTML(r)}<div>ผลตามเกณฑ์: <b>${esc(r.j.system)}</b></div></div>`;
   const texts = [];
@@ -1136,9 +1254,20 @@ function personReport(r) {
   const one = page(head + info + result + items + `<div class="cc" style="flex:1">${cond}<div class="bx">${texts.map(tx).join('')}</div></div>` + rule, 1, 1);
   if (!overflows(one)) return [one];
   // ข้อความยาวเกินหน้าเดียว → ขึ้นหน้าใหม่แทนการย่อตัวอักษรจนอ่านยาก
-  const bodies = [head + info + result + items + cond + rule], mini = head + `<div class="bx"><b>${esc(r.empName)}</b> · ประเมินครั้งที่ ${r.round} · คะแนนรวม ${r.total.toFixed(2)}%</div>`;
+  const bodies = [head + info + result + items + cond + rule], mini = head + `<div class="bx"><b>${esc(r.empName)}</b> · ประเมินครั้งที่ ${r.round} · คะแนนรวม ${nf(r.total, 2)}%</div>`;
   let cur = mini;
-  texts.forEach((t) => { const box = `<div class="bx">${tx(t)}</div>`; if (cur !== mini && overflows(page(cur + box, 2, 3))) { bodies.push(cur); cur = mini; } cur += box; });
+  const fits = (h, t) => !overflows(page(cur + `<div class="bx">${tx([h, t])}</div>`, 2, 3));
+  texts.forEach(([h, t]) => {
+    let rest = t, title = h;
+    while (rest) {
+      if (fits(title, rest)) { cur += `<div class="bx">${tx([title, rest])}</div>`; break; }
+      let lo = 0, hi = rest.length; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (fits(title, rest.slice(0, m))) lo = m; else hi = m - 1; } // หาจุดตัดยาวสุดที่ยังพอดีหน้า
+      const sp = Math.max(rest.lastIndexOf('\n', lo), rest.lastIndexOf(' ', lo)); let cutAt = sp > lo * 0.6 ? sp + 1 : lo;
+      if (cutAt < 80 && cur !== mini) { bodies.push(cur); cur = mini; continue; } // เหลือที่น้อย ขึ้นหน้าใหม่ดีกว่า
+      cutAt = Math.max(cutAt, 1);
+      cur += `<div class="bx">${tx([title, rest.slice(0, cutAt)])}</div>`; bodies.push(cur); cur = mini; rest = rest.slice(cutAt).replace(/^\n+/, ''); title = h + ' (ต่อ)';
+    }
+  });
   bodies.push(cur);
   return bodies.map((x, i) => page(x, i + 1, bodies.length));
 }
@@ -1153,46 +1282,79 @@ function paginate(rows, makeBody) {
   }
   return pages;
 }
+// วางบล็อกลงหน้าจนเต็มแล้วขึ้นหน้าใหม่ วัดจากความสูงจริง — เนื้อหายาวผิดปกติจึงไม่ถูกตัดหายท้ายหน้า
+function flowPages(head, groups) {
+  const out = [], over = (h) => overflows(`<div class="rp">${head}${h}${rpFoot(1, 2, '-')}</div>`);
+  groups.forEach((blocks) => { let cur = ''; blocks.forEach((b) => { if (cur && over(cur + b)) { out.push(cur); cur = ''; } cur += b; }); if (cur) out.push(cur); });
+  return out;
+}
+function execSummary(s, p, unit, rg, wl) {
+  const hi = s.cats.slice().sort((a, b) => b.avg - a.avg)[0], lo = s.cats.slice().sort((a, b) => a.avg - b.avg)[0], base = unit === 'คน' ? `พนักงาน ${fmt(s.n)} คน` : `การประเมิน ${fmt(s.n)} ครั้ง`;
+  const parts = [`มีการประเมินพนักงานรักษาความปลอดภัยช่วงทดลองงานรวม ${fmt(s.people)} คน ${fmt(s.evals)} ครั้ง ได้คะแนนเฉลี่ยร้อยละ ${nf(s.avg, 2)} (${bandOf(round2(s.avg))})`,
+    `จาก${base} ผ่านทดลองงาน ${fmt(s.dec[0])} ${unit} คิดเป็นร้อยละ ${nf((s.dec[0] / s.n) * 100, 1)} ผ่านแบบมีเงื่อนไข ${fmt(s.dec[1])} ${unit} ไม่ผ่าน ${fmt(s.dec[2])} ${unit} และรอพิจารณา ${fmt(s.dec[3])} ${unit}`];
+  if (hi.avg - lo.avg >= 0.05) parts.push(`หมวดที่ได้คะแนนเฉลี่ยสูงสุดคือ${hi.name} (ร้อยละ ${nf(hi.avg, 1)}) และต่ำสุดคือ${lo.name} (ร้อยละ ${nf(lo.avg, 1)})`);
+  if (p && p.n) { const d = s.avg - p.avg; parts.push(Math.abs(d) < 0.005 ? 'คะแนนเฉลี่ยเท่ากับช่วงก่อนหน้า' : `คะแนนเฉลี่ย${d > 0 ? 'สูงขึ้น' : 'ลดลง'}จากช่วงก่อนหน้า ${nf(Math.abs(d), 2)} จุด`); }
+  parts.push(wl.length ? `ณ วันที่ออกรายงานมีพนักงานที่ต้องติดตาม ${fmt(wl.length)} คน` : 'ณ วันที่ออกรายงานไม่มีพนักงานที่ค้างติดตาม');
+  if (s.n < 3) parts.push('ทั้งนี้ข้อมูลยังมีจำนวนน้อย จึงไม่ควรใช้สรุปแนวโน้ม');
+  return parts.map(esc).join(' ');
+}
 function execReport() {
-  const { f, rg, s, p, unit } = currentView(), wl = watchList(), o = docStamp();
-  const sub = `${CONFIG.ORG} · ${rg.label}${f.evaluator ? ' · ผู้ประเมิน ' + f.evaluator : ''}`;
-  const head = (t) => rpHead(t, sub, `<b>${o.no}</b><br>ออกรายงาน ${o.at}<br>${f.basis === 'all' ? 'นับทุกครั้งที่ประเมิน' : 'นับผลครั้งล่าสุดของแต่ละคน'}`);
+  const { f, rg, s, p, unit } = currentView(), wl = watchList(), o = docStamp(); let sn = 0;
+  const pend = s.rows.filter((r) => r.pending).length, src = STATE.demo ? 'ข้อมูลตัวอย่าง (สมมติ)' : online() ? 'Google Sheets' : 'ข้อมูลในเครื่อง', asOf = !STATE.demo && online() && STATE.syncedAt ? `${thaiDate(STATE.syncedAt, true)} ${time24(STATE.syncedAt)} น.` : o.at;
+  const head = rpHead('รายงานสรุปผลการทดลองงาน พนักงานรักษาความปลอดภัย', [CONFIG.ORG, rg.label + (f.evaluator ? ` · เฉพาะผู้ประเมิน ${f.evaluator}` : '')], `<b>${o.no}</b><br>ออกรายงาน ${o.at}`);
+  const sec = (t) => `<h3 class="sec">${++sn}. ${esc(t)}</h3>`;
   const KC = ['#1e40af', '#155e75', '#065f46', '#92400e', '#9f1239', '#4c1d95'], sorted = s.items.slice().sort((a, b) => a.avg - b.avg);
-  const p1 = head('รายงานสรุปผลการทดลองงาน พนักงานรักษาความปลอดภัย') + `<div class="rk">${kpiData(s, p, unit).map(([, l, v, n], i) => `<div style="background:${KC[i]}"><span>${l}</span><b>${esc(v)}</b><small>${esc(n)}</small></div>`).join('')}</div>
-    <div class="cc"><div class="bx"><h4>ผลการพิจารณา</h4>${donutHTML(s.dec, s.n, unit)}</div><div class="bx"><h4>ข้อสังเกตจากข้อมูล</h4>${insHTML(buildInsights(s, p, unit))}</div></div>
-    <div class="cc" style="flex:1"><div class="bx"><h4>คะแนนเฉลี่ยรายหมวด (เส้นตั้ง = เกณฑ์ผ่าน ${PASS_SCORE}%)</h4>${catBars(s.cats)}</div><div class="bx"><h4>ระดับตามคะแนนรวม</h4>${bandBars(s)}</div></div>`;
-  const weak = s.cats.slice().sort((a, b) => a.avg - b.avg).slice(0, 3);
-  const p2 = head('วิเคราะห์ผลและข้อเสนอแนะ') + `<div class="cc"><div class="bx"><h4>5 ข้อที่ต้องพัฒนา</h4>${itemTable(sorted.slice(0, 5))}</div><div class="bx"><h4>5 ข้อที่ทำได้ดี</h4>${itemTable(sorted.slice(-5).reverse())}</div></div>
-    <div class="cc"><div class="bx"><h4>คะแนนเฉลี่ยตามช่วงเวลา (%)</h4>${trendHTML(s.trend)}</div><div class="bx"><h4>ความสม่ำเสมอของผู้ประเมิน</h4>${evalTable(s.evaluators.slice(0, 5))}</div></div>
-    <div class="bx" style="flex:1"><h4>ข้อเสนอแนะตามหมวดที่คะแนนน้อยที่สุด</h4><table><thead><tr><th>หมวด</th><th class="n">เฉลี่ย</th><th>แนวทางพัฒนา</th></tr></thead><tbody>${weak.map((c) => `<tr><td>${c.i + 1}. ${esc(c.name)}</td><td class="n"><b>${c.avg.toFixed(1)}%</b></td><td>${esc(ADVICE[c.i])}</td></tr>`).join('')}</tbody></table></div>`;
-  const bodies = [p1, p2];
-  if (wl.length) bodies.push(...paginate(wl, (rs) => head(`รายชื่อที่ต้องติดตาม ณ ${thaiDate(today())} (${wl.length} คน)`) + `<p class="muted">จากผลล่าสุดของพนักงานทุกคนในระบบ ระยะทดลองงาน ${CONFIG.PROBATION_DAYS} วัน</p><table><thead><tr><th>พนักงาน</th><th>ผลล่าสุด</th><th class="n">คะแนน</th><th>สาเหตุ</th><th>ครบทดลองงาน</th><th>ผู้ประเมิน</th></tr></thead><tbody>${rs.map((x) => `<tr><td><b>${esc(x.r.empName)}</b> ${esc(x.r.empCode)}</td><td>${esc(x.r.decision)}</td><td class="n">${x.r.total.toFixed(2)}%</td><td>${esc(x.why.map((w) => w.t).join(' · '))}</td><td>${thaiDate(x.due, true)}</td><td>${esc(x.r.evaluator)}</td></tr>`).join('')}</tbody></table>`));
-  const list = s.rows.slice().sort((a, b) => b.total - a.total).map((r, i) => ({ r, i: i + 1 }));
-  bodies.push(...paginate(list, (rs) => head(`รายชื่อและผลการประเมิน (${fmt(s.n)} ${unit})`) + `<table><thead><tr><th class="n">ลำดับ</th><th>พนักงาน</th><th>วันที่ประเมิน</th><th class="n">ครั้งที่</th>${CAT_SHORT.map((c) => `<th class="n">${c}</th>`).join('')}<th class="n">รวม</th><th>ผลการพิจารณา</th></tr></thead><tbody>${rs.map(({ r, i }) => `<tr><td class="n">${i}</td><td><b>${esc(r.empName)}</b></td><td style="white-space:nowrap">${thaiDate(r.evalDate, true)}</td><td class="n">${r.round}</td>${r.calc.cats.map((c) => `<td class="n">${c.pct.toFixed(0)}</td>`).join('')}<td class="n"><b>${r.total.toFixed(2)}%</b></td><td>${esc(decIdx(r.decision) === 1 ? 'มีเงื่อนไข / ติดตาม' : r.decision)}${r.override ? ' *' : ''}</td></tr>`).join('')}</tbody></table><p class="muted" style="font-size:12px">คะแนนรายหมวดเป็น % ของคะแนนเต็มหมวด · * พิจารณาต่างจากเกณฑ์</p>`));
-  return bodies.map((b, i) => `<div class="rp">${b}${rpFoot(i + 1, bodies.length, `เกณฑ์ผ่าน ${PASS_SCORE}% และผ่านเงื่อนไขพิเศษ 3 ข้อ`)}</div>`);
+  const scope = `<div class="bx kv">${[['ช่วงข้อมูล', rg.label], ['วิธีนับ', f.basis === 'all' ? 'นับทุกครั้งที่ประเมิน' : 'ผลครั้งล่าสุดของแต่ละคน'], ['แหล่งข้อมูล', src], ['ข้อมูล ณ', asOf]].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
+  const g1 = [scope, sec('บทสรุปผู้บริหาร') + `<div class="bx sum">${execSummary(s, p, unit, rg, wl)}</div>`,
+    `<div class="rk">${kpiData(s, p, unit).map(([, l, v, n], i) => `<div style="background:${KC[i]}"><span>${l}</span><b>${esc(v)}</b><small>${esc(n)}</small></div>`).join('')}</div>`,
+    `<div class="cc gr"><div class="bx"><h4>ผลการพิจารณา</h4>${donutHTML(s.dec, s.n, unit)}</div><div class="bx"><h4>ข้อสังเกตจากข้อมูล</h4>${insHTML(buildInsights(s, p, unit))}</div></div>`];
+  const g2 = [sec('ผลการประเมินรายหมวดและระดับคะแนน') + `<div class="cc"><div class="bx"><h4>คะแนนเฉลี่ยรายหมวด (เส้นตั้ง = เกณฑ์ผ่าน ${PASS_SCORE}%)</h4>${catBars(s.cats)}</div><div class="bx"><h4>ระดับตามคะแนนรวม ก่อนพิจารณาเงื่อนไขพิเศษ</h4>${bandBars(s)}</div></div>`,
+    sec('แนวโน้มและความสม่ำเสมอของผู้ประเมิน') + `<div class="cc gr"><div class="bx"><h4>คะแนนเฉลี่ยตามช่วงเวลา (%)</h4>${trendHTML(s.trend)}<div class="muted" style="font-size:12px;margin-top:4px">${trendNote(s.trend)}</div></div><div class="bx"><h4>เปรียบเทียบผู้ประเมิน</h4>${evalTable(s.evaluators.slice(0, 6))}<div class="muted" style="font-size:12px;margin-top:4px">${evalNote(s.evaluators, 6)}</div></div></div>`];
+  const T = (t, thead, row, note = '') => (rs, first) => `<h3 class="sec">${t}${first ? '' : ' (ต่อ)'}</h3><table><thead><tr>${thead}</tr></thead><tbody>${rs.map(row).join('')}</tbody></table>${note}`;
+  const watchT = () => T(`${++sn}. รายชื่อที่ต้องติดตาม ณ ${thaiDate(today())} (${fmt(wl.length)} คน)`, '<th>พนักงาน</th><th>ผลล่าสุด</th><th class="n">คะแนน</th><th>สาเหตุ</th><th>ครบทดลองงาน</th><th>ผู้ประเมิน</th>', (x) => `<tr><td><b>${esc(x.r.empName)}</b> ${esc(x.r.empCode)}</td><td>${esc(x.r.decision)}</td><td class="n">${nf(x.r.total, 2)}%</td><td>${esc(x.why.map((w) => w.t).join(' · '))}</td><td style="white-space:nowrap">${thaiDate(x.due, true)}</td><td>${esc(x.r.evaluator)}</td></tr>`, `<p class="muted" style="font-size:12px">พิจารณาจากผลล่าสุดของพนักงานทุกคนในระบบ ไม่จำกัดช่วงข้อมูลของรายงาน · ระยะทดลองงาน ${CONFIG.PROBATION_DAYS} วัน</p>`);
+  const shortWatch = wl.length > 0 && wl.length <= 10; // ไม่กี่คน = วางต่อในหน้าวิเคราะห์ ไม่ต้องเปิดหน้าใหม่ที่เกือบว่าง
+  const weak = s.cats.filter((c) => c.avg < PASS_SCORE).sort((a, b) => a.avg - b.avg).slice(0, 3);
+  const g3 = [sec('วิเคราะห์รายข้อ') + `<div class="cc"><div class="bx"><h4>5 ข้อที่คะแนนเฉลี่ยน้อยที่สุด</h4>${itemTable(sorted.slice(0, 5))}</div><div class="bx"><h4>5 ข้อที่คะแนนเฉลี่ยมากที่สุด</h4>${itemTable(sorted.slice(-5).reverse())}</div></div>`,
+    sec('ข้อเสนอแนะ') + (weak.length ? `<div class="bx"><table><thead><tr><th>หมวดที่ต่ำกว่าเกณฑ์ ${PASS_SCORE}%</th><th class="n">เฉลี่ย</th><th>แนวทางพัฒนา</th></tr></thead><tbody>${weak.map((c) => `<tr><td>${c.i + 1}. ${esc(c.name)}</td><td class="n"><b>${nf(c.avg, 1)}%</b></td><td>${esc(ADVICE[c.i])}</td></tr>`).join('')}</tbody></table></div>` : `<div class="bx">คะแนนเฉลี่ยทุกหมวดไม่ต่ำกว่าเกณฑ์ ${PASS_SCORE}% ควรรักษามาตรฐานเดิม และติดตามรายบุคคลตามหัวข้อรายชื่อที่ต้องติดตาม</div>`),
+    ...(shortWatch ? [watchT()(wl, true)] : [])];
+  const bodies = flowPages(head, [g1, g2, g3]);
+  const paged = (rows, mk) => { const ps = paginate(rows, (rs) => head + mk(rs, false)); let i = 0; return ps.map((h, k) => { const n = (h.match(/<tr>/g) || []).length - 1, rs = rows.slice(i, i + n); i += n; return mk(rs, k === 0); }); };
+  if (wl.length && !shortWatch) bodies.push(...paged(wl, watchT()));
+  const list = s.rows.slice().sort((a, b) => b.total - a.total || a.empName.localeCompare(b.empName, 'th')).map((r, i) => ({ r, i: i + 1 }));
+  bodies.push(...paged(list, T(`${++sn}. รายชื่อและผลการประเมิน (${fmt(s.n)} ${unit})`, `<th class="n">ลำดับ</th><th>พนักงาน</th><th>วันที่ประเมิน</th><th class="n">ครั้งที่</th>${CAT_SHORT.map((c) => `<th class="n">${c}</th>`).join('')}<th class="n">รวม</th><th>ผลการพิจารณา</th>`, ({ r, i }) => `<tr><td class="n">${i}</td><td><b>${esc(r.empName)}</b></td><td style="white-space:nowrap">${thaiDate(r.evalDate, true)}</td><td class="n">${r.round}</td>${r.calc.cats.map((c) => `<td class="n">${nf(c.pct, 0)}</td>`).join('')}<td class="n"><b>${nf(r.total, 2)}%</b></td><td>${esc(decIdx(r.decision) === 1 ? 'มีเงื่อนไข / ติดตาม' : r.decision)}${r.override ? ' *' : ''}</td></tr>`, '<p class="muted" style="font-size:12px">คะแนนรายหมวดเป็น % ของคะแนนเต็มหมวด · * พิจารณาต่างจากเกณฑ์ ดูเหตุผลในใบประเมินรายบุคคล</p>')));
+  const method = sec('เกณฑ์และวิธีคำนวณ') + `<div class="bx"><ol><li>คะแนนหมวด = ผลรวมคะแนนที่ได้ ÷ (จำนวนข้อ × 5) × น้ำหนักหมวด รวม ${CRITERIA.length} หมวด ${ITEM_COUNT} ข้อ คะแนนเต็ม 100%</li><li>ระดับคะแนน: ${BANDS.map(([b, x]) => `${x} ${b}`).join(' · ')}</li><li>เงื่อนไขพิเศษ: หมวด${MUST_CATS.map((i) => CRITERIA[i].name).join('และหมวด')}ต้องไม่น้อยกว่า ${MUST_PCT}% และไม่พบพฤติกรรมทุจริต ละทิ้งหน้าที่ หรือฝ่าฝืนระเบียบร้ายแรง</li><li>ค่าเฉลี่ยเป็นค่าเฉลี่ยเลขคณิตของคะแนนรายบุคคล ปัดครึ่งขึ้น · ร้อยละที่ปัดแล้วอาจรวมไม่เท่ากับ 100 พอดี</li>${STATE.badCount ? `<li>ไม่นับ ${STATE.badCount} รายการที่ข้อมูลในชีตไม่ครบ</li>` : ''}${pend ? `<li>รวม ${pend} รายการที่บันทึกในเครื่องนี้แล้วแต่ยังรอส่งขึ้นชีต</li>` : ''}</ol></div>`; // ต่อท้ายหน้าสุดท้ายถ้าพอดี ไม่พอดีจึงขึ้นหน้าใหม่
+  if (overflows(`<div class="rp">${head}${bodies[bodies.length - 1]}${method}${rpFoot(1, 2, '-')}</div>`)) bodies.push(method); else bodies[bodies.length - 1] += method;
+  return bodies.map((b, i) => `<div class="rp">${head}${b}${rpFoot(i + 1, bodies.length, `${o.no} · ออกโดยระบบ${CONFIG.APP_NAME} ${CONFIG.APP_VERSION}`)}</div>`);
 }
 
 // ===== EXPORT =====
 const loadScript = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('โหลดตัวสร้างไฟล์ไม่ได้ ตรวจอินเทอร์เน็ต หรือใช้ปุ่ม “พิมพ์” แล้วเลือกบันทึกเป็น PDF')); }; document.head.appendChild(s); });
 async function ensureLibs() { // โหลดเมื่อใช้จริง หน้าแรกจึงเปิดเร็ว และแอปใช้งานได้แม้ CDN ล่ม
-  if (!window.html2canvas) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-  if (!window.jspdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  if (!window.html2canvas) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js').catch(() => loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'));
+  if (!window.jspdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js').catch(() => loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'));
 }
 const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function saveBlob(blob, name) { const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
-async function renderCanvases(pages) {
-  await document.fonts.ready; // ฟอนต์ไทยต้องพร้อมก่อน ไม่งั้นสระเพี้ยน
-  const st = $('offstage'), out = [];
-  for (const html of pages) {
-    st.innerHTML = html; const el = st.firstElementChild;
-    await Promise.all([...el.querySelectorAll('img')].map((im) => im.decode().catch(() => {})));
-    // html2canvas วาดตัวอักษร Sarabun ต่ำกว่าจริงเล็กน้อย → ยกข้อความขึ้นเฉพาะตอนส่งออก
-    out.push(await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', logging: false, width: el.offsetWidth, height: el.offsetHeight, windowWidth: 1400 }));
-  }
-  st.innerHTML = '';
-  return out;
+// รอฟอนต์ไทยก่อนวัดความสูงและวาด ไม่งั้นแบ่งหน้าผิดหรือสระเพี้ยน · โหลดไม่ได้ใน 4 วินาทีก็ไปต่อด้วยฟอนต์สำรอง
+const fontsReady = () => Promise.race([Promise.all([400, 600, 700].map((w) => document.fonts.load(`${w} 14px Sarabun`, 'กข12'))).then(() => document.fonts.ready), sleep(4000)]).catch(() => {});
+// วาดทีละหน้าแล้วคืนหน่วยความจำทันที — รายงานหลายสิบหน้าบนมือถือจะไม่ค้าง
+async function eachCanvas(pages, onPage) {
+  await fontsReady();
+  const st = $('offstage');
+  try {
+    for (let i = 0; i < pages.length; i++) {
+      st.innerHTML = pages[i]; const el = st.firstElementChild;
+      await Promise.all([...el.querySelectorAll('img')].map((im) => im.decode().catch(() => {})));
+      const c = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', logging: false, width: el.offsetWidth, height: el.offsetHeight, windowWidth: 1400 });
+      if (!c.width || !c.height) throw new Error('สร้างภาพรายงานไม่สำเร็จ กรุณาใช้ปุ่ม “พิมพ์” แล้วเลือกบันทึกเป็น PDF');
+      await onPage(c, i); c.width = c.height = 0;
+      await sleep(0); // ให้หน้าจอขยับ ไม่ค้าง
+    }
+  } finally { st.innerHTML = ''; }
 }
-function openReport(pages, orient, name) {
+async function openReport(build, orient, name) {
+  await fontsReady();
+  let pages; try { pages = typeof build === 'function' ? build() : build; } catch (e) { logErr('รายงาน', e); toast('สร้างรายงานไม่สำเร็จ กรุณาดึงข้อมูลล่าสุดแล้วลองใหม่', 'err', 6000); return; }
   const d = $('dlgReport'), W = orient === 'portrait' ? 794 : 1123, H = orient === 'portrait' ? 1123 : 794;
   d.innerHTML = `<div class="mh"><h3>ตัวอย่างรายงาน (${pages.length} หน้า)</h3><button class="btn" type="button" data-x="pdf">PDF</button><button class="btn ghost" type="button" data-x="jpg">JPEG</button><button class="btn ghost" type="button" data-x="print">พิมพ์</button><button class="x" type="button" data-x="close" aria-label="ปิด">✕</button></div><div class="pgwrap">${pages.map((p) => `<div class="pgscale">${p}</div>`).join('')}</div>`;
   const fit = () => { const w = d.querySelector('.pgwrap'); if (!w || !d.open) return; const k = Math.min(1, (d.clientWidth - 28) / W); d.querySelectorAll('.pgscale').forEach((x) => { x.style.width = W * k + 'px'; x.style.height = H * k + 'px'; x.firstElementChild.style.cssText = `transform:scale(${k});transform-origin:0 0`; }); };
@@ -1205,12 +1367,16 @@ function openReport(pages, orient, name) {
     if (x === 'share') { navigator.share({ files: ready }).catch((er) => { if (er.name !== 'AbortError') ready.forEach((f) => saveBlob(f, f.name)); }); return; }
     withLoading(b, async () => {
       await ensureLibs();
-      const cs = await renderCanvases(pages), files = [];
+      const files = [], step = (i) => { const s = b.lastChild; if (s) s.textContent = ` หน้า ${i + 1}/${pages.length}`; };
       if (x === 'pdf') {
         const pdf = new window.jspdf.jsPDF({ orientation: orient, unit: 'mm', format: 'a4', compress: true }), [w, h] = orient === 'portrait' ? [210, 297] : [297, 210];
-        cs.forEach((c, i) => { if (i) pdf.addPage('a4', orient); pdf.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, w, h); });
+        pdf.setProperties({ title: name.replace(/_/g, ' '), author: CONFIG.ORG, creator: `${CONFIG.APP_NAME} ${CONFIG.APP_VERSION}` });
+        await eachCanvas(pages, (c, i) => { step(i); if (i) pdf.addPage('a4', orient); pdf.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, w, h); });
         files.push(new File([pdf.output('blob')], name + '.pdf', { type: 'application/pdf' }));
-      } else for (let i = 0; i < cs.length; i++) files.push(new File([await new Promise((r) => cs[i].toBlob(r, 'image/jpeg', 0.93))], `${name}${cs.length > 1 ? '_หน้า' + (i + 1) : ''}.jpg`, { type: 'image/jpeg' }));
+      } else {
+        if (pages.length > 12) throw new Error(`รายงานมี ${pages.length} หน้า กรุณาส่งออกเป็น PDF แทน JPEG`);
+        await eachCanvas(pages, async (c, i) => { step(i); const bl = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.93)); if (!bl) throw new Error('หน่วยความจำไม่พอ กรุณาส่งออกเป็น PDF หรือใช้ปุ่มพิมพ์'); files.push(new File([bl], `${name}${pages.length > 1 ? '_หน้า' + (i + 1) : ''}.jpg`, { type: 'image/jpeg' })); });
+      }
       if (isIOS() && navigator.canShare && navigator.canShare({ files })) { // iOS บังคับให้แตะอีกครั้งหลังสร้างไฟล์เสร็จ
         ready = files; d.querySelector('[data-x=share]')?.remove(); b.insertAdjacentHTML('beforebegin', '<button class="btn" type="button" data-x="share" style="background:#b45309">แตะเพื่อบันทึก/แชร์</button>'); toast('ไฟล์พร้อมแล้ว แตะปุ่มสีส้มเพื่อบันทึก', 'info'); return;
       }
@@ -1224,8 +1390,11 @@ function openReport(pages, orient, name) {
 function printPages(pages, orient) { // พิมพ์จากเบราว์เซอร์ = ตัวอักษรคมชัดกว่าไฟล์ภาพ
   let st = $('pageCss'); if (!st) { st = document.createElement('style'); st.id = 'pageCss'; document.head.appendChild(st); }
   st.textContent = `@page{size:A4 ${orient};margin:0}`;
-  $('printRoot').innerHTML = pages.join('');
-  setTimeout(() => window.print(), 80);
+  // ใช้ class แยกโหมด: ถ้าไม่ล้าง การกด Ctrl+P ครั้งหลังจะพิมพ์รายงานของพนักงานคนก่อน
+  const done = () => { document.body.classList.remove('printing'); $('printRoot').innerHTML = ''; st.textContent = ''; };
+  $('printRoot').innerHTML = pages.join(''); document.body.classList.add('printing');
+  window.addEventListener('afterprint', done, { once: true });
+  setTimeout(() => { try { window.print(); } catch (e) { done(); toast('เบราว์เซอร์นี้พิมพ์ไม่ได้ กรุณาใช้ปุ่ม PDF', 'err'); } }, 120);
 }
 
 // ===== ข้อมูลตัวอย่าง (อยู่ในหน่วยความจำเท่านั้น ไม่ถูกบันทึก) =====
@@ -1250,6 +1419,7 @@ function toggleDemo() { STATE.demo = STATE.demo ? null : demoRows(); rebuild(); 
 async function connectUrl() {
   const u = $('fUrl').value.trim(), ok = /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(u);
   $('eUrl').textContent = ok ? '' : 'URL ต้องขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้าย /exec'; if (!ok) return;
+  if (u !== apiUrl() && Queue.load().length) { $('eUrl').textContent = 'ยังมีรายการรอส่งไปชีตเดิม กรุณาส่งให้หมดก่อนเปลี่ยน URL'; return; }
   // ทดสอบก่อนบันทึก: URL ผิดจะทำให้ยืนยันสิทธิ์ไม่ได้ และเข้าเมนูระบบกลับมาแก้ไม่ได้
   const good = await withLoading($('btnUrl'), async () => { const p = await jsonp(u, { action: 'ping' }); if (!p || !p.ok) throw new Error((p && p.error) || 'เซิร์ฟเวอร์ไม่ตอบ'); return true; });
   if (!good) { $('eUrl').textContent = 'เชื่อมต่อ URL นี้ไม่ได้ ยังใช้การเชื่อมต่อเดิมอยู่'; return; }
@@ -1260,13 +1430,14 @@ async function connectUrl() {
 }
 async function migrateLocal() {
   await ensureRole('staff');
-  let n = 0;
-  for (const x of LS.get('local', [])) {
+  let n = 0; const bad = [];
+  for (const x of loadList('local')) {
     const rec = {}; FIELDS.forEach((k) => { rec[k] = x[k] ?? ''; });
-    await persist(rec, 'save'); // ถึงชีตหรือเข้าคิวแล้วเท่านั้นจึงลบจากเครื่อง
-    LS.set('local', LS.get('local', []).filter((y) => y.id !== x.id)); n++;
+    try { await persist(rec, 'save'); } // ถึงชีตหรือเข้าคิวแล้วเท่านั้นจึงลบจากเครื่อง · รายการที่ไม่ผ่านไม่ขวางรายการอื่น
+    catch (e) { if (e.code === 'CANCEL') throw e; bad.push(`${x.empName || x.id}: ${e.message}`); logErr('ย้ายข้อมูล', e); continue; }
+    LS.set('local', loadList('local').filter((y) => y.id !== x.id)); n++;
   }
-  await loadRows(true); renderSys(false); toast(`ย้ายข้อมูล ${n} รายการแล้ว`);
+  await loadRows(true); rebuild(); toast(bad.length ? `ย้ายแล้ว ${n} รายการ ไม่ผ่าน ${bad.length} รายการ (${bad[0]})` : `ย้ายข้อมูล ${n} รายการแล้ว`, bad.length ? 'warn' : 'ok', 7000);
 }
 function backupJson() {
   if (!isAdmin()) return;
@@ -1278,7 +1449,7 @@ function backupJson() {
 async function restoreJson(file) {
   let j; try { j = JSON.parse(await file.text()); } catch (e) { throw new Error('ไฟล์นี้ไม่ใช่ไฟล์สำรองของระบบ'); }
   if (!j || j.app !== CONFIG.APP_KEY || !Array.isArray(j.rows)) throw new Error('ไฟล์นี้ไม่ใช่ไฟล์สำรองของระบบ');
-  const cur = LS.get('local', []), ids = new Set(cur.map((x) => x.id)), add = j.rows.filter((r) => r && !normalize(r).bad && !ids.has(r.id)).map((r) => Object.fromEntries(FIELDS.concat('savedAt').map((k) => [k, r[k] ?? ''])));
+  const cur = loadList('local'), ids = new Set(cur.map((x) => x.id)), add = j.rows.filter((r) => r && !normalize(r).bad && !ids.has(r.id)).map((r) => Object.fromEntries(FIELDS.concat('savedAt').map((k) => [k, r[k] ?? ''])));
   if (!LS.set('local', cur.concat(add))) throw new Error('พื้นที่ในเครื่องไม่พอ นำเข้าไม่สำเร็จ');
   rebuild(); toast(`นำเข้า ${add.length} รายการ${j.rows.length - add.length ? ` ข้าม ${j.rows.length - add.length} รายการที่ซ้ำหรือไม่ครบ` : ''}`);
 }
@@ -1291,7 +1462,7 @@ function handleEvents() {
   document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
   on('btnTheme', 'click', () => { const t = document.body.dataset.theme === 'dark' ? 'light' : 'dark'; document.body.dataset.theme = t; LS.set('theme', t); });
   on('btnFx', 'click', () => { const v = document.body.dataset.fx === 'off' ? 'on' : 'off'; LS.set('fx', v); document.body.dataset.fx = v; renderFxBtn(); });
-  on('roleBadge', 'click', (e) => { if (isAdmin()) { leaveAdmin(); toast('ออกจากสิทธิ์ Admin แล้ว', 'info'); } else withLoading(null, async () => { await ensureRole('admin'); toast('เข้าสิทธิ์ Admin แล้ว แก้ไขและลบได้'); }); });
+  on('roleBadge', 'click', async () => { if (isAdmin()) { if (STATE.editing && !(await ask({ title: 'ออกจากสิทธิ์ Admin?', text: 'การแก้ไขที่ยังไม่ได้บันทึกจะหายไป', ok: 'ออก', danger: true }))) return; leaveAdmin(); toast('ออกจากสิทธิ์ Admin แล้ว', 'info'); } else withLoading(null, async () => { await ensureRole('admin'); toast('เข้าสิทธิ์ Admin แล้ว แก้ไขและลบได้'); }); });
   on('queueBadge', 'click', () => { // ผู้ประเมินไม่มีเมนูระบบ จึงส่งซ้ำได้จากป้ายนี้โดยตรง
     if (isAdmin()) { showTab('sys'); return; }
     withLoading(null, async () => {
@@ -1306,7 +1477,7 @@ function handleEvents() {
   on('segMode', 'click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; const f = STATE.filter; if (f.mode === 'all' && b.dataset.m !== 'all' && b.dataset.m !== 'custom') f.anchor = STATE.rows.slice().sort(byNewest)[0].evalDate; f.mode = b.dataset.m; renderDash(); }); // เปิดที่วันล่าสุดที่มีข้อมูล
   [['fltAnchor', 'anchor'], ['fltFrom', 'from'], ['fltTo', 'to'], ['fltEval', 'evaluator'], ['fltBasis', 'basis']].forEach(([id, k]) => on(id, 'change', (e) => { if (!e.target.value && k !== 'evaluator') return; STATE.filter[k] = e.target.value; renderDash(); }));
   on('btnReload', 'click', (e) => withLoading(e.currentTarget, () => loadRows()));
-  on('btnExec', 'click', () => { if (!currentView().s.n) { toast('ช่วงนี้ไม่มีข้อมูลให้ออกรายงาน', 'warn'); return; } openReport(execReport(), 'landscape', `สรุปผลทดลองงาน_รปภ_${today()}`); });
+  on('btnExec', 'click', () => { if (!currentView().s.n) { toast('ช่วงนี้ไม่มีข้อมูลให้ออกรายงาน', 'warn'); return; } openReport(execReport, 'landscape', `สรุปผลทดลองงาน_รปภ_${today()}`); });
   on('dashBody', 'click', (e) => { const b = e.target.closest('[data-id]'); if (b) openDetail(b.dataset.id); });
   on('tBody', 'click', (e) => { const b = e.target.closest('[data-id]'); if (b) openDetail(b.dataset.id); });
   on('qSearch', 'input', () => { STATE.page = 1; renderList(); }); on('qDec', 'change', () => { STATE.page = 1; renderList(); }); on('qSort', 'change', renderList);
@@ -1319,7 +1490,7 @@ function handleEvents() {
   on('btnClear', 'click', async () => { if (await ask({ title: 'ล้างฟอร์ม?', text: 'คะแนนและข้อความที่กรอกไว้ในแบบนี้จะหายทั้งหมด', ok: 'ล้างฟอร์ม', danger: true })) { clearTimeout(draftT); LS.del('draft'); STATE.draftId = ''; resetForm(); window.scrollTo(0, 0); } });
   on('btnCancelEdit', 'click', () => { resetForm(); restoreDraft(); showTab('list'); });
   on('btnUrl', 'click', connectUrl);
-  on('btnUrlOff', 'click', async () => { if (Queue.load().length) { toast('ยังมีรายการรอส่งขึ้นชีต กรุณาส่งให้หมดก่อน', 'warn'); return; } LS.set('url_v2', ''); STATE.server = []; STATE.stamp = ''; rebuild(); });
+  on('btnUrlOff', 'click', async () => { if (Queue.load().length) { toast('ยังมีรายการรอส่งขึ้นชีต กรุณาส่งให้หมดก่อน', 'warn'); return; } if (!(await ask({ title: 'กลับไปเก็บในเครื่อง?', text: 'เครื่องนี้จะไม่เห็นข้อมูลในชีต และผลประเมินใหม่จะอยู่ในเครื่องนี้เท่านั้น', ok: 'ยืนยัน', danger: true }))) return; STATE.syncErr = STATE.pingErr = ''; STATE.backend = null; LS.set('url_v2', ''); STATE.server = []; STATE.stamp = ''; rebuild(); });
   on('btnPing', 'click', (e) => withLoading(e.currentTarget, () => renderSys(true)));
   on('btnPin', 'click', (e) => withLoading(e.currentTarget, async () => { setPin(''); STAFF_PIN = ''; LS.del('pin'); ROLE = { pin: '', role: '' }; applyRole(); await loadRows(); }));
   on('btnFlush', 'click', (e) => withLoading(e.currentTarget, async () => { await ensureRole('staff'); const n = await flushQueue(); toast(n ? `ส่งสำเร็จ ${n} รายการ` : 'ยังส่งไม่ได้ ดูสาเหตุใต้ปุ่ม', n ? 'ok' : 'warn'); renderSys(false); }));
@@ -1332,8 +1503,12 @@ function handleEvents() {
   on('btnBackup', 'click', backupJson); on('btnRestore', 'click', () => $('fRestore').click());
   on('fRestore', 'change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) withLoading($('btnRestore'), () => restoreJson(f)); });
   on('btnDemo', 'click', toggleDemo);
+  on('issues', 'click', (e) => { const b = e.target.closest('[data-id]'); if (b) openDetail(b.dataset.id); });
+  on('btnErrCopy', 'click', () => copyText(`${CONFIG.APP_NAME} ${CONFIG.APP_VERSION}\n${navigator.userAgent}\n` + LS.get('errlog', []).map((x) => `${x.t} ${x.w}: ${x.m} x${x.n}`).join('\n'), 'คัดลอกบันทึกข้อผิดพลาดแล้ว'));
+  on('btnErrClear', 'click', () => { LS.del('errlog'); renderSys(false); });
+  window.addEventListener('storage', (e) => { if (e.key === CONFIG.APP_KEY + '_queue' || e.key === CONFIG.APP_KEY + '_local') rebuild(); }); // เปิดแอปหลายแท็บพร้อมกัน
   window.addEventListener('online', () => flushQueue()); setInterval(() => { if (Queue.load().some((x) => !x.failed)) flushQueue(); }, 60000);
-  window.addEventListener('beforeunload', (e) => { if (FLUSHING || (APP_BUSY && online())) e.preventDefault(); });
+  window.addEventListener('beforeunload', (e) => { if (FLUSHING || STATE.editing || (APP_BUSY && online())) e.preventDefault(); });
 }
 
 const renderFxBtn = () => { $('btnFx').textContent = document.body.dataset.fx === 'off' ? 'เปิดเอฟเฟกต์' : 'ปิดเอฟเฟกต์'; };
@@ -1341,6 +1516,7 @@ const renderFxBtn = () => { $('btnFx').textContent = document.body.dataset.fx ==
 // ===== INIT =====
 const ICON = document.querySelector('link[rel="icon"]').href;
 function init() {
+  if (!window.HTMLDialogElement || !HTMLDialogElement.prototype.showModal) { showBanner('เบราว์เซอร์นี้เก่าเกินไป บางปุ่มจะใช้ไม่ได้ กรุณาอัปเดต หรือเปิดด้วย Chrome / Safari รุ่นใหม่', 'err'); }
   document.body.dataset.theme = LS.get('theme', 'light');
   // ค่าเริ่มต้นตามการตั้งค่า "ลดการเคลื่อนไหว" ของเครื่อง · ผู้ใช้เปลี่ยนเองได้ที่แท็บ ระบบ
   document.body.dataset.fx = LS.get('fx', matchMedia('(prefers-reduced-motion:reduce)').matches ? 'off' : 'on'); renderFxBtn();
@@ -1350,9 +1526,14 @@ function init() {
   autoSync(); // เริ่มดึงตั้งแต่หน้าโลโก้ (ถ้าจำ PIN ไว้) เข้าแล้วเห็นข้อมูลทันที
   setInterval(autoSync, CONFIG.REFRESH_MS);
   document.addEventListener('visibilitychange', autoSync);
-  window.addEventListener('app:unlock', () => { if (STATE.tab === 'dash') { if (STATE.rows.length) renderDash(); } });
+  window.addEventListener('app:unlock', () => {
+    if (STATE.day !== today()) { // ข้ามวัน: ฟอร์มที่ยังไม่ได้กรอกต้องใช้วันที่ใหม่
+      if (!STATE.editing && !$('fName').value && !/[1-5]/.test(readScores())) $('fDate').value = today();
+      rebuild(); renderLive();
+    } else if (STATE.tab === 'dash' && STATE.rows.length) renderDash();
+  });
   window.addEventListener('app:unlock', () => { if (online()) checkBackend().then((r) => { if (r && r.pinRequired && !getPin() && !STATE.demo) openSheet(); }); }, { once: true });
-  window.addEventListener('app:lock', leaveAdmin); // วางเครื่องทิ้งไว้ 4 นาที = หมดสิทธิ์ Adminเอง
+  window.addEventListener('app:lock', () => leaveAdmin(true)); // วางเครื่องทิ้งไว้ 4 นาที = หมดสิทธิ์ Adminเอง
   window.addEventListener('app:unlock', () => { if (online() && STATE.hadLoad && !getPin() && !STATE.demo) openSheet(); });
 }
 init();
