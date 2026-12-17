@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<!--
+  ระบบ: ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย (SBK) · SBK_Guard_Probation_v2.html · คู่กับ Code_Guard_Probation_v1.gs
+  PROJECT (ย่อ): ฟอร์ม 31 ข้อ 6 หมวด + แดชบอร์ด + รายงาน A4 ในไฟล์เดียว · เก็บใน Google Sheets หรือในเครื่อง · รายละเอียดใน PROJECT.md
+  v2 (17 ธ.ค. 2569): ฝัง URL Apps Script, ซิงค์อัตโนมัติทุก 1 นาที, จำ PIN ผู้ประเมินได้, หน้าเข้าระบบและพื้นหลังเคลื่อนไหวชุดใหม่
+  v1 (17 ธ.ค. 2569): เวอร์ชันแรก
+  วิธีใช้: เปิดไฟล์ → ใส่ PIN ผู้ประเมิน → ข้อมูลบันทึกและดึงจาก Google Sheets อัตโนมัติ
+-->
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4c1d95">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ประเมินทดลองงาน รปภ.</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAABmJLR0QA/wD/AP+gvaeTAAAgAElEQVR4nO2dd3wU1fr/P2d2UzYdUoAQWgIJReAKKkoTkAtEQIoCIkhEFLmIXqUIUiMqCoLcr3hVFBARxCvSMVRRlPqjI4oEAin09Lp15vz+SDZskk32zLbMbObzeuWVzdkzJTPv5zntOecQSESJzXNDOG9je0CI4wiNAxBHgEhCEQxQfwLqD9AgAgoCABV+OyuNAhRV0+CMtPufy9OolTRr+WymlV7TZhplzOfgc+SAPEqRRyDkE4I8SoXrKnDnBWK6wOuFc11vvJTjACpOFamtCy+OywzUEjwOCL05kN6E0o4A5SwfbCkgrgDdWlrdhb9ific8W2oz3xWA7qScsLMo6ubh3r8mmsTy4yy51QASe1E17mQNACXjCOhggPpaf/AK/B4Mf+VnlgPQ7SqC/3ZIefm0OKIcl1sMIDEuM5KCe5OAjgNoRM0PXoFfjtUeO+GvkAbQo4SQFcYQuvmh068Y2ehyTC41gLlxeS1UML1FgPEAfGx7HQX+OuT5q03jQFMF0Dntr/1rIwExW4dL5BIDSGyXX18w8YsAOoEAarYHr8BfVz1/dWkc6CkikOltUicfYuHOHjnZACiZF5cznoB8CNDwakFX4Fc8v6g0upEajFPa3Zjq9N4jpxlAYmxeNE+EdQToViPoCvwK/PakEdwiJrwUl/bablssipFTDGB+67ynKRVWEyBYgV+B3/nPtvx6lBL6pY8Q/EaL1PE6G1gyySEDeK0l9Qnh8paC0Ck2QVfgrzX4qzcIWcFvmXZcTQ3DWqS+dacGPJlktwEktrsXwJvUmwH0U+BX4Hcf/ObPuEUIGRpz7Y2T1ULKILsMILFdUUOeNyaB0gcV+BX43Q9/+e8SEIyKuTZtVzWo2pRoA5gbl9eCgO4HaIwCvwJ/LcJv/mwglI5skTpju3ViaxYnJvPbLQvDCegeBX4FfonADwLqDYJNqdGLh1uF1oaYDSCxZXaQWm3aC9BYBX4FfonAb/7tBeD79BaLn7KCbo1iMoDXWlIfXsVtU+r8CvwShB9l0RJeAkc3pkcvfqgqwdWLyQBCuLylAO2twC9d+FG34QcIBQH1oxy/MyX6w6ZgFLGVoWyQ60cFfmnDb/0d1Cn4S/8mACj+0PgYukb8mVhUmefKqrEEmNMmtxmlwpcK/Ar8soEfFOCE9lqj+lMwqAYDoIQT6AYC1FfgV+CXDfxl3xFCEzJaL3wONlStAZRGdSqBbVKFn1TIr8BfCX6AUFDQlRlt3m1VBW4LWTWAxHb59ctCmhX4JQp/5TQF/orwl8ERQMGvMueyJqsGUDaZRYnnlyD8UOBnhd/8Xc+bD8wfi2pUxTLmxuW14MAnKzO5pAm/Uu0RBT8IAQjoXaMX17rFucQ8VFKVEqBsDq8Cv8TgJxXyK/Czwg9QUEIbqE2mhbCiCiVAYrt7DalJdZ2A+irwSwv+ymkK/GzwW3xn5Animl9477ol8xVKAGpSTVPglxb8UOB3BvwAoV5qKsxEJZWXAIm9qBq3szMA2lCBXzrwK9Uep8BvPo+R47hWkWffTzNzf78EuJM1QIFfOvCTCvkV+J0APwB4UUGYBgvdNwBKxinwuwl+QlGvUz20XfAA2ixoh5DO9UtfqsX9Vj5Wgd9h+EsHxzhh3K3OiX5m7AnKYv2JSrirrNXpWvgDWgWgUXwjRD4VCb9m/rCU7rYWmftu4+7um8g/la3A7wL4zZ85gucjzyxeDwBqAIBa6AmqwO8K+P0aaxA5sBEaD2+MgJgAVCffRho0SYhGk4RoaG+U4N5PN3BncxpKrhUo8DsR/rLzTACwHuUlQOu7yzhKpirwOwd+TQMfNBrQAI3iG6Jep3plT9k+FV8tQFbSDdzZmgp9RrECv+Pwl94sJzRrfPLjDDUAcCC9Ffgdg987WI0GfcIRGd8Q4T3DQFQOUG8h/5ZB8H+9LZpNaYOCs9nI2p2BzF3pMGZpFfjtgx8gIEQg/QGsIh+0z6tnMuizlM0pxKepNBwa9gpD1LBIRPQIA1E7B3pbojxF4blsZG69jqxdqRCKjAr87PADoKBE2BJ1cvnTZGHsvR6ECL8p8LOlcT4cGnSrj8j4CDTq3wAqjcoGrq6VoOeRf+QOcnanI3tPGmiJUYHfBvxl1yuI5IvCyMLYOy9xBF8p8FefxqmA0AeDEDWkEaIGNYA6QG2bzFqQoOORd/AGsraloODQLVATr8BvHf7SYzjaWV22IZ0Cf6U0jgPqdwpB4/hwRD3ZAD5h3owY1p44XxXqP9kM9Z9sBlO+AfkHM5C7OxUFv2YAvAJ/BfgJBRHoA2pQtCZEgd+cFtTKH1Hx4WgytCH8m2jE8CcpqYO9ETosBqHDYmC8W4LcPanIT7qG4tN3rS02W+fgBygEFWlP3o+7fZpQ2qkuwx8Uo0GTgRGIGhSBwBblg4QeKcPNIhQcSEXOj8nQ/ZVVZ+EvPY+wl3zQ6lYyJbRVXYPfv5E3GvcLQ1R8OEI7B9vDkuylv5qL/KRryNuWDENafh2DnwKUnieLYm/eJkDDugC/T7AKjfqEovnQCEQ85tgAlSOilOLM8SvYtekYAGDQiMfQ6dFWIKSWbgiA9mIm8rcmo+CnK+AziwFPhx8UhCCNfBB7sxCgAZ4Kv1egGlF966FJfDga9KgHzk199dZ05a8b2L3lBLZtPIL0a3crfNewcX30H/ow4od3QefHYmvPGAQK7dk7KEi6isLtl8HnaD0VfgA0n3wQe4MnlQbB5A6/yodDw27BaBIfhib9w6DSiFoE26m6eukmkjYfx65Nx3At+TbTMY2bhqHv4M4YPrYn2v2jucvvsTpRA4+Sw+koTLqK4j1XQEsMgOfADxAqkA9jM6gnwM+pgAaPBKHFsHBE/TMUav/aG6C6lZGNfdtPYveWEzh9LNmhc7Vs0xhPDu+Cp57thuYtGzrtHsWK6kwoOZqBoi1/oXh/CmA0yR3+0nMvjs2gcoWf4yjCHgxEs/hQNB0YBt9QL+e+dRG6dzsXSZtPYPeWEzhz/ApoWTXMmTIbw/CxPRHVPNzp52eVUKBHyc8pKE5KhvbXawAvyBJ+ACCLY9Op3OAPbqVB9JAwtBgaDk1E7Q1Q5ecV4+BPZ7B7ywkc2ncBvIl3y3U5juDBLq0QP7wLBo18DGERtdeLJeRqUbInGUXb/oT+9I3770sG8INQkCWx6VQO8Ndr5YtmA+qj+eAwBDb3dc3bZJC2xIBf95zF1g2/47f9F2Ayugf66qRScfjHIy0xbEwPDHzmUQQG1944hulWAbT7k1Gy51K5MUgaflCQJbFpVOrwE1CMTe7iotdmW3qdEUd+/gNJW05g7/aT0Bbra+1eapK3jxe6P/EA4od3Qf8hD8MvoPYcRXrsIsnDDwKQj2JTndQIdm21Z0zyoy56VdbF8wKOH/oLWzf8jv07T6G40Cn7MrtNvhpvdO3dDsPG9EDfQZ3h5e3eAL70uPcBicMPQqGWA/zukiBQnDmejN1bTmDn/44hJ6vAbdd2tnRaAw4mncXBpLMICvZDn4Gd8OTwLujZryPUXu7pIZM6/ACFWg7wu9oILp69jq0bfsfuzSdw706V5SNlr4L8Emz77jC2fXcYIfUD0GvAPzBsTA907d3OZQNucoC/UglQt+CvaVTWk5WXU1RuDC4dfZYB/ABAlsVes7MR7N4R3tHJXR1+J/aMytYVOXv0OaPNQunDTyjIx7EpdjSC3R/e8OyVbna9CGeOytYVOWP0OaPtQsnDD0JBlsemiBwJrp3ANjEG4I5R2boie0efM9q+I3n4AYAsj70qYiS49qI6R13pzvTg13+xHwunfQNBUKB3pjiOYP6yBIyd9E+m/BntEiUPv8hGcO3G87MqJ6vAo+FvFBWK0PAgZGcW4PaNbLddVxCoqG5hOcCP+92g0obfVT1BclKLVo3w3qcT0KVnm/K0E79dwtwpq3H9ihQb9NKHH4SCkwP8dd0AWrZpjB9+WVABfgDo0rMNNh6Yh4aN69favVUrGcBPCGBjIowCf20rqlk41u6chXqhgVa/D4sIxr/nPeP2+7It6cMPUHBygL+uGkFYRDDW7ppl08P3jv+H2+6JWTKAv6wKBAV+CSoo2A9f75zJ1A8fGCTBpVxkAL9FCSBt+OuaEWj8vPHllulo06EZU/7kvzJcfk9iJQf4UdoGkD78dckA1F4qrNjwbzzUNY75mG/+u9el92SXZAB/lSqQAn/tiuMIPlo1Cb0GsNfp/7fmF2z77rBL78tuSRz+ClUgKcNfV4zg7cVjMXgke9DfgZ2nMf/fX7v0nuyWDOAn5iqQAn/ta2riCIyfMoA5/7Ff/8S/x61w20R80ZIB/KUlgAzg93QjGDe5PybPHMqc//ypFEwa+TH0OqNL78tRSR1+VB0Jlib8nmwAQ5/rjnlLn2fOf+WvG5gwZInk5yjLAf6qjWAFfrfqiUGdsHjlROaZWLdvZGPC0CXIyyly+b05LBnAj9Kd4qUPvycawaOPt8Un374OlZptgnpOVgESBn6AWxnuiwB1TNKHH6Xh0HKA37MMoEPnaKzcNA0+vmxLORbml+CFQYsrTOOMCBcw+209unc1ISTE+vO5l8lh1WpvfP2NN9w+J0gG8JPScGjpw89WQZCHWrRqhK+2zoB/INuiVTqtAROfXoq/zqeWp/n4UKxbU4KWLct6gKqBOyKMx+yZWgQGCvi/Fe5eJEv68FsfCZYg/J5SBWoUFYpvfnoboeFBTPlNRh5Tnvs/nDxyuUJ6754mtIw2AoLA9POvl3QIDHTzM5QB/E5oBMsffh9fL7Tp0BRtOjRlrpLYo7CIYHy7ezYim4Qy5RcEiukTPseve85V+S4m2gRQyvyjVgmIa+Xm8QIZwA/LGWGQMPyuMAJCCF56YyD+9dYQBIWURlMW5JXg8yXbseo/Pzl1Ir2YyE6z3nlzbfkWSpWl4mipdxchlcq9JYAc4Id5HACSh9/5L29q4gjMXDS6HH4ACArxw8xFo/HhyolQqZyzq4zYyE4AWLbgB2z48kDNmUSUAOU/7pQM4AdgTyPY/fA7uxEc1TwcE6cOqvb7p5/vCf8AX7z5wn9hNJjsvo49kZ1rPknC50u215yJii8B3C/pw0/EjwTXDvzOrgI93q+jzf73AcMewRc/TIWvxr4NOOyJ7Pxx3SF8MOs72xml7v0BWcAvshHsGfADQEAg2w7wj/fviDXb32LusrTUgo8TREV27ttxCnMmr2Jse1CACiJ/aqcKJGX4wT4SXLvwO9sIrly6wZz3kR5tsC5pNkLqBTAf8+aCERjzCtsCUgBw9Jc/8ca4T8HzjNUaWrqdqagft0v68DM2giUAv5O912/7L4haHLfjQzHYsG8uwhuE2Mw7/rV4vDpLfGSnQS8ispPaUQK4oCStSXKAH6UTYqQPv7MbwSYjj8nPLhe10lncA02w8cC8Gvvxn36+J2YvHsN8zquXbmLCkCUoKRIZ2UlFen+Bupt/WcCPmhvB0oHfFe2Aq5duYnTfd3HnZg7zMc1bNsT3Py9Ai1aNqnz3xKBOWPTZS6IiO18cstjOyE57SgA3SwbwV1oYq+7Ab1bK5VsY1ecdpKWwb5AR2SQUGw/MQ5sOTcvT3B7ZaU8boFYawdKGH9ZHgqUHvyuN4GZ6Fp59YiHW7pqFuAeaMB0TFhGM9XvnYsKQJRB4QVRkZ5FRj8mXd+Heh00QgIrXo4UmGNZlwPhzZs0nMbcBpC6Jw4+q4dBShd+13ivzbh6ej1+Er3fOZN4dJTjEH2t3zoLJxLNHdsKEN/lDSHmQwgthVvN4D2yAkjmXoF+ZavV7wKINIGXJAH4QWDaCpQu/sxvB1pSTVYCxA94XtYtMQJAGIfXZukdNEDBL/zvOCTa8OyHwWxAHroFPDZmkPw4gB/iB8kaw1OF3z8srnXjyAQ4f+MOp5xUoxQL9URzhb7Ed4KOCqku96r+3pw3gbskAflQeB4AE4SduKgHM0pYYMPGZZfh51xmnnfP99duwj08TdQznX8PG1jIYB5AD/MRyHAAShB+VruEuGfRGTH52Obas/93hcy1b8AO+/+W4U+6rXHIaB5Aw/ChfGEuC8JMK+d1fhPO8gJkTV2LdZ/avu7nus722IzvtkkzGASQOP4jlnGAJwQ+raawP3nkVJkop3p3+LUwmHi++/qSoY39cdwjvTv/WafdS8cYgvl7vjEawyGcrdfjvN4IlBH9lz282CMHA5sW8vWuoO9shSikWzdyAj+Z+z3zMgZ2nMefV1a7bnrWWwqG9fdieLTUYZQE/CKCWEvzWPX/pdYQSEzhv27H59sbv29LKZTtRXKzDgo8Tagx3cMuanbU0IUajqalr9r6oTi8L+GG5LApqGf7qDMJcIvA6Hiz+R+PH9pLs0fov9sNoMOHdFRPAcVWN4PypFLwywk1rdor16k4oBfz8GQ1Abyj9IHH4q3SDStHzl1eBtGxTE301rlvZAWXr8b88/COkX7sfP2Qy8ti09lckDPxAfGSnPbKrG9Rx+foxlq5agyzgJxUawRL1/OY0ntEANP6uXwDq0N7z6Nt+Gpq3bAg/f1+kX7uLgvwSl1+3XLUUCsFcBdLrZQE/gNJYICl7/vslAFudOiyCbdEpRyUIVNSkGufKjmA4J1SBwhsGs12qrA0gdfhRORgOboSf1fOb04y5eqaH37hpOFM+JoUGAY+1Bepb36OXGk0ghy8CGTbie5wtakc3qBMU2dR6AF9lCQVFsoDfzkawez2/OU1/o5jp4Yc3DIGXt9qh5UwAAJ1bgX70MhBY8xak9NWnQN75FtjvvNAJm7IrHNoxg/H28UJYBFsJINzNkgX8djSCXdfPXxP8AIX+JpsBcBxBoyi25QerlUoFujDBJvwAAB8vYN5YoGENwWvOVi2EQkQ2CWWe7cbfyZQF/LAZDi0Bz4/yEoB96mBUM7aiulo1jwAibE+AN4tqvIHuDzh2TVFyfy9QY8bqDwDw9zJlAT+pMRxaIp6/vAQQYQCt27MvQ2hVIexLoJhFq2knuETU/VMixSztKNzJlAX8jI3g2vX85jR9BrsBdHgomjmvLFULUyLFPFP+bqYs4AdgJRxaYp7fnMYXGWC4p2V7WZ3rgAG4eUJMh4dimPIJ2bmgOq0s4LfRCJaG57dMKzqfxfQSmrSIYJ6qKE+5d0pkvdBARDVj6142XroqG/hBaHWNYOl4/vI0SlF8js0ACCF4sEsrpryylD1tAAf04KPsz9J0+aps4If1RrD0PH/ptdgNAAB69e/InFd2cvOUyF792Ve4Nl1OkQ38pPKMMKl6fnNa8R9ZoDzbi+wzsBNzv7Xs5OZxgMdZnYkgwHT1mmzgR8U5wdL1/OY0odgI3dU8pnfRKCoUrduzLXQlP7lvHKBNh2bMYwCm6+mgep1s4LdoBEvb81vmKzjCuLQIgN7xnZjzykrUXA0SMyPMviKgd/yDzHmN5y/KCn6Q8v0BpO35LfPlH8hgfiFDRnfzzGqQeUaYmB87q0BPjWLf5MNw/FTpB5nAX9YIlofnN6cVnboDUy7bpJOYuEh0EtGDIR+5Z07ww93i0LJNY7Y7KiyC8e8rsoIfVRfGkq7nL78eLyD/IHspMOrFPsx5ZSO7SgDxRiDm2elPnAIoLyv4ic1GsIQ8v/kzAOTvZ19l7cmnuyA4xJ85vyxkVxtAnIKC/dB/6CPM+Q3HT8kOftzvBpW+57e8j6LDNyGUsE0899V445mEx5lfpCxkTwkgshEw6sU+0DDOAaY6HUznLsgOfpSOBMvH85vTBK0RuTtSmF/my1MHMb9MeciONoAI/jX+PnjpzYHM+fW//A5q0MsOfuuNYAl7fsu07PV/Mb+gsIhgjH6pL3N+ycuuEoBdY17ui9Bw9rnV+r0HZAk/qowES9zzW6bpLmWh5Nw95pc0cZqIUkDLNv/YUkRrEH2MvSrRqUSXAFo92/ZNGj9vUd7f9HcyTNevyxJ+VGgEy8TzW6blbPiT+UWFRQQjYfIAtsxXbwN54javoxdr2NHFyTpxJQKUZ/f+Wh2H5Nts83lfmBLPPPcXAHS798oWflLeDSojz2+ZVpCUAj6P3Vu/+vYwtrBegxFk0fcA6/KG+8+AnL3KfB+O6o+Mevj611gmz08Fig+3d4TOaLsEiGwSislvDWG+D1pQCMPRY7KFH4RCLUfPb04TdCZkrzmPiKls3XUaP2/MXjIWk0ctt535l3PAy8uBZ3sB9axPdySFWtDjf4HsOMZ0fWdq0fYHcTGjHgZ2TIevt/UVMO7k+2H76eY4eqUh0znnL0uAhnH5QwDQbt8Jaiyt+skRfpQujFW956+cJiX4zWk5X19A/YT2UIdqmF5av6ceQp8nH8TBpLM285KLqcDctTXnYbimPatEsxyz40xz7DjDtqmfLfXs1xF9B3dmzk8LCqFL2g3IGH5UNxIsdc9vmSaUGJDzlW2YLTX/4wQEBTMseeIkCalsUzkrHJMu/hh7FRTsh3dXvCjqmJLNW0C1WlnDj+pGgqVa568uLWfdBZjusq0bBABRzcKx6POXRbxux2Q6lQfT2Xzm/HxKMfgzbGHfztA7n4wXteyJkJsL/Z59socflUeC5eT5LdOgNyHni9PMLxAABgx7BCPcNUJsElA87jRMJ3NtZuUvFaF43BlQnXtWfRg5vjcGj2SP+AQA7abNgEEne/hBKMi+mG1UTnX+6tIIR9Bs+0j4tGVfG1RbrMfQbnORcpl9joFDIgSqNgHgwq03NIWbWvApJQ6v4cOqmLhIbDvynqiGL5+Wjvxp0wGhrOEtZ/hBQfbHbKMVG77yg998Pd+ODdB080jAyuYV1ela8m2MeHwB8vPYq1CeoIAgDTb9kohWbaPYD6IUBbPnwHT579K/ZQ5/eSPYE+AHAP35O8jfKG6T6+jYRvhi01R4OXlvMSlL7aXCZ9+/KQ5+ALo9ezwKflRcGEve8JOy77MXH4bpjrhR3Ie7txbdCyJnLfg4AV17txN1jJCXB+1335X+4SHwo/KcYLnDDwC0SI/s9w6JerkA8My4x/EvEaOgctWrs4Zi9EtPiD6u5KuvQIuLPQp+EApVQv2RiZ4Cv/m38UoW1JGB8GkXIeold+3dDga9CaeOXhZ1nFw0/rV4vPX+aNHH6ffvh27rVo+DHyhvLnoO/OVVofk/w3BJ/M4t098dhVemDRZ9nNQ1fsoAzFkyVvRxfEYGStas8UD4y4LhPBF+AIDeiMwpOyAUiw9Tnv7uKIyb3F/0cVJVwqv9MdsO+KlOh6KlS0ENOg+DH+XX4DwRfvNv0/Uc5MzZK/rFE0Iwf9k4zP3oeVkvq0IIwetzhmPe0nF2/R8lX30F/ka6h8FvvidqbgTDI+E3//PFOy+hcIO4WCGzXpgyAEu+egVqL7bJJFKSSq3Ce59OwOtzn7breP2ePdD/etDD4EeVa3CeDL/5n89duA/aA1fsAmHYmB748sdp8Atw/f7DzpJ/oC9Wb52BUS/2tut445kzKF6zysPgr+j5zecR1wiWIfwEpfNns6Zth+G8fSEPPft1xLYj7zEvElWbatGqETb98g66921v1/GmlBQULfsI4E0eBH9Vz19eBfJ4+Mv+Yao1IHPyJphusUdlWio6thE2H1qI+OFd7DreHXpiUCds+X0hYtuJG+E1S7h3D0WL3ivd4cVj4Lfu+c33ytYIljn85n+YzypC1sSNEHJL7ALEP9AXn6x/DTMXjYZKLZ12gUqtwsxFo/HFD1MRaOc8B1pQgML334WQl+tB8Ffv+c33Sn6P+Z7WBfhLH0bpZ6+YUIR/PQ6qcPu3UTp/KgUzJnyOa8m37T6HM9SkRQSWfDUJD3eLs/scQn4+Ct9ZAD4t1YPgr+EaFnlrbgR7IPwAhfFaFjLHfwP+XqHd0HR8KAY7ji/CK9MGgxMRfeosEULw7IQ+SDr5oePwJ873MPhte/7yezkcs5HWJfgtv/NqEYbwNQlQRTi2x++Rgxfx9qQvcSsj26HzsKpx0zB88MVE0QFtlSXk5aEwcQH4jDQPgp/N85vPY70RXAfgJwQwpWYic8LX4O/Y1zA2q1ufB7D33FK8Pmc4vH28HDpXTVJ7qZDwan8knVrsOPxZWSicN8fD4Gf3/OXnORKzgdZF+O/no1BFBCL0kzHwbud4N+f1K7eR+MZaHDl40eFzWerh7q3xzn/G293DYyk+NRWFi96DkJ3lQfCL8/zm85CjMRtoXYbf/DA4jRfqfzgCvr3aOgwYpRTbNx7BsgU/4PYNx6pFkU1CMe2dkXjqWefsdmM8exZFyz4C1ZZ4EPyosauzpvOQozHreQJwdRn+++chCJrUB4GviI+XtyajwYTN3/6GjxM3ISerQNSxwSH+mDh9MBIm94evxjkrW+t++gkla9cAAu9B8Nvn+cvOI5BjMevzQGlwnYff4qH6j3gUwdMGgThpmmRebhG+WLID336xD3pdzfsa+Ph64flJ/TDpracQUs9Ju90bjShevRr6/XutPw/Zwm+/5y/7rpAci/42jYA2VeCveB6vNpGo9+FYqKNCHUGvgrIzC7Bh5X6sWbEbRQUVF77S+Ptg5Au9MHHqYDSIrOe0awpZWShauhSmK5c9DH6HPL/5PLfI8eh1FwjQXoG/6nlIgC9C5j4DTV/n7jqfm12Ibz/fh7Wf7oGJFzAi4XFMmvEUwhuEOPU6hpMnUbxiBWhxoYfB77DnN3++TE5Ef7sXEPop8Fd/Hr9hjyJ4+nAQJ4dFF+SVhmQEhTh5mUaeR8l330G3bRsAwcPgd4rnL/3I0VNqQLhIgH4K/NbPAwJotx2D8eJ1hMwbDa/Wztt93ungA+DT0lD86acwpaRUgNYz4Lejn7+m903pDY4Q8ocCf/Xwm48xpdxC1kvLUfjZTlCj9eXIa1U8D92WrcifMcND4a85qpP9PJbVJ+GyWoDwh0qBv0b4y78TeBSt3w/9sYsInjMGXq2bOkitc8SnpqF4xacwXS/bOI/MUqYAAAXLSURBVNDj4Hey5zcfyyGZnOq80gu53plAaVcoFPitw1/5ZXtx8H+2DwISBoBo2NfWdKaoTgft/36EbucOj1mrU9Q1HIAfBOAI7UYA4FT06q0EGAoFfjb4Lc7DhQUhaNJQ+PZ7xOymXC9KYTh6HMVrvwHNyrQClAJ/xfNY6TUilPf21YYSADgTvXoSBT5X4BcHv+XL9mrTDIGvj4RX22j7wWaQ6dp1FH+1GqZLf3vE+vyioHUW/KWfT/ok3n6kdKiT0t2EgBKAKPCLhx+Ewvj3deRMWQzNwO4IGDcIXLjzBrMAQMjORsnGTdD//HPpc/Zo+F3o+e+/419K+SvTmehVvxHQHgr84uGvfK/ESwXfAV3hnzAEXH32LUetiRYUQrttB3Q7k0CN+kr/hwK/ffADHMEArwW3994PdiF0FaG0BxT4HYIfhIKaTND+dAi6n49B82QP+D03CFwI+87rAEALi6DbtQfaHTtBS0qs/B+eCL9renusMFWi9qOHYVkCHI36WOPnHXCLgIYo8NsPvzUwib8vNEP7QjPknzYNQcjLh27XHuh27QHVFjNfQ/7wu8fzl93Xd97z746pYAAAcC5m5QqOYooCv/Pgr3CvXmr49uoCv1GDoWoSWQF8/vZd6HbtgX7vz6AGvX3XUOBngR+ECPFe8zL3VDGAP6NXNuVBrxBQbwV+J8NveQ2OwPvRTtA8MxAAoN28E4b/dwqECvZfQ7bwu7y3pzILd72Ee1EkEaYqBgAAF2I+/5JQvKzA7yL4XXENBX5W+EEJWewz7+4sM+9cZQNQC/z7BNSgwK/A7/pqj3vhB4HOxPOfWPJexQDaXp+SBpBVCvwK/K6Fv5pruA5+gNBV/olZFRaIrWIAACCY6FwO9J4CvwK/a6o9tQA/qJGHcWll1q0aQIf0ybkgZKYCvwK/8+G3Dq2L4Qc44QvN3Lw0JgMAgNYpk78hoIcV+BX4ZVznN39318vIz7fGebUGQEAoZ+ITCGiBAr8Cv+PwV3MN18MPjtDpJDEvT5QBAEBs+pvXKOirCvwK/HKFn3D4VTU7e0N1jNdoAADQ+vob6wmE9Qr8Cvyyg58g10RM44kZUnsMAAB4b+NkAuGiAr8CvzhoaxV+Sghe0Lydl1oT20wG0PryzELeSAYQQm8q8CvwOwKtm+AHCJarZ2ftsMU2kwEAQNyNqTcBMhQgJQr8CvyShh90vzo0qzzcoSYxGwAAxFybeopQ4TkARgV+BX6Jwn9arSZPk1dQ8yKsZSIsmSorNfqjgYCwGYCPAr8Cv1TgJ6ApKqi6kTn37rKyLKoEMKv5tRk/cRQjQahBgV+BH9KA/6qR4/uKgR/2GgAANL0+cweoMAyEFivwK/DXdrVH5a3uZqvHx5rsNgAAaH5tdhKnol1BaJoCvwJ/7fT20INqI+1DZty9Zw/DDhkAADS5POeC4GV8FIQeU+BX4Hcj/BTAcnVo9gCSmCNu+x0L2dUItqYrLT/x8fHKXQ6KSSAgCvwK/C6EP4cQjGfp57clpxmAWemt3+kPQleD0MYK/J4If+3H9qgF0wvESmizPXK6AQBAWvtZ9TjquwJUGKPAr8DvDPgpoXdUhM5Qzc7eUFNsj1i5xADMSms3pzvHkaUAuijwyx3+2qr2wACOX+ll5OdXF9LsiFxqACj7NzI6zB5FgEWE0BalV1XgV+C3Cb8WhK7m1aaPNLNy052IZAW53ADMOtV5oldDU9gwEOE1ENodCvwygd+91R4KehuErPPmhf+QxMw7TsawitxmAJa61XlGJwoyGaBDARqqwF/n4S8Bods4KqxXtcncR0aCdzZz1alWDMAsOmKE6nZq024AnqKgg0EQq8AvFfhdWO0hlAfoGYD+whFyUO0nHCYz7ha7ADGbqlUDqKy07rPqeZt0HSkVOhKgAyVoAUJDCBACQkNAaD0Ffll4/gIQWgRCigiEQoBmgAiXCYdkAvyt9tX+SWbl5rsII1H6/yy9p49EoFWCAAAAAElFTkSuQmCC">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="manifest" id="appManifest">
+<script>
+  (function () { // manifest แบบ data URI ยังเป็นไฟล์เดียว · ติดตั้งบนหน้าจอได้เมื่อเปิดผ่าน https
+    if (location.protocol !== 'https:') return;
+    var i = document.querySelector('link[rel="icon"]').href, u = location.href.split('#')[0];
+    document.getElementById('appManifest').href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify({ name: document.title, short_name: 'ประเมิน รปภ.', start_url: u, scope: u, display: 'standalone', background_color: '#4c1d95', theme_color: '#4c1d95', icons: [{ src: i, sizes: '192x192', type: 'image/png' }] }));
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== THEME (สีทั้งหมดอยู่ที่ตัวแปรชุดเดียว) ===== */
+  :root { --bg:#eef3f8; --card:#ffffff; --soft:#f4f8fb; --text:#0b1f38; --muted:#51647c; --line:#d8e2ec; --brand:#1d4ed8; --brand2:#0e7490; --ok:#047857; --err:#be123c; --warn:#b45309; --track:#e2eaf2; --shadow:0 1px 2px rgba(11,37,69,.05),0 8px 24px rgba(11,37,69,.06); }
+  [data-theme="dark"] { --bg:#081424; --card:#10213a; --soft:#162b49; --text:#e8f0fa; --muted:#a3b6cd; --line:#274061; --brand:#7aa7ff; --brand2:#5fd0e6; --ok:#4ade9f; --err:#ff8fa5; --warn:#fbbf5c; --track:#233b5c; --shadow:none; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; overflow-x:clip; }
+  body { font-family:'Sarabun','Noto Sans Thai',sans-serif; line-height:1.6; background:var(--bg); color:var(--text); min-height:100vh; min-height:100dvh; touch-action:manipulation; -webkit-text-size-adjust:100%; }
+  h2,h3,p { margin:0; } h2 { font-size:22px; line-height:1.35; text-wrap:balance; } h3 { font-size:17px; line-height:1.4; }
+  button { font:inherit; color:inherit; cursor:pointer; } :focus-visible { outline:3px solid var(--brand); outline-offset:2px; }
+  [hidden] { display:none !important; }
+  .muted { color:var(--muted); } .small { font-size:14px; } .num { font-variant-numeric:tabular-nums; }
+  /* ===== โครงหน้า ===== */
+  header.hero { position:sticky; top:0; z-index:50; background:linear-gradient(100deg,#0b2545,#13407a 55%,#0e6377); color:#fff; padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left)); border-bottom:3px solid #f5b52e; }
+  .hero-in { max-width:1240px; margin:0 auto; display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:10px 0; }
+  .hero-in img { width:42px; height:42px; } .brand { flex:1 1 200px; min-width:0; } .brand b { display:block; font-size:18px; line-height:1.3; } .brand span { font-size:13px; color:#cfe0f3; display:block; line-height:1.4; }
+  .chip { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); color:#fff; padding:4px 12px; border-radius:999px; font-size:13px; min-height:36px; display:inline-flex; align-items:center; gap:6px; }
+  .chip i { width:8px; height:8px; border-radius:50%; background:#fbbf24; } .chip[data-state=ok] i { background:#34d399; } .chip[data-state=err] i { background:#fb7185; }
+  button.chip { min-height:44px; min-width:44px; justify-content:center; }
+  .hero-actions { display:flex; gap:8px; flex-wrap:wrap; min-width:0; align-items:center; }
+  nav.tabs { max-width:1240px; margin:0 auto; display:flex; gap:4px; }
+  nav.tabs button { border:0; background:transparent; color:#cfe0f3; padding:10px 18px; min-height:46px; border-radius:12px 12px 0 0; font-weight:600; display:flex; gap:8px; align-items:center; }
+  nav.tabs svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  nav.tabs button.on { background:var(--bg); color:var(--text); }
+  main { max-width:1272px; margin:0 auto; padding:20px max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow:var(--shadow); min-width:0; }
+  .stack { display:grid; gap:16px; grid-template-columns:minmax(0,1fr); } .head { display:flex; gap:10px 16px; align-items:center; justify-content:space-between; flex-wrap:wrap; } .head > div { min-width:0; }
+  .card.stack, .side { align-content:start; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; min-width:0; }
+  .g2 { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr)); }
+  .fields { display:grid; gap:12px 14px; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); }
+  label, .lbl { display:block; font-size:14px; font-weight:600; margin-bottom:4px; }
+  input, select, textarea { width:100%; min-width:0; font:inherit; font-size:16px; padding:9px 12px; min-height:46px; border:1px solid #9fb2c6; border-radius:12px; background:var(--card); color:var(--text); }
+  [data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] textarea { border-color:#4a6588; color-scheme:dark; }
+  input[type=date] { -webkit-appearance:none; appearance:none; } textarea { resize:vertical; }
+  .hint { font-size:13px; color:var(--muted); min-height:1.2em; } .err-msg { color:var(--err); font-size:14px; font-weight:600; } .err-msg:empty { display:none; }
+  .btn { border:1px solid transparent; border-radius:12px; padding:9px 18px; font-weight:700; color:#fff; background:#1d4ed8; min-height:46px; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; }
+  .btn:hover { background:#1e40af; } .btn[disabled] { opacity:.6; cursor:wait; }
+  .btn.ghost { background:var(--card); color:var(--text); border-color:#9fb2c6; } .btn.ghost:hover { background:var(--soft); } .btn.danger { background:#be123c; }
+  .spin { width:15px; height:15px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:sp .7s linear infinite; } @keyframes sp { to { transform:rotate(360deg); } }
+  .seg { display:flex; flex-wrap:wrap; gap:4px; background:var(--soft); border:1px solid var(--line); padding:4px; border-radius:14px; } .seg button { border:0; background:transparent; border-radius:10px; min-height:44px; padding:6px 14px; color:var(--muted); font-weight:600; flex:1 0 auto; } .seg button[aria-pressed=true] { background:#1d4ed8; color:#fff; }
+  .note { border-radius:14px; padding:12px 16px; font-size:15px; background:#fff6dd; color:#6b3f04; border:1px solid #f3d48b; } [data-theme=dark] .note { background:#3a2c0c; color:#ffe1a1; border-color:#6b5218; }
+  .note.err { background:#ffe8ed; color:#8f0f30; border-color:#f7b6c4; } .empty { text-align:center; padding:40px 12px; } .empty img { width:84px; margin-bottom:8px; }
+  /* ===== แดชบอร์ด ===== */
+  .kpis { display:grid; gap:12px; grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .kpi { border-radius:18px; padding:14px 16px; color:#fff; min-width:0; display:flex; flex-direction:column; } .kpi span { font-size:14px; font-weight:600; line-height:1.35; } .kpi b { font-size:32px; line-height:1.25; font-variant-numeric:tabular-nums; } .kpi small { font-size:13px; line-height:1.4; margin-top:auto; }
+  .k1 { background:linear-gradient(140deg,#1d4ed8,#1e3a8a); } .k2 { background:linear-gradient(140deg,#0e7490,#155e75); } .k3 { background:linear-gradient(140deg,#047857,#065f46); } .k4 { background:linear-gradient(140deg,#b45309,#92400e); } .k5 { background:linear-gradient(140deg,#be123c,#881337); } .k6 { background:linear-gradient(140deg,#6d28d9,#4c1d95); }
+  .tag { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:2px 10px; font-size:13px; font-weight:700; line-height:1.5; background:var(--tb); color:var(--tc); } .tag::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--td); flex:none; }
+  .t-ex { --tb:#d3f5ea; --tc:#065f46; --td:#059669; } .t-pass { --tb:#d5f1f7; --tc:#155e75; --td:#0891b2; } .t-follow { --tb:#ffedcf; --tc:#85400a; --td:#d97706; } .t-fail { --tb:#ffe0e6; --tc:#9f1239; --td:#e11d48; } .t-wait { --tb:#e7e4fb; --tc:#4c1d95; --td:#7c3aed; }
+  .bar { height:12px; background:var(--track); border-radius:99px; position:relative; } .bar > i { display:block; height:100%; border-radius:99px; } .bar > u { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--text); }
+  .catrow { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; } .catrow .bar { grid-column:1/-1; } .catrow .muted { white-space:nowrap; } .catrow b { font-variant-numeric:tabular-nums; }
+  .donut { display:flex; gap:20px; align-items:center; flex-wrap:wrap; } .donut .ring { position:relative; width:168px; height:168px; flex:none; margin:0 auto; } .ring .mid { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.2; } .mid b { font-size:34px; } .legend { flex:1 1 210px; display:grid; gap:8px; } .legend div { display:flex; justify-content:space-between; gap:10px; border-bottom:1px solid var(--line); padding-bottom:6px; font-size:15px; } .legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:8px; }
+  .cols { display:flex; align-items:flex-end; gap:8px; height:190px; position:relative; padding-top:20px; } .cols .c { flex:1 1 0; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; font-size:13px; line-height:1.3; } .cols .c i { display:block; width:min(44px,82%); border-radius:8px 8px 3px 3px; } .cols .c span { white-space:nowrap; } 
+  .colwrap { overflow-x:auto; } .collab { display:flex; gap:8px; font-size:13px; color:var(--muted); text-align:center; line-height:1.35; margin-top:6px; } .collab span { flex:1 1 0; min-width:0; }
+  .ins { padding:9px 14px; border-radius:12px; background:var(--soft); display:flex; gap:10px; align-items:baseline; } .ins::before { content:''; flex:none; width:9px; height:9px; border-radius:50%; background:#2563eb; } .ins.up::before { background:#059669; } .ins.down::before { background:#e11d48; } .ins.warn::before { background:#d97706; }
+  .tw { overflow-x:auto; } table { width:100%; border-collapse:collapse; font-size:15px; } th,td { padding:10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; } th { font-size:13px; color:var(--muted); white-space:nowrap; } td.n,th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .evt td:first-child { min-width:130px; } tr.click { cursor:pointer; } tr.click:hover td { background:var(--soft); } .linkish { background:none; border:0; padding:6px 0; min-height:44px; font-weight:700; text-align:left; color:var(--brand); text-decoration:underline; text-underline-offset:3px; }
+  /* ===== ฟอร์ม ===== */
+  .formgrid { display:grid; gap:16px; grid-template-columns:minmax(0,1fr) 320px; align-items:start; } .formgrid > .stack { min-width:0; }
+  .side { position:sticky; top:134px; }
+  .cat { border-left:6px solid var(--cc); padding:0; overflow:hidden; } .cat > header { display:flex; align-items:center; gap:12px; padding:14px 18px; background:var(--soft); flex-wrap:wrap; } .cat > header h3 { flex:1 1 200px; min-width:0; } .cat > header .no { width:34px; height:34px; border-radius:10px; background:var(--cc); color:#fff; display:grid; place-items:center; font-weight:700; flex:none; }
+  .item { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 16px; align-items:center; padding:10px 18px; border-top:1px solid var(--line); border-left:0; margin:0; border-right:0; border-bottom:0; } .item.miss { background:#ffe8ed; } [data-theme=dark] .item.miss { background:#4a1526; }
+  .rate { display:flex; gap:6px; } .rate label { margin:0; position:relative; } .rate input { position:absolute; inset:0; opacity:0; width:100%; height:100%; min-height:0; margin:0; cursor:pointer; } .rate span { width:48px; height:46px; border-radius:12px; border:1.5px solid #9fb2c6; display:grid; place-items:center; font-weight:700; font-size:17px; background:var(--card); } .rate input:focus-visible + span { outline:3px solid var(--brand); outline-offset:2px; } .rate input:checked + span { color:#fff; border-color:transparent; background:var(--r); }
+  .r1 { --r:#be123c; } .r2 { --r:#c2410c; } .r3 { --r:#a16207; } .r4 { --r:#0e7490; } .r5 { --r:#047857; }
+  .big { font-size:46px; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .cond { display:flex; gap:10px; font-size:15px; line-height:1.45; align-items:flex-start; } .cond::before { content:'–'; flex:none; width:22px; height:22px; border-radius:7px; background:#64748b; color:#fff; display:grid; place-items:center; font-size:14px; font-weight:700; line-height:1; } .cond.y::before { content:'✓'; background:#047857; } .cond.x::before { content:'✕'; background:#be123c; } .cond.w::before { content:'!'; background:#6d28d9; }
+  .opts { display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); } .opts label { margin:0; display:flex; gap:10px; align-items:center; border:1.5px solid #9fb2c6; border-radius:14px; padding:10px 14px; min-height:52px; font-size:16px; cursor:pointer; line-height:1.4; } .opts input { width:20px; height:20px; min-height:0; flex:none; accent-color:#1d4ed8; } .opts label:has(input:checked) { border-color:#1d4ed8; background:var(--soft); box-shadow:0 0 0 1px #1d4ed8; }
+  .livebar { display:none; }
+  /* ===== Modal ===== */
+  dialog { border:0; padding:0; border-radius:20px; background:var(--card); color:var(--text); width:min(920px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); box-shadow:0 30px 80px rgba(5,20,40,.45); overflow:auto; overscroll-behavior:contain; } dialog::backdrop { background:rgba(5,18,36,.62); } dialog.sm { width:min(460px,calc(100vw - 24px)); } dialog.xl { width:min(1220px,calc(100vw - 24px)); }
+  .mh { position:sticky; top:0; z-index:3; background:var(--card); display:flex; gap:10px; align-items:center; padding:14px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap; } .mh h3 { flex:1 1 180px; min-width:0; } .mb { padding:18px; }
+  .x { border:0; background:var(--soft); width:44px; height:44px; border-radius:12px; font-size:20px; }
+  .pgwrap { background:#c9d5e2; padding:14px; display:grid; gap:14px; justify-content:center; } .pgscale { overflow:hidden; background:#fff; box-shadow:0 6px 20px rgba(11,37,69,.25); }
+  body.locked main, body.locked nav, body.locked dialog { visibility:hidden; }
+  #toastBox { position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:9999; display:flex; flex-direction:column; gap:8px; width:min(92vw,440px); pointer-events:none; border:0; background:transparent; padding:0; margin:0; overflow:visible; inset-inline-end:auto; top:auto; }
+  #offstage { position:fixed; left:-12000px; top:0; } #printRoot { display:none; }
+  /* ===== จอเล็ก ===== */
+  @media (max-width:1080px) { .kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } .formgrid { grid-template-columns:minmax(0,1fr); } .side { position:static; } }
+  @media (max-width:760px) {
+    header.hero { padding-bottom:0; } .brand b { font-size:16px; } .brand { flex-basis:90px; } .brand span { display:none; }
+    nav.tabs { position:fixed; left:0; right:0; bottom:0; z-index:60; background:var(--card); border-top:1px solid var(--line); padding:4px 6px calc(4px + env(safe-area-inset-bottom)); gap:2px; } nav.tabs button { flex:1 1 0; min-width:0; flex-direction:column; gap:0; padding:5px 2px; font-size:12.5px; border-radius:12px; color:var(--muted); min-height:52px; line-height:1.4; } nav.tabs button.on { background:#1d4ed8; color:#fff; }
+    main { padding-bottom:calc(84px + env(safe-area-inset-bottom)); } main.has-live { padding-bottom:calc(158px + env(safe-area-inset-bottom)); } #toastBox { bottom:calc(76px + env(safe-area-inset-bottom)); }
+    .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .kpi b { font-size:27px; } .card { padding:15px; } .big { font-size:40px; }
+    .item { grid-template-columns:minmax(0,1fr); padding:12px 14px; } .card.cat { padding:0; } .cat > header { padding:12px 14px; } .rate label { flex:1; } .rate span { width:100%; }
+    .livebar { display:flex; align-items:center; gap:12px; position:fixed; left:8px; right:8px; bottom:calc(66px + env(safe-area-inset-bottom)); z-index:55; background:#0b2545; color:#fff; border-radius:16px; padding:8px 10px 8px 16px; box-shadow:0 10px 30px rgba(5,20,40,.35); } .livebar b { font-size:20px; } .livebar > div { flex:1; min-width:0; line-height:1.3; font-size:13px; }
+    table.cards thead { display:none; } table.cards tr { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 10px; padding:10px 0; border-bottom:1px solid var(--line); } table.cards td { border:0; padding:2px 0; } table.cards td[data-l]::before { content:attr(data-l) ' '; color:var(--muted); font-size:13px; } table.cards td.full { grid-column:1/-1; } table.cards td.n { text-align:left; }
+    .mh .btn { flex:1 1 auto; padding:9px 12px; }
+  }
+  @media print { body { background:#fff; } body > *:not(#printRoot) { display:none !important; } #printRoot { display:block; } #printRoot .rp { break-after:page; } #printRoot .rp:last-child { break-after:auto; } * { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+  /* ===== พื้นหลังเคลื่อนไหวของแอป (อยู่หลังเนื้อหาเสมอ ไม่รับการแตะ) ===== */
+  #bgfx { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; } #bgfx canvas { position:absolute; inset:0; width:100%; height:100%; }
+  #bgfx i { position:absolute; width:70vmax; height:70vmax; border-radius:50%; opacity:.5; will-change:transform; animation:drift 24s ease-in-out infinite alternate; }
+  #bgfx i:nth-of-type(1) { left:-22vmax; top:-26vmax; background:radial-gradient(closest-side,#ff7ac6,transparent); --x:26vmax; --y:16vmax; }
+  #bgfx i:nth-of-type(2) { right:-24vmax; top:-18vmax; background:radial-gradient(closest-side,#59c8ff,transparent); --x:-24vmax; --y:22vmax; animation-duration:29s; }
+  #bgfx i:nth-of-type(3) { left:8vmax; bottom:-34vmax; background:radial-gradient(closest-side,#a98bff,transparent); --x:22vmax; --y:-20vmax; animation-duration:33s; }
+  #bgfx i:nth-of-type(4) { right:-18vmax; bottom:-30vmax; background:radial-gradient(closest-side,#ffc24d,transparent); --x:-26vmax; --y:-14vmax; animation-duration:27s; }
+  #bgfx i:nth-of-type(5) { left:34vmax; top:12vmax; width:44vmax; height:44vmax; background:radial-gradient(closest-side,#4df0bf,transparent); --x:-30vmax; --y:12vmax; animation-duration:21s; }
+  [data-theme=dark] #bgfx i { opacity:.26; }
+  @keyframes drift { to { transform:translate(var(--x),var(--y)) scale(1.18); } }
+  header.hero { background:linear-gradient(100deg,#4c1d95,#a21caf 30%,#1d4ed8 65%,#0e7490,#4c1d95); background-size:260% 100%; animation:flow 22s linear infinite; border-bottom:0; }
+  header.hero::after { content:''; position:absolute; left:0; right:0; bottom:-4px; height:4px; background:linear-gradient(90deg,#ff2e93,#ffb300,#00e0a4,#00b7ff,#8b3dff,#ff2e93); background-size:200% 100%; animation:flow 6s linear infinite; }
+  @keyframes flow { to { background-position:-260% 0; } }
+  /* ===== การ์ดและกราฟบนแดชบอร์ดเคลื่อนเข้า (ไม่มีผลกับรายงาน A4) ===== */
+  #dashBody > * { animation:rise .55s cubic-bezier(.2,.8,.3,1) both; } #dashBody > :nth-child(2) { animation-delay:.08s; } #dashBody > :nth-child(3) { animation-delay:.16s; } #dashBody > :nth-child(4) { animation-delay:.24s; } #dashBody > :nth-child(n+5) { animation-delay:.32s; }
+  @keyframes rise { from { opacity:0; transform:translateY(22px); } }
+  #dashBody .bar > i, #livePanel .bar > i { transform-origin:0 50%; } #dashBody .bar > i { animation:growx .9s .25s cubic-bezier(.2,.8,.3,1) both; } @keyframes growx { from { transform:scaleX(0); } }
+  #dashBody .cols .c i { transform-origin:50% 100%; animation:growy .8s .35s cubic-bezier(.2,.9,.3,1.15) both; } @keyframes growy { from { transform:scaleY(0); } }
+  #dashBody .ring svg { animation:spinin 1s .1s cubic-bezier(.2,.8,.3,1) both; } @keyframes spinin { from { transform:rotate(-200deg) scale(.6); opacity:0; } }
+  #dashBody .kpi { position:relative; overflow:hidden; box-shadow:0 10px 26px -8px var(--kg); transition:transform .25s; } #dashBody .kpi:hover { transform:translateY(-5px); }
+  #dashBody .kpi::after { content:''; position:absolute; inset:0; background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%); transform:translateX(-110%); animation:shine 7s ease-in-out infinite; pointer-events:none; } @keyframes shine { 0%,55% { transform:translateX(-110%); } 80%,100% { transform:translateX(110%); } }
+  .k1 { --kg:#1d4ed8; background:linear-gradient(140deg,#2563eb,#5b21b6); } .k2 { --kg:#0e7490; background:linear-gradient(140deg,#0e7490,#1d4ed8); } .k3 { --kg:#047857; background:linear-gradient(140deg,#047857,#0f766e); } .k4 { --kg:#c2410c; background:linear-gradient(140deg,#b45309,#be123c); } .k5 { --kg:#be123c; background:linear-gradient(140deg,#e11d48,#9d174d); } .k6 { --kg:#7e22ce; background:linear-gradient(140deg,#7c3aed,#a21caf); }
+  .k2::after { animation-delay:.35s !important; } .k3::after { animation-delay:.7s !important; } .k4::after { animation-delay:1.05s !important; } .k5::after { animation-delay:1.4s !important; } .k6::after { animation-delay:1.75s !important; }
+  .loading { display:grid; gap:14px; justify-items:center; padding:54px 12px; text-align:center; } .loading .orb { width:74px; height:74px; border-radius:50%; background:conic-gradient(#ff2e93,#ffb300,#00e0a4,#00b7ff,#8b3dff,#ff2e93); -webkit-mask:radial-gradient(closest-side,transparent 72%,#000 74%); mask:radial-gradient(closest-side,transparent 72%,#000 74%); animation:sp 1.1s linear infinite; }
+  /* ===== หน้าก่อนเข้าระบบ ===== */
+  #splash { position:fixed; inset:0; z-index:200; overflow:hidden; display:grid; place-items:center; padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom); background:#2a0a6b; color:#fff; text-align:center; cursor:pointer; clip-path:circle(150% at 50% 44%); }
+  #splash.hide { clip-path:circle(0 at 50% 44%); visibility:hidden; pointer-events:none; transition:clip-path .85s cubic-bezier(.7,0,.25,1),visibility 0s .85s; }
+  #splash > i { position:absolute; width:95vmax; height:95vmax; border-radius:50%; will-change:transform; animation:drift 7s ease-in-out infinite alternate; }
+  #splash > i:nth-of-type(1) { left:-38vmax; top:-44vmax; background:radial-gradient(closest-side,#ff2e93,rgba(255,46,147,0)); --x:22vmax; --y:12vmax; }
+  #splash > i:nth-of-type(2) { right:-40vmax; top:-40vmax; background:radial-gradient(closest-side,#00b7ff,rgba(0,183,255,0)); --x:-20vmax; --y:16vmax; animation-duration:8.5s; }
+  #splash > i:nth-of-type(3) { left:-34vmax; bottom:-48vmax; background:radial-gradient(closest-side,#00d69a,rgba(0,214,154,0)); --x:20vmax; --y:-12vmax; animation-duration:9.5s; }
+  #splash > i:nth-of-type(4) { right:-36vmax; bottom:-46vmax; background:radial-gradient(closest-side,#ff9500,rgba(255,149,0,0)); --x:-18vmax; --y:-14vmax; animation-duration:7.8s; }
+  #splash > canvas { position:absolute; inset:0; width:100%; height:100%; }
+  .sp-in { position:relative; display:grid; justify-items:center; gap:12px; width:min(560px,100%); } .sp-in::before { content:''; position:absolute; inset:-22% -30%; background:radial-gradient(closest-side,rgba(35,5,95,.82) 45%,rgba(35,5,95,0)); }
+  .sp-in > * { position:relative; }
+  .sp-logo { width:min(236px,50vw,30vh); aspect-ratio:1; display:grid; place-items:center; } .sp-logo > * { grid-area:1/1; }
+  .sp-logo img { width:56%; animation:pop 1s cubic-bezier(.2,1.5,.4,1) both,bob 3.4s 1s ease-in-out infinite; filter:drop-shadow(0 12px 26px rgba(20,0,70,.55)); } @keyframes pop { from { transform:scale(0) rotate(-160deg); opacity:0; } } @keyframes bob { 50% { transform:translateY(-7px) scale(1.04); } }
+  .sp-logo b { width:100%; aspect-ratio:1; border-radius:50%; background:conic-gradient(#ff2e93,#ffb300,#4dffb8,#26d0ff,#a66bff,#ff2e93); -webkit-mask:radial-gradient(closest-side,transparent 93%,#000 94%); mask:radial-gradient(closest-side,transparent 93%,#000 94%); animation:sp 3.2s linear infinite; }
+  .sp-logo u { width:84%; aspect-ratio:1; border-radius:50%; border:3px dashed rgba(255,255,255,.75); animation:sp 9s linear infinite reverse; }
+  .sp-logo s { width:60%; aspect-ratio:1; border-radius:50%; border:3px solid #fff; animation:ping 2.2s ease-out infinite; } .sp-logo s + s { animation-delay:1.1s; } @keyframes ping { from { transform:scale(.8); opacity:.8; } to { transform:scale(2.5); opacity:0; } }
+  .sp-title { font-size:clamp(25px,6.4vw,38px); font-weight:700; line-height:1.4; } .sp-title span { display:block; animation:rise .8s .35s cubic-bezier(.2,.9,.3,1) both; } .sp-title span + span { animation-delay:.55s; color:#ffe14d; }
+  .sp-org { font-size:16px; animation:rise .8s .75s both; } .sp-clock { animation:rise .8s .95s both; } .sp-time { font-size:clamp(40px,10vw,56px); font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .sp-track { width:min(300px,74vw); height:10px; border-radius:9px; background:rgba(255,255,255,.25); overflow:hidden; } #splashBar { height:100%; width:0; border-radius:9px; background:linear-gradient(90deg,#ff2e93,#ffb300,#4dffb8,#26d0ff); }
+  /* ปิดเอฟเฟกต์: ตั้งจากแท็บ ระบบ หรือเครื่องที่ตั้งค่า "ลดการเคลื่อนไหว" */
+  [data-fx=off] *, [data-fx=off] *::before, [data-fx=off] *::after { animation:none !important; transition:none !important; } [data-fx=off] #bgfx canvas, [data-fx=off] #splash > canvas, [data-fx=off] .kpi::after { display:none; }
+  /* ===== รายงาน A4 (สี hex ตรง ๆ — html2canvas อ่าน CSS variable ไม่ครบ และไม่ขึ้นกับธีมมืด) ===== */
+  .rp { width:1123px; height:794px; background:#ffffff; color:#0b1f38; padding:26px 34px 20px; display:flex; flex-direction:column; gap:12px; font-size:14px; line-height:1.45; overflow:hidden; position:relative; font-family:'Sarabun',sans-serif; }
+  .rp.pt { width:794px; height:1123px; padding:26px 30px 18px; gap:10px; font-size:12.5px; }
+  .rp * { text-shadow:none; } .rp h4 { margin:0 0 6px; font-size:15px; color:#0b2545; line-height:1.4; } .rp.pt h4 { font-size:13.5px; margin-bottom:4px; }
+  .rp .rh { display:flex; align-items:center; gap:14px; border-bottom:3px solid #f5b52e; padding-bottom:10px; } .rp .rh img { width:54px; height:54px; } .rp .rh .tt { flex:1; } .rp .rh .tt b { display:block; font-size:21px; line-height:1.35; color:#0b2545; } .rp .rh .tt span { display:block; color:#43566e; } .rp .rh .dd { text-align:right; color:#43566e; font-size:12.5px; line-height:1.55; }
+  .rp .rf { margin-top:auto; border-top:1px solid #cbd7e3; padding-top:6px; display:flex; justify-content:space-between; color:#51647c; font-size:11.5px; }
+  .rp .bx { border:1px solid #cbd7e3; border-radius:10px; padding:10px 14px; background:#ffffff; } .rp.pt .bx { padding:8px 12px; }
+  .rp .rk { display:flex; gap:10px; } .rp .rk > div { flex:1; border-radius:10px; padding:8px 12px 10px; color:#fff; } .rp .rk span { display:block; font-size:12.5px; } .rp .rk b { display:block; font-size:26px; line-height:1.3; } .rp .rk small { font-size:11.5px; display:block; }
+  .rp .cc { display:flex; gap:12px; } .rp .cc > * { flex:1; min-width:0; }
+  .rp table { font-size:13px; width:100%; border-collapse:collapse; } .rp th { background:#0b2545; color:#ffffff; font-size:12.5px; padding:5px 8px 6px; border:0; } .rp td { padding:4px 8px 5px; border-bottom:1px solid #d8e2ec; color:#0b1f38; } .rp tr:nth-child(even) td { background:#f4f8fb; }
+  .rp.pt table { font-size:12px; } .rp.pt td { padding:2px 7px 3px; line-height:1.45; }
+  .rp .bar { background:#e2eaf2; height:10px; } .rp .bar > u { background:#0b1f38; } .rp .tag { font-size:12px; padding:1px 9px 2px; } .rp .catrow { margin-bottom:7px; } .rp .ins { padding:4px 10px 5px; background:#f4f8fb; margin-bottom:5px; font-size:13px; line-height:1.45; } .rp .legend div { border-color:#d8e2ec; font-size:13.5px; padding-bottom:3px; } .rp .legend { gap:5px; } .rp .donut { flex-wrap:nowrap; gap:16px; } .rp .ring { width:132px !important; height:132px !important; } .rp .mid b { font-size:27px; } .rp .mid span { font-size:12px; color:#51647c; } .rp .muted { color:#51647c; } .rp .cols { height:128px; } .rp .collab { color:#51647c; font-size:12px; } .rp .cols .c { font-size:12px; }
+  .rp .kv { display:grid; grid-template-columns:repeat(4,1fr); gap:4px 14px; } .rp .kv span { color:#51647c; display:block; font-size:11.5px; line-height:1.35; } .rp .kv b { display:block; line-height:1.4; }
+  .rp .sc { width:26px; text-align:center; font-weight:700; }
+  .rp .cond { font-size:12.5px; margin-bottom:4px; gap:8px; } .rp .cond::before { width:18px; height:18px; font-size:12px; border-radius:5px; }
+  .rp .pre { white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
+</head>
+<body data-theme="light">
+<div id="bgfx" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><canvas></canvas></div>
+<div id="splash" role="dialog" aria-label="หน้าเริ่มต้น แตะเพื่อเข้าระบบ">
+  <i></i><i></i><i></i><i></i><canvas></canvas>
+  <div class="sp-in">
+    <div class="sp-logo"><s></s><s></s><b></b><u></u><img src="data:image/png;base64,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" alt=""></div>
+    <div class="sp-title"><span>ประเมินผลการทดลองงาน</span><span>พนักงานรักษาความปลอดภัย</span></div>
+    <div class="sp-org" data-org></div>
+    <div class="sp-clock" id="splashClock"></div>
+    <div class="sp-track"><div id="splashBar"></div></div>
+    <div style="font-size:15px">แตะหน้าจอเพื่อเข้าทันที</div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="hero-in">
+    <img src="data:image/png;base64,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" alt="">
+    <div class="brand"><b>ประเมินทดลองงาน รปภ.</b><span data-org></span></div>
+    <div class="hero-actions">
+      <span id="connState" class="chip"><i></i><span>ในเครื่องนี้</span></span>
+      <button type="button" id="queueBadge" class="chip" hidden></button>
+      <button class="chip" id="btnTheme" type="button" aria-label="สลับธีมสว่าง/มืด">🌓</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="เมนูหลัก">
+    <button type="button" data-tab="dash" class="on"><svg viewBox="0 0 24 24"><path d="M4 20V10M12 20V4M20 20v-7"/></svg>แดชบอร์ด</button>
+    <button type="button" data-tab="form"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8.5 14l2.5 2.5 4.5-5"/></svg>ประเมิน</button>
+    <button type="button" data-tab="list"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>ผลประเมิน</button>
+    <button type="button" data-tab="rule"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6zM9 12l2 2 4-4"/></svg>เกณฑ์</button>
+    <button type="button" data-tab="sys"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>ระบบ</button>
+  </nav>
+</header>
+
+<main id="main">
+  <div id="sysBanner" class="note" role="status" style="margin-bottom:16px" hidden></div>
+
+  <section data-panel="dash" class="stack">
+    <div class="head">
+      <div><h2>ภาพรวมผลการทดลองงาน</h2><p class="muted" id="dashSub"></p></div>
+      <div class="row"><button class="btn ghost" id="btnReload" type="button">ดึงข้อมูลล่าสุด</button><button class="btn" id="btnExec" type="button">รายงานสรุป A4</button></div>
+    </div>
+    <div class="card stack" style="gap:12px" id="filterCard">
+      <div class="seg" id="segMode" role="group" aria-label="ช่วงเวลา"></div>
+      <div class="fields">
+        <div id="fltAnchorBox"><label for="fltAnchor">เลือกวันที่ในช่วง</label><input type="date" id="fltAnchor"></div>
+        <div id="fltFromBox"><label for="fltFrom">ตั้งแต่วันที่</label><input type="date" id="fltFrom"></div>
+        <div id="fltToBox"><label for="fltTo">ถึงวันที่</label><input type="date" id="fltTo"></div>
+        <div><label for="fltEval">ผู้ประเมิน</label><select id="fltEval"></select></div>
+        <div><label for="fltBasis">วิธีนับ</label><select id="fltBasis"><option value="latest">ผลครั้งล่าสุดของแต่ละคน</option><option value="all">นับทุกครั้งที่ประเมิน</option></select></div>
+      </div>
+    </div>
+    <div id="dashBody" class="stack"></div>
+  </section>
+
+  <section data-panel="form" hidden>
+    <form id="fForm" novalidate class="formgrid">
+      <div class="stack">
+        <div class="head"><div><h2 id="formTitle">แบบประเมินผลการทดลองงาน</h2><p class="muted">ตำแหน่ง พนักงานรักษาความปลอดภัย (Security Guard)</p></div><div class="row"><button type="button" class="btn ghost" id="btnClear">ล้างฟอร์ม</button></div></div>
+        <div class="note" id="draftNote" hidden></div>
+        <div class="card stack">
+          <h3>ข้อมูลพนักงาน</h3>
+          <div class="fields">
+            <div><label for="fName">ชื่อ-นามสกุล *</label><input id="fName" list="dlNames" maxlength="150" autocomplete="off"><datalist id="dlNames"></datalist><div class="err-msg" id="eName"></div></div>
+            <div><label for="fCode">รหัสพนักงาน</label><input id="fCode" maxlength="30" autocomplete="off"><div class="hint">ใส่ไว้ช่วยแยกคนชื่อซ้ำ</div></div>
+            <div><label for="fStart">วันที่เริ่มงาน *</label><input type="date" id="fStart"><div class="hint" id="hStart"></div><div class="err-msg" id="eStart"></div></div>
+            <div><label for="fDate">วันที่ประเมิน *</label><input type="date" id="fDate"><div class="hint" id="hDate"></div><div class="err-msg" id="eDate"></div></div>
+            <div><label for="fEvaluator">ผู้ประเมิน *</label><input id="fEvaluator" list="dlEvals" maxlength="150" autocomplete="off"><datalist id="dlEvals"></datalist><div class="err-msg" id="eEvaluator"></div></div>
+            <div><label for="fRound">ประเมินครั้งที่ *</label><select id="fRound"></select><div class="hint" id="hRound"></div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:12px 18px"><div class="row small" id="scaleLegend" style="gap:6px 18px"></div></div>
+        <div id="cats" class="stack"></div>
+        <div class="card stack">
+          <h3>พฤติกรรมทุจริต ละทิ้งหน้าที่ หรือฝ่าฝืนระเบียบความปลอดภัยอย่างร้ายแรง</h3>
+          <div class="opts" id="vioOpts" role="radiogroup"></div>
+          <div id="vioBox" hidden><label for="fVioNote">รายละเอียดพฤติกรรม *</label><textarea id="fVioNote" rows="2" maxlength="1500"></textarea><div class="err-msg" id="eVio"></div></div>
+        </div>
+        <div class="card stack">
+          <div><label for="fComment" style="font-size:17px">ความคิดเห็นของผู้ประเมิน</label><textarea id="fComment" rows="4" maxlength="1500" placeholder="ระบุจุดเด่น ข้อบกพร่อง และสิ่งที่ต้องปรับปรุง..."></textarea></div>
+          <div><h3 style="margin-bottom:6px">ผลการพิจารณา *</h3><p class="muted small" id="sysHint" style="margin-bottom:8px"></p><div class="opts" id="decOpts" role="radiogroup"></div><div class="err-msg" id="eDec"></div></div>
+          <div id="reasonBox" hidden><label for="fReason">เหตุผลที่พิจารณาต่างจากเกณฑ์ *</label><textarea id="fReason" rows="2" maxlength="1500"></textarea><div class="err-msg" id="eReason"></div></div>
+          <div id="followBox" hidden style="max-width:320px"><label for="fFollow">วันที่ติดตาม/ประเมินซ้ำ *</label><input type="date" id="fFollow"><div class="hint" id="hFollow"></div><div class="err-msg" id="eFollow"></div></div>
+          <div class="row"><button class="btn" id="btnSave" type="submit" style="min-width:190px">บันทึกผลประเมิน</button><button class="btn ghost" id="btnCancelEdit" type="button" hidden>ยกเลิกการแก้ไข</button></div>
+        </div>
+      </div>
+      <aside class="side card stack" id="livePanel" aria-live="off"></aside>
+    </form>
+    <div class="livebar" id="liveBar"></div>
+  </section>
+
+  <section data-panel="list" class="stack" hidden>
+    <div class="head"><div><h2>ผลประเมินทั้งหมด</h2><p class="muted" id="listSub"></p></div><div class="row"><button class="btn ghost" id="btnCsv" type="button">ส่งออก CSV</button></div></div>
+    <div class="card stack">
+      <div class="fields"><div><label for="qSearch">ค้นหา</label><input id="qSearch" type="search" placeholder="ชื่อ รหัส ผู้ประเมิน เลขที่เอกสาร"></div><div><label for="qDec">ผลการพิจารณา</label><select id="qDec"></select></div><div><label for="qSort">เรียงตาม</label><select id="qSort"><option value="date">วันที่ประเมินล่าสุด</option><option value="hi">คะแนนมากไปน้อย</option><option value="lo">คะแนนน้อยไปมาก</option><option value="name">ชื่อพนักงาน</option></select></div></div>
+      <div class="tw"><table class="cards"><thead><tr><th>พนักงาน</th><th>วันที่ประเมิน</th><th class="n">ครั้งที่</th><th class="n">คะแนน</th><th>ระดับ</th><th>ผลการพิจารณา</th><th>ผู้ประเมิน</th></tr></thead><tbody id="tBody"></tbody></table></div>
+      <div class="empty" id="listEmpty"></div>
+      <div class="row" id="pager" style="justify-content:center"></div>
+    </div>
+  </section>
+
+  <section data-panel="rule" class="stack" hidden><div><h2>เกณฑ์ประเมินมาตรฐาน</h2><p class="muted">ผู้ประเมินทุกคนใช้ชุดเดียวกัน คะแนนเต็ม 100%</p></div><div id="ruleBody" class="stack"></div></section>
+
+  <section data-panel="sys" class="stack" hidden>
+    <h2>ระบบและการเชื่อมต่อ</h2>
+    <div class="g2">
+      <div class="card stack"><h3>เชื่อมต่อ Google Sheets</h3>
+        <ol class="small" style="margin:0;padding-left:20px"><li>เปิดชีต → ส่วนขยาย → Apps Script แล้ววางไฟล์ Code_Guard_Probation_v1.gs</li><li>Run ฟังก์ชัน <b>setup</b> 1 ครั้ง แล้วจด PIN จาก Execution log</li><li>Deploy → Web app (Execute as: Me, Access: Anyone) แล้ววาง URL ที่ลงท้าย /exec ด้านล่าง</li></ol>
+        <div><label for="fUrl">URL Web App</label><input id="fUrl" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"><div class="err-msg" id="eUrl"></div></div>
+        <div class="row"><button class="btn" id="btnUrl" type="button">บันทึกและเชื่อมต่อ</button><button class="btn ghost" id="btnUrlOff" type="button">กลับไปเก็บในเครื่อง</button></div></div>
+      <div class="card stack"><h3>สถานะระบบ</h3><div class="tw" id="health"></div><div class="row"><button class="btn ghost" id="btnPing" type="button">ตรวจอีกครั้ง</button><button class="btn ghost" id="btnPin" type="button">ใส่ PIN</button><button class="btn" id="btnFlush" type="button">ส่งรายการที่รอ</button><button class="btn" id="btnMigrate" type="button" hidden></button></div><div id="queueList" class="stack" style="gap:8px"></div></div>
+      <div class="card stack"><h3>สำรองข้อมูล</h3><p class="small muted">ไฟล์สำรองมีผลประเมินรายบุคคล ควรเก็บในที่ที่จำกัดสิทธิ์</p><div class="row"><button class="btn ghost" id="btnBackup" type="button">ดาวน์โหลดไฟล์สำรอง (JSON)</button><button class="btn ghost" id="btnRestore" type="button">นำเข้าไฟล์สำรอง</button><input type="file" id="fRestore" accept=".json,application/json" hidden></div></div>
+      <div class="card stack"><h3>เอฟเฟกต์และอนิเมชัน</h3><p class="small muted">ปิดได้หากเครื่องช้าหรือต้องการประหยัดแบตเตอรี่ ตัวเลขและรายงานเหมือนเดิม</p><div class="row"><button class="btn ghost" id="btnFx" type="button"></button></div></div>
+      <div class="card stack"><h3>ข้อมูลตัวอย่าง</h3><p class="small muted">ดูหน้าตาแดชบอร์ดและรายงานด้วยรายชื่อสมมติ โดยไม่บันทึกลงระบบ</p><div class="row"><button class="btn ghost" id="btnDemo" type="button">แสดงข้อมูลตัวอย่าง</button></div></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlgDetail" aria-label="รายละเอียดผลประเมิน"></dialog>
+<dialog id="dlgReport" class="xl" aria-label="ตัวอย่างรายงาน"></dialog>
+<dialog id="dlgAsk" class="sm" aria-label="ยืนยัน"></dialog>
+<div id="offstage" aria-hidden="true"></div>
+<div id="printRoot"></div>
+
+<script>
+// ===== เกณฑ์ประเมิน (ชุดเดียวกันทั้ง HTML และ Code.gs — แก้ที่ใดต้องแก้ให้ตรงกันทั้งสองไฟล์) =====
+const CRITERIA = [
+  { name: 'บุคลิกภาพและการแต่งกาย', w: 10, items: ['มีบุคลิกภาพเหมาะสมกับตำแหน่งงาน', 'แต่งกายสะอาดเรียบร้อย ถูกต้องตามระเบียบ', 'มีความสุภาพและวางตัวเหมาะสม', 'มีความกระตือรือร้นขณะปฏิบัติงาน'] },
+  { name: 'วินัยและความรับผิดชอบ', w: 20, items: ['ตรงต่อเวลา ไม่ขาดงานโดยไม่มีเหตุผล', 'ปฏิบัติตามคำสั่งและกฎระเบียบ', 'ไม่ละทิ้งจุดประจำการโดยไม่ได้รับอนุญาต', 'รับผิดชอบงานที่ได้รับมอบหมาย', 'มีความซื่อสัตย์และรักษาผลประโยชน์องค์กร'] },
+  { name: 'ความรู้และทักษะในการปฏิบัติงาน', w: 20, items: ['เข้าใจหน้าที่และขอบเขตความรับผิดชอบ', 'ปฏิบัติตามมาตรการรักษาความปลอดภัย', 'สังเกตและตรวจพบเหตุผิดปกติได้', 'ใช้วิทยุสื่อสารและอุปกรณ์ได้ถูกต้อง', 'ปฏิบัติตามขั้นตอนการรายงานเหตุ'] },
+  { name: 'การบริการและมนุษยสัมพันธ์', w: 15, items: ['พูดจาสุภาพกับลูกค้าและผู้มาติดต่อ', 'ให้ความช่วยเหลือและอำนวยความสะดวก', 'ประสานงานกับหน่วยงานอื่นได้ดี', 'มีมนุษยสัมพันธ์กับเพื่อนร่วมงาน', 'ควบคุมอารมณ์เมื่อพบสถานการณ์กดดัน'] },
+  { name: 'นิสัยส่วนตัวและทัศนคติในการทำงาน', w: 20, items: ['มีความขยัน อดทน และไม่เกี่ยงงาน', 'มีความกระตือรือร้น ไม่ต้องรอคำสั่งตลอดเวลา', 'ไม่สร้างความขัดแย้งหรือปัญหาภายในทีม', 'เปิดใจรับฟังคำแนะนำและปรับปรุงตนเอง', 'ไม่เล่นโทรศัพท์หรือทำธุระส่วนตัวระหว่างปฏิบัติหน้าที่', 'มีความรับผิดชอบ ไม่โยนความผิดให้ผู้อื่น', 'มีทัศนคติที่ดีต่อองค์กรและเพื่อนร่วมงาน'] },
+  { name: 'การแก้ไขปัญหาและการตัดสินใจ', w: 15, items: ['มีไหวพริบและสังเกตสถานการณ์', 'แก้ไขปัญหาเฉพาะหน้าได้เหมาะสม', 'รายงานเหตุการณ์ได้รวดเร็วและถูกต้อง', 'มีสติและควบคุมตนเองเมื่อเกิดเหตุฉุกเฉิน', 'รู้จักประเมินสถานการณ์และไม่ใช้อำนาจเกินหน้าที่'] },
+];
+const ITEM_COUNT = CRITERIA.reduce((a, c) => a + c.items.length, 0); // 31 ข้อ
+const PASS_SCORE = 80, FOLLOW_SCORE = 70, EXCELLENT_SCORE = 90;
+const MUST_CATS = [1, 4];      // หมวดที่ต้องได้ขั้นต่ำ: วินัยฯ (ลำดับ 2) และ นิสัยฯ (ลำดับ 5) — นับจาก 0
+const MUST_PCT = 60;
+const VIOLATIONS = ['ไม่พบ', 'อยู่ระหว่างตรวจสอบข้อเท็จจริง', 'ตรวจสอบแล้วพบว่าจริง'];
+const DECISIONS = ['ผ่านทดลองงาน', 'ผ่านแบบมีเงื่อนไข / ติดตามผลเพิ่มเติม', 'ไม่ผ่านทดลองงาน', 'รอพิจารณา'];
+
+const round2 = (x) => Math.round(x * 100 + 1e-7) / 100;
+// scores = ข้อความตัวเลข 31 ตัว เช่น "3333225…" (0 = ยังไม่ให้คะแนน) — สั้นพอส่งผ่าน URL และตรวจรูปแบบได้ด้วย regex เดียว
+function computeScore(scores) {
+  let p = 0, total = 0, done = 0;
+  const cats = CRITERIA.map((c) => {
+    const vals = c.items.map(() => Number(String(scores || '')[p++]) || 0);
+    const sum = vals.reduce((a, b) => a + b, 0), max = c.items.length * 5;
+    done += vals.filter(Boolean).length;
+    total += (c.w * sum) / max;
+    return { name: c.name, w: c.w, vals: vals, sum: sum, max: max, pct: round2((sum * 100) / max), point: round2((c.w * sum) / max) };
+  });
+  return { cats: cats, total: round2(total), done: done, complete: done === ITEM_COUNT };
+}
+// ระดับใช้คะแนนที่ปัด 2 ตำแหน่งแล้ว เพื่อให้ตัวเลขที่เห็นกับระดับที่ได้ตรงกันเสมอ
+function bandOf(total) {
+  return total >= EXCELLENT_SCORE ? 'ผ่านดีเยี่ยม' : total >= PASS_SCORE ? 'ผ่านทดลองงาน' : total >= FOLLOW_SCORE ? 'ติดตามและประเมินซ้ำ' : 'ไม่ผ่านเกณฑ์';
+}
+// ผลตามเกณฑ์ = คะแนนรวม + เงื่อนไขพิเศษ 3 ข้อ (ผู้ประเมินตัดสินต่างได้ แต่ต้องระบุเหตุผล)
+function judge(calc, violation) {
+  const failCats = MUST_CATS.filter((i) => calc.cats[i].sum * 100 < MUST_PCT * calc.cats[i].max);
+  let system;
+  if (violation === VIOLATIONS[2]) system = DECISIONS[2];
+  else if (violation === VIOLATIONS[1]) system = DECISIONS[3]; // ต้องตรวจสอบข้อเท็จจริงก่อนพิจารณา
+  else if (calc.total < FOLLOW_SCORE) system = DECISIONS[2];
+  else if (calc.total < PASS_SCORE || failCats.length) system = DECISIONS[1];
+  else system = DECISIONS[0];
+  return { band: bandOf(calc.total), failCats: failCats, violationOk: violation === VIOLATIONS[0], system: system };
+}
+
+// ===== CONFIG (ค่าที่ต้องตั้งอยู่ที่นี่ที่เดียว) =====
+const CONFIG = {
+  APP_NAME: 'ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย',
+  ORG: 'แผนกรักษาความปลอดภัย ศูนย์การค้าซีคอนบางแค',
+  APP_VERSION: 'v2',
+  BACKEND_VERSION: 'v1',      // Code.gs ยังเป็น v1 (v2 แก้เฉพาะหน้าเว็บ ไม่ต้อง Deploy ใหม่)
+  API_URL: 'https://script.google.com/macros/s/AKfycbxzjuLYvnukfgl2dNNI434kevVpiTsqQR-sUQkRuAPEGgJRItzLIkjugBoGNl-vQ-8_jA/exec', // Web App ที่ฝังไว้ ทุกเครื่องเชื่อมชีตเดียวกันทันที
+  REFRESH_MS: 60000,          // ดึงข้อมูลใหม่อัตโนมัติทุก 1 นาที (เฉพาะตอนเปิดหน้าจออยู่)
+  APP_KEY: 'sbk_guard_probation',
+  JSONP_MAX_URL: 1800,
+  PROBATION_DAYS: 119,        // ระยะทดลองงาน (วัน) ใช้คำนวณวันครบกำหนดและรายชื่อที่ต้องติดตาม
+  ALERT_DAYS: 30,             // แจ้งล่วงหน้าก่อนครบกำหนดกี่วัน
+};
+const SCALE = ['', 'ไม่ผ่าน', 'ต้องปรับปรุง', 'ปานกลาง', 'ดี', 'ดีเยี่ยม'];
+// แนวทางตีความคะแนน (เพิ่มจากแบบเดิม) เพื่อให้ผู้ประเมินแต่ละคนให้คะแนนใกล้เคียงกัน
+const SCALE_GUIDE = ['', 'ไม่ปฏิบัติตาม หรือเกิดความเสียหาย', 'ทำได้บางครั้ง ต้องเตือนบ่อย', 'ทำได้ตามมาตรฐาน ต้องแนะนำเป็นครั้งคราว', 'ทำได้ดีสม่ำเสมอ ไม่ต้องกำกับใกล้ชิด', 'เหนือมาตรฐาน เป็นแบบอย่างให้ผู้อื่นได้'];
+const CAT_COLORS = ['#7c3aed', '#1d4ed8', '#0e7490', '#047857', '#b45309', '#be185d'];
+const CAT_SHORT = ['บุคลิกภาพ', 'วินัย', 'ความรู้/ทักษะ', 'บริการ', 'ทัศนคติ', 'แก้ปัญหา'];
+const DEC_STYLE = [{ c: '#059669', t: 't-ex' }, { c: '#d97706', t: 't-follow' }, { c: '#e11d48', t: 't-fail' }, { c: '#7c3aed', t: 't-wait' }];
+const BAND_STYLE = { 'ผ่านดีเยี่ยม': { c: '#059669', t: 't-ex' }, 'ผ่านทดลองงาน': { c: '#0891b2', t: 't-pass' }, 'ติดตามและประเมินซ้ำ': { c: '#d97706', t: 't-follow' }, 'ไม่ผ่านเกณฑ์': { c: '#e11d48', t: 't-fail' } };
+const BANDS = [['ผ่านดีเยี่ยม', '90–100%'], ['ผ่านทดลองงาน', '80–89.99%'], ['ติดตามและประเมินซ้ำ', '70–79.99%'], ['ไม่ผ่านเกณฑ์', 'ต่ำกว่า 70%']];
+const ADVICE = [
+  'ทบทวนระเบียบเครื่องแบบและบุคลิกภาพ ตรวจความเรียบร้อยก่อนขึ้นเวรทุกผลัด',
+  'ชี้แจงกฎระเบียบและบทลงโทษรายบุคคล ติดตามเวลาเข้างานและการประจำจุดทุกสัปดาห์',
+  'อบรมซ้ำเรื่องหน้าที่ประจำจุด การใช้วิทยุสื่อสาร และขั้นตอนรายงานเหตุ แล้วทดสอบภาคปฏิบัติ',
+  'ฝึกการสื่อสารกับลูกค้าและการรับมือสถานการณ์กดดันด้วยการจำลองเหตุการณ์',
+  'หัวหน้าชุดพูดคุยรายบุคคล กำหนดข้อตกลงพฤติกรรม และมีพี่เลี้ยงประกบ',
+  'ซ้อมสถานการณ์ฉุกเฉินและทบทวนขอบเขตอำนาจหน้าที่',
+];
+
+// ===== UTILS =====
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toNum = (v) => { if (typeof v === 'number') return isFinite(v) ? v : 0; const n = parseFloat(String(v ?? '').replace(/[,\s%]/g, '')); return isFinite(n) ? n : 0; };
+const fmt = (n, d = 0) => Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (a, b, d = 1) => (b ? ((a / b) * 100).toFixed(d) + '%' : '-'); // หารศูนย์ต้องได้ "-"
+const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+const pad = (n) => String(n).padStart(2, '0');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const newId = () => Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+const TH_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const TH_MONTHS_S = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const TH_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+function mkDate(y, m, d) { // ตรวจว่าวันมีจริง กัน 31/02 เลื่อนเป็นมีนาคม
+  if (y > 2400) y -= 543;
+  const dt = new Date(y, m - 1, d);
+  return dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d ? dt : null;
+}
+function parseDateSmart(v) {
+  const s = String(v ?? '').trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return mkDate(+m[1], +m[2], +m[3]);
+  m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/); // เผื่อมีคนแก้วันที่ในชีตด้วยมือ
+  return m ? mkDate(+m[3], +m[2], +m[1]) : null;
+}
+const isoLocal = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; // ห้ามใช้ toISOString (UTC ทำให้วันเลื่อน)
+const today = () => isoLocal(new Date());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const dayDiff = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+const thaiDate = (v, short = false) => { const d = v instanceof Date ? v : parseDateSmart(v); return d ? `${d.getDate()} ${(short ? TH_MONTHS_S : TH_MONTHS)[d.getMonth()]} ${short ? String(d.getFullYear() + 543).slice(-2) : d.getFullYear() + 543}` : '-'; };
+const time24 = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const decIdx = (d) => DECISIONS.indexOf(d);
+const isFinal = (r) => r.decision === DECISIONS[0] || r.decision === DECISIONS[2];
+const decTag = (d) => `<span class="tag ${(DEC_STYLE[decIdx(d)] || DEC_STYLE[3]).t}">${esc(d)}</span>`;
+const bandTag = (b) => `<span class="tag ${(BAND_STYLE[b] || {}).t || 't-wait'}">${esc(b)}</span>`;
+
+// ===== FEEDBACK =====
+let APP_BUSY = false;
+function toast(msg, type = 'ok', ms = 3600) {
+  let box = $('toastBox');
+  if (!box) { box = document.createElement('div'); box.id = 'toastBox'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
+  // popover อยู่ชั้นบนสุดเหนือ <dialog> — ไม่งั้นข้อความจะถูกหน้าต่างบัง
+  if (box.showPopover) { box.popover = 'manual'; try { box.hidePopover(); } catch (e) { /* ยังไม่เปิด */ } try { box.showPopover(); } catch (e) { /* เบราว์เซอร์เก่า */ } }
+  const el = document.createElement('div');
+  el.style.cssText = `background:${{ ok: '#047857', err: '#be123c', warn: '#b45309', info: '#1d4ed8' }[type]};color:#fff;padding:12px 16px;border-radius:14px;box-shadow:0 10px 25px rgba(0,0,0,.25);font-size:16px`;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), ms);
+}
+async function withLoading(btn, fn) { // กันกดซ้ำ + คืนสภาพปุ่มเสมอแม้ error
+  if (APP_BUSY) return undefined;
+  APP_BUSY = true;
+  const old = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span> กำลังดำเนินการ…'; }
+  try { return await fn(); }
+  catch (e) { if (e.code !== 'CANCEL') { console.error(e); toast(e.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่', 'err', 6000); } return undefined; }
+  finally { APP_BUSY = false; if (btn) { btn.disabled = false; btn.innerHTML = old; } }
+}
+window.addEventListener('error', (e) => { if (!e.message) return; console.error(e.error || e.message); toast('เกิดข้อผิดพลาดในหน้าเว็บ กรุณารีเฟรชหน้า', 'err'); });
+window.addEventListener('unhandledrejection', (e) => { if (e.reason && e.reason.code === 'CANCEL') return; console.error(e.reason); toast((e.reason && e.reason.message) || 'การเชื่อมต่อผิดพลาด', 'err'); });
+function showBanner(html, type = 'warn') { const b = $('sysBanner'); b.hidden = !html; b.className = 'note' + (type === 'err' ? ' err' : ''); b.innerHTML = html || ''; }
+let ASK_REMEMBER = false;
+// กล่องถามแทน alert/confirm/prompt ของเบราว์เซอร์ — คืน null เมื่อยกเลิก
+function ask({ title, text, ok = 'ตกลง', danger = false, input = '', remember = false }) {
+  return new Promise((resolve) => {
+    const d = $('dlgAsk');
+    d.innerHTML = `<form class="mb stack" method="dialog"><h3>${esc(title)}</h3><p>${esc(text)}</p>${input ? `<input id="askIn" type="password" inputmode="numeric" autocomplete="off" aria-label="${esc(input)}">` : ''}${remember ? '<label class="row" style="font-size:16px;font-weight:400;min-height:44px;margin:0;cursor:pointer"><input id="askRem" type="checkbox" style="width:22px;height:22px;min-height:0">จำ PIN ในเครื่องนี้ (ครั้งต่อไปเข้าได้เลย)</label>' : ''}<div class="row" style="justify-content:flex-end"><button class="btn ghost" value="no" type="button" id="askNo">ยกเลิก</button><button class="btn ${danger ? 'danger' : ''}" id="askOk" type="submit">${esc(ok)}</button></div></form>`;
+    let val = null;
+    d.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); val = input ? $('askIn').value.trim() : true; ASK_REMEMBER = !!(remember && $('askRem').checked); d.close(); });
+    $('askNo').addEventListener('click', () => d.close());
+    d.addEventListener('close', () => resolve(val || null), { once: true });
+    d.showModal();
+    if (input) $('askIn').focus();
+  });
+}
+
+// ===== STORAGE =====
+const LS = {
+  get(k, def) { try { const v = localStorage.getItem(CONFIG.APP_KEY + '_' + k); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
+  set(k, v) { try { localStorage.setItem(CONFIG.APP_KEY + '_' + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(CONFIG.APP_KEY + '_' + k); } catch (e) { /* ไม่มี storage */ } },
+};
+// PIN เก็บเฉพาะแท็บนี้ ปิดแท็บแล้วหาย (เครื่องส่วนกลางใช้ร่วมกันหลายคน)
+let PIN_MEM = '';
+// เลือก "จำ PIN" ได้เฉพาะ PIN ผู้ประเมิน · PIN หัวหน้า (แก้ไข/ลบ) ไม่จำข้ามแท็บ กันคนอื่นใช้เครื่องลบข้อมูล
+const getPin = () => { let s = ''; try { s = sessionStorage.getItem(CONFIG.APP_KEY + '_pin'); } catch (e) { /* ใช้ค่าในหน่วยความจำ */ } return s || PIN_MEM || LS.get('pin', ''); };
+const setPin = (p) => { PIN_MEM = p; try { sessionStorage.setItem(CONFIG.APP_KEY + '_pin', p); } catch (e) { /* ใช้ค่าในหน่วยความจำ */ } };
+const apiUrl = () => LS.get('url_v2', null) ?? CONFIG.API_URL;
+const online = () => !!apiUrl(); // true = โหมด Google Sheets, false = เก็บในเครื่อง
+const getUser = () => LS.get('evaluator', '');
+
+// ===== API =====
+// JSONP: /exec ของ Apps Script redirect ข้าม origin ทำให้ fetch อ่านผลไม่ได้เมื่อเปิดจาก file://
+function jsonp(url, params = {}, timeoutMs = 20000) {
+  return new Promise((resolve, reject) => {
+    const cb = '__jp_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const s = document.createElement('script');
+    let done = false, timer = null;
+    const finish = () => { done = true; clearTimeout(timer); s.remove(); window[cb] = () => {}; setTimeout(() => { delete window[cb]; }, 120000); };
+    const fail = (msg, code) => { if (done) return; finish(); const e = new Error(msg); e.code = code; reject(e); };
+    timer = setTimeout(() => fail('หมดเวลาเชื่อมต่อเซิร์ฟเวอร์ กรุณาลองใหม่', 'NET'), timeoutMs);
+    window[cb] = (data) => { if (!done) { finish(); resolve(data); } };
+    s.onerror = () => fail('เชื่อมต่อ Apps Script ไม่ได้ ตรวจ URL การ Deploy และอินเทอร์เน็ต', 'NET');
+    // โหลดเสร็จแต่ไม่เรียก callback = Google ส่งหน้าเว็บมาแทนข้อมูล → แจ้งทันที ไม่ต้องรอหมดเวลา
+    s.onload = () => setTimeout(() => fail('Apps Script ตอบกลับเป็นหน้าเว็บแทนข้อมูล ตรวจว่า Deploy เป็น Anyone กด Authorize แล้ว และ URL ลงท้าย /exec', 'HTML'), 0);
+    s.src = url + '?' + new URLSearchParams({ ...params, callback: cb, _: String(Date.now()) });
+    document.head.appendChild(s);
+  });
+}
+async function api(action, params = {}, data = null) {
+  const url = apiUrl(), p = { action, ...params, pin: getPin(), user: getUser() };
+  if (!data) return jsonpRetry(url, p, action === 'list' ? 30000 : 20000);
+  const viaGet = { ...p, data: JSON.stringify(data) };
+  if (url.length + new URLSearchParams(viaGet).toString().length + 60 <= CONFIG.JSONP_MAX_URL) return jsonp(url, viaGet, 25000);
+  // ยาวเกิน URL → POST แบบ no-cors ซึ่งอ่านผลไม่ได้ จึงยืนยันด้วยการอ่านกลับ
+  try { await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...p, data }) }); }
+  catch (e) { const er = new Error('ส่งข้อมูลไม่สำเร็จ ตรวจอินเทอร์เน็ต'); er.code = 'NET'; throw er; }
+  return confirmWrite(data);
+}
+async function jsonpRetry(url, params, timeoutMs, waits = [1500, 4000]) {
+  for (let i = 0; ; i++) {
+    try {
+      if (i || $('connState').dataset.state !== 'ok') setConnState(i ? `เชื่อมต่อใหม่ ${i + 1}/${waits.length + 1}` : 'กำลังเชื่อมต่อ', 'warn');
+      const r = await jsonp(url, params, timeoutMs);
+      setConnState('ชีต ' + time24(new Date()), 'ok');
+      return r;
+    } catch (e) {
+      if (e.code === 'HTML' || i >= waits.length) { setConnState('เชื่อมต่อไม่ได้', 'err'); throw e; }
+      await sleep(waits[i]);
+    }
+  }
+}
+function setConnState(text, state) { const el = $('connState'); el.dataset.state = state; el.lastElementChild.textContent = text; }
+async function confirmWrite(data) {
+  for (let i = 0; i < 5; i++) {
+    await sleep(1200 * (i + 1));
+    const res = await jsonp(apiUrl(), { action: 'get', id: data.id, pin: getPin() }).catch(() => null);
+    const row = res && res.ok && res.row;
+    if (row && Object.keys(data).every((k) => k === 'id' || k === 'docNo' || !(k in row) || String(row[k]) === String(data[k] ?? ''))) return { ok: true, id: data.id };
+  }
+  return { ok: false, error: 'ส่งข้อมูลแล้วแต่ยังยืนยันผลไม่ได้', code: 'UNCONFIRMED' };
+}
+// ขอ PIN เมื่อยังไม่มีหรือสิทธิ์ไม่พอ แล้วทำคำสั่งเดิมต่อ · ตรวจสิทธิ์ก่อนส่ง เพราะ POST แบบ no-cors บอกไม่ได้ว่า PIN ผิด
+let ROLE = { pin: '', role: '' }; // จำสิทธิ์ที่ตรวจแล้ว ไม่ต้องถามเซิร์ฟเวอร์ซ้ำทุกครั้งที่บันทึก
+async function ensureRole(level) {
+  if (getPin() && ROLE.pin === getPin() && (level === 'staff' || ROLE.role === 'admin')) return;
+  for (let i = 0; i < 4; i++) {
+    if (getPin()) {
+      const r = await api('auth');
+      if (r.ok) ROLE = { pin: getPin(), role: r.role };
+      if (r.ok && ASK_REMEMBER) { ASK_REMEMBER = false; if (r.role === 'staff') LS.set('pin', getPin()); else toast('ระบบไม่จำ PIN หัวหน้าไว้ในเครื่อง เพื่อความปลอดภัย', 'info'); }
+      if (!r.ok && r.code === 'AUTH' && LS.get('pin', '') === getPin()) LS.del('pin'); // PIN ที่จำไว้ถูกเปลี่ยนแล้ว
+      if (r.ok && (level === 'staff' || r.role === 'admin')) return;
+      if (!r.ok && r.code !== 'AUTH') throw new Error(r.error);
+    }
+    const pin = await ask({ title: level === 'admin' ? 'ใส่ PIN หัวหน้า' : 'ใส่ PIN ผู้ประเมิน', text: i || getPin() ? 'PIN นี้ไม่ถูกต้องหรือสิทธิ์ไม่พอ กรุณาใส่ใหม่' : 'ผลประเมินเป็นข้อมูลบุคคล จึงต้องใส่ PIN ก่อนใช้งาน', ok: 'ยืนยัน', input: 'PIN', remember: level === 'staff' });
+    if (!pin) { const e = new Error('ยกเลิก'); e.code = 'CANCEL'; throw e; }
+    setPin(pin);
+  }
+  throw new Error('ใส่ PIN ไม่ถูกต้องหลายครั้ง กรุณาสอบถามหัวหน้า');
+}
+
+// ===== OFFLINE QUEUE =====
+const Queue = {
+  load: () => LS.get('queue', []),
+  save(q) { if (!LS.set('queue', q)) throw new Error('พื้นที่เก็บข้อมูลในเครื่องเต็ม กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วบันทึกใหม่'); onQueueChange(); },
+  add(action, data) { // id+action เดียวกัน = ใช้ข้อมูลล่าสุด · qid ใหม่ทุกครั้ง กันข้อมูลที่แก้ระหว่างกำลังส่งหาย
+    const q = Queue.load().filter((x) => !(x.data.id === data.id && x.action === action));
+    q.push({ qid: newId(), action, data, failed: false });
+    Queue.save(q);
+  },
+  remove(id) { Queue.save(Queue.load().filter((x) => x.data.id !== id)); },
+};
+let FLUSHING = false;
+async function flushQueue() {
+  if (FLUSHING || !online() || navigator.onLine === false || !getPin()) return 0;
+  FLUSHING = true;
+  let sent = 0;
+  try {
+    const snap = Queue.load(), keep = [];
+    for (const it of snap) {
+      if (it.failed) { keep.push(it); continue; }
+      try {
+        const r = await api(it.action, {}, it.data);
+        if (r.ok) { sent++; continue; }
+        // PIN ผิด/เซิร์ฟเวอร์ไม่ว่าง = ลองใหม่ได้ · ข้อมูลผิด = ส่งซ้ำก็ไม่ผ่าน ให้ผู้ใช้จัดการเอง
+        keep.push({ ...it, failed: !r.retry && !['UNCONFIRMED', 'AUTH', 'SETUP'].includes(r.code), err: r.error });
+      } catch (e) { keep.push({ ...it, err: e.message }); }
+    }
+    const seen = new Set(snap.map((x) => x.qid));
+    Queue.save(keep.concat(Queue.load().filter((x) => !seen.has(x.qid))));
+  } finally { FLUSHING = false; }
+  if (sent) loadRows(true).catch((e) => console.error(e));
+  return sent;
+}
+function onQueueChange() {
+  const q = Queue.load(), bad = q.filter((x) => x.failed).length, el = $('queueBadge');
+  el.hidden = !q.length;
+  el.textContent = bad ? `ส่งไม่ผ่าน ${bad}` : `รอส่ง ${q.length}`;
+}
+
+// ===== DATA =====
+const STATE = { rows: [], server: [], stamp: '', demo: null, tab: 'dash', editing: null, page: 1, filter: { mode: 'all', anchor: today(), from: today().slice(0, 8) + '01', to: today(), evaluator: '', basis: 'latest' } };
+const FIELDS = ['id', 'docNo', 'evalDate', 'round', 'empCode', 'empName', 'startDate', 'evaluator', 'violation', 'violationNote', 'decision', 'reason', 'followDate', 'comment', 'scores'];
+// ข้อมูลทุกแหล่ง (ชีต/เครื่อง/คิว/ไฟล์สำรอง) ผ่านฟังก์ชันนี้ — คะแนนและผลตามเกณฑ์คำนวณใหม่จากคะแนนรายข้อเสมอ
+function normalize(o) {
+  const r = {};
+  FIELDS.concat('savedAt', 'updatedAt', 'updatedBy').forEach((k) => { r[k] = String(o[k] ?? '').trim(); });
+  ['evalDate', 'startDate', 'followDate'].forEach((k) => { const d = parseDateSmart(r[k]); r[k] = d ? isoLocal(d) : ''; });
+  r.round = toNum(o.round) || 1;
+  if (!VIOLATIONS.includes(r.violation)) r.violation = r.violation || VIOLATIONS[0];
+  r.calc = computeScore(r.scores); r.j = judge(r.calc, r.violation); r.total = r.calc.total;
+  r.bad = !r.id || !r.empName || !r.evalDate || !r.calc.complete || decIdx(r.decision) < 0;
+  r.mismatch = o.total !== undefined && o.total !== '' && Math.abs(toNum(o.total) - r.total) > 0.005;
+  r.override = r.decision !== r.j.system;
+  r.pending = !!o.pending;
+  return r;
+}
+function rebuild() {
+  let src;
+  if (STATE.demo) src = STATE.demo;
+  else if (online()) {
+    const m = new Map(STATE.server.map((x) => [x.id, x]));
+    Queue.load().forEach((x) => m.set(x.data.id, { ...(m.get(x.data.id) || {}), ...x.data, total: '', pending: true }));
+    src = [...m.values()];
+  } else src = LS.get('local', []);
+  const all = src.map(normalize);
+  STATE.rows = all.filter((r) => !r.bad);
+  STATE.badCount = all.length - STATE.rows.length;
+  STATE.mismatch = STATE.rows.filter((r) => r.mismatch).length;
+  // คนเดียวกัน: ใช้รหัสก่อน ถ้าแถวไหนไม่ได้ใส่รหัส ให้จับคู่จากชื่อเมื่อชื่อนั้นมีรหัสเดียว
+  const codes = new Map();
+  STATE.rows.forEach((r) => { if (r.empCode) { const s = codes.get(nameKey(r)) || new Set(); s.add(r.empCode); codes.set(nameKey(r), s); } });
+  STATE.rows.forEach((r) => { const s = codes.get(nameKey(r)); const code = r.empCode || (s && s.size === 1 ? [...s][0] : ''); r.person = code ? 'c:' + code : 'n:' + nameKey(r); });
+  renderAll();
+}
+const nameKey = (r) => r.empName.replace(/\s+/g, ' ').toLowerCase();
+const byNewest = (a, b) => b.evalDate.localeCompare(a.evalDate) || b.round - a.round || b.savedAt.localeCompare(a.savedAt);
+function latestPerPerson(rows) { const m = new Map(); rows.slice().sort(byNewest).forEach((r) => { if (!m.has(r.person)) m.set(r.person, r); }); return [...m.values()]; }
+
+let LOAD_SEQ = 0;
+async function loadRows(silent = false) {
+  if (!online()) { rebuild(); if (!silent) toast('ข้อมูลในเครื่องเป็นปัจจุบันแล้ว', 'info'); return; }
+  if (!silent) await ensureRole('staff');
+  const seq = ++LOAD_SEQ; // ผลของคำขอเก่าที่มาช้า ห้ามทับผลใหม่
+  const r = await api('list', { since: STATE.stamp });
+  if (seq !== LOAD_SEQ) return;
+  if (!r || !r.ok) { if (r && r.code === 'AUTH') ROLE = { pin: '', role: '' }; throw new Error((r && r.error) || 'ดึงข้อมูลไม่สำเร็จ'); }
+  const first = !STATE.loaded; STATE.loaded = true;
+  if (!r.notModified) { STATE.stamp = r.stamp || ''; STATE.server = Array.isArray(r.rows) ? r.rows : []; }
+  if (first || !silent || !r.notModified) rebuild(); // ข้อมูลไม่เปลี่ยน = ไม่วาดใหม่ หน้าจอไม่กระพริบ
+  if (!silent) toast(`ข้อมูลล่าสุด ${fmt(STATE.server.length)} รายการ`);
+}
+// ซิงค์เองเบื้องหลัง: เงียบเมื่อปกติ ไม่รบกวนระหว่างบันทึก/ออกรายงาน/ดูข้อมูลตัวอย่าง
+let SYNCING = false;
+async function autoSync() {
+  if (SYNCING || !online() || !getPin() || APP_BUSY || STATE.demo || document.hidden || navigator.onLine === false) return;
+  SYNCING = true;
+  try { await loadRows(true); if (Queue.load().some((x) => !x.failed)) flushQueue(); }
+  catch (e) { console.warn('autoSync', e.message); setConnState('ซิงค์ไม่สำเร็จ', 'err'); STATE.syncErr = e.message; if (!STATE.loaded) renderDash(); }
+  finally { SYNCING = false; }
+}
+async function openSheet() { await withLoading(null, async () => { await loadRows(); flushQueue(); }); if (!STATE.loaded) renderDash(); }
+function saveLocal(rec, isNew) {
+  const rows = LS.get('local', []), i = rows.findIndex((x) => x.id === rec.id);
+  const now = `${today()} ${time24(new Date())}`;
+  if (i >= 0) rows[i] = { ...rows[i], ...rec, updatedAt: now, updatedBy: rec.evaluator }; else if (isNew) rows.push({ ...rec, savedAt: now });
+  if (!LS.set('local', rows)) throw new Error('บันทึกลงเครื่องไม่ได้ (พื้นที่เต็มหรือเบราว์เซอร์ปิดการเก็บข้อมูล) กรุณาเชื่อม Google Sheets ที่แท็บ ระบบ');
+}
+// คืน 'sheet' | 'queued' | 'local' เพื่อบอกผู้ใช้ตามจริงว่าข้อมูลไปถึงไหนแล้ว
+async function persist(rec, action) {
+  if (!online()) { saveLocal(rec, action === 'save'); return 'local'; }
+  if (navigator.onLine !== false) {
+    try {
+      await ensureRole(action === 'update' ? 'admin' : 'staff');
+      const r = await api(action, {}, rec);
+      if (r.ok) return 'sheet';
+      if (r.code === 'AUTH') ROLE = { pin: '', role: '' };
+      if (r.code !== 'UNCONFIRMED' && !r.retry) throw new Error(r.error || 'บันทึกไม่สำเร็จ');
+    } catch (e) { if (e.code !== 'NET' && e.code !== 'HTML') throw e; }
+  }
+  Queue.add(action, rec);
+  return 'queued';
+}
+
+// ===== ช่วงเวลาและสถิติ (ใช้ชุดเดียวทั้งหน้าจอ รายงาน และ CSV) =====
+const MODES = [['all', 'ทั้งหมด'], ['day', 'รายวัน'], ['week', 'รายสัปดาห์'], ['month', 'รายเดือน'], ['year', 'รายปี'], ['custom', 'กำหนดเอง']];
+function rangeOf(f) {
+  const a = parseDateSmart(f.anchor) || new Date();
+  const mk = (from, to, label, pf, pt) => ({ from: isoLocal(from), to: isoLocal(to), label, pf: isoLocal(pf), pt: isoLocal(pt) });
+  if (f.mode === 'day') return mk(a, a, `วัน${TH_DAYS[a.getDay()]}ที่ ${thaiDate(a)}`, addDays(a, -7), addDays(a, -7));
+  if (f.mode === 'week') { const s = addDays(a, -((a.getDay() + 6) % 7)), e = addDays(s, 6); return mk(s, e, `สัปดาห์ ${thaiDate(s, true)} – ${thaiDate(e, true)}`, addDays(s, -7), addDays(s, -1)); }
+  if (f.mode === 'month') { const y = a.getFullYear(), m = a.getMonth(); return mk(new Date(y, m, 1), new Date(y, m + 1, 0), `เดือน${TH_MONTHS[m]} ${y + 543}`, new Date(y, m - 1, 1), new Date(y, m, 0)); }
+  if (f.mode === 'year') { const y = a.getFullYear(); return mk(new Date(y, 0, 1), new Date(y, 11, 31), `ปี ${y + 543}`, new Date(y - 1, 0, 1), new Date(y - 1, 11, 31)); }
+  if (f.mode === 'custom') {
+    let s = parseDateSmart(f.from) || a, e = parseDateSmart(f.to) || a;
+    if (s > e) [s, e] = [e, s];
+    const n = dayDiff(s, e) + 1;
+    return mk(s, e, `${thaiDate(s)} – ${thaiDate(e)}`, addDays(s, -n), addDays(s, -1));
+  }
+  return { from: '', to: '9999', label: 'ข้อมูลทั้งหมดในระบบ' };
+}
+function scopeRows(f, rg, prev) {
+  const from = prev ? rg.pf : rg.from, to = prev ? rg.pt : rg.to;
+  return STATE.rows.filter((r) => r.evalDate >= from && r.evalDate <= to && (!f.evaluator || r.evaluator === f.evaluator));
+}
+function computeStats(evals, basis) {
+  const rows = basis === 'all' ? evals.slice() : latestPerPerson(evals);
+  const n = rows.length;
+  const items = [];
+  const cats = CRITERIA.map((c, i) => {
+    c.items.forEach((t, k) => items.push({ no: `${i + 1}.${k + 1}`, text: t, cat: i, avg: avg(rows.map((r) => r.calc.cats[i].vals[k])) }));
+    const ps = rows.map((r) => (r.calc.cats[i].sum * 100) / r.calc.cats[i].max);
+    return { i, name: c.name, w: c.w, avg: avg(ps), below: ps.filter((p) => p < MUST_PCT).length };
+  });
+  const evMap = new Map();
+  evals.forEach((r) => { if (!evMap.has(r.evaluator)) evMap.set(r.evaluator, []); evMap.get(r.evaluator).push(r); });
+  const evAvg = avg(evals.map((r) => r.total));
+  return {
+    rows, n, evals: evals.length, people: new Set(evals.map((r) => r.person)).size, avg: avg(rows.map((r) => r.total)),
+    dec: DECISIONS.map((d) => rows.filter((r) => r.decision === d).length),
+    band: BANDS.map(([b]) => rows.filter((r) => r.j.band === b).length),
+    condFail: rows.filter((r) => r.total >= PASS_SCORE && (r.j.failCats.length || !r.j.violationOk)).length,
+    override: rows.filter((r) => r.override).length, noReason: rows.filter((r) => r.override && !r.reason).length, cats, items,
+    evaluators: [...evMap].map(([name, rs]) => ({ name, n: rs.length, avg: avg(rs.map((r) => r.total)), diff: avg(rs.map((r) => r.total)) - evAvg, pass: rs.filter((r) => r.decision === DECISIONS[0]).length, override: rs.filter((r) => r.override).length })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'th')),
+    trend: trendOf(evals),
+  };
+}
+function trendOf(evals) {
+  const months = new Set(evals.map((r) => r.evalDate.slice(0, 7))), byDay = months.size <= 1, m = new Map();
+  evals.forEach((r) => { const k = byDay ? r.evalDate : r.evalDate.slice(0, 7); if (!m.has(k)) m.set(k, []); m.get(k).push(r.total); });
+  return [...m].sort((a, b) => a[0].localeCompare(b[0])).slice(-12).map(([k, v]) => { const [y, mo, d] = k.split('-').map(Number); return { label: d ? `${d} ${TH_MONTHS_S[mo - 1]}` : `${TH_MONTHS_S[mo - 1]} ${String(y + 543).slice(-2)}`, n: v.length, avg: avg(v) }; });
+}
+const dueDate = (r) => { const d = parseDateSmart(r.startDate); return d ? addDays(d, CONFIG.PROBATION_DAYS - 1) : null; };
+// รายชื่อที่ต้องติดตาม = สถานะ ณ วันนี้จากผลล่าสุดของทุกคน (ไม่ขึ้นกับช่วงที่กรอง เพราะเป็นงานที่ต้องทำจริง)
+function watchList() {
+  const now = parseDateSmart(today());
+  return latestPerPerson(STATE.rows).filter((r) => !isFinal(r)).map((r) => {
+    const due = dueDate(r), left = due ? dayDiff(now, due) : null, fd = parseDateSmart(r.followDate), fl = fd ? dayDiff(now, fd) : null, why = [];
+    if (r.violation === VIOLATIONS[1]) why.push({ p: 0, t: 'รอผลตรวจสอบข้อเท็จจริง' });
+    if (left !== null && left < 0) why.push({ p: 1, t: `เกินกำหนดทดลองงาน ${-left} วัน` });
+    else if (left !== null && left <= CONFIG.ALERT_DAYS) why.push({ p: 2, t: left ? `ครบทดลองงานใน ${left} วัน` : 'ครบทดลองงานวันนี้' });
+    if (fl !== null && fl < 0) why.push({ p: 1, t: `เลยวันนัดติดตาม ${-fl} วัน` });
+    else if (fl !== null && fl <= 7) why.push({ p: 2, t: fl ? `นัดติดตามใน ${fl} วัน` : 'นัดติดตามวันนี้' });
+    return { r, due, left, why };
+  }).filter((x) => x.why.length).sort((a, b) => Math.min(...a.why.map((w) => w.p)) - Math.min(...b.why.map((w) => w.p)) || (a.left ?? 999) - (b.left ?? 999));
+}
+// ทุกประโยคมาจากตัวเลขที่คำนวณได้
+function buildInsights(s, p, unit) {
+  const out = [];
+  if (!s.n) return out;
+  out.push({ l: 'info', t: `ผ่านทดลองงาน ${s.dec[0]} จาก ${s.n} ${unit} (${pct(s.dec[0], s.n)}) คะแนนเฉลี่ย ${s.avg.toFixed(2)}%` });
+  if (p && p.n) { const d = s.avg - p.avg; out.push({ l: d >= 1 ? 'up' : d <= -1 ? 'down' : 'info', t: Math.abs(d) < 1 ? `คะแนนเฉลี่ยใกล้เคียงช่วงก่อนหน้า (${p.avg.toFixed(2)}%)` : `คะแนนเฉลี่ย${d > 0 ? 'สูงขึ้น' : 'ลดลง'} ${Math.abs(d).toFixed(2)} จุด จากช่วงก่อนหน้า (${p.avg.toFixed(2)}%)` }); }
+  const lo = s.cats.slice().sort((a, b) => a.avg - b.avg)[0], li = s.items.slice().sort((a, b) => a.avg - b.avg)[0];
+  out.push({ l: lo.avg < PASS_SCORE ? 'warn' : 'info', t: `หมวดที่ได้คะแนนน้อยสุดคือ ${lo.name} เฉลี่ย ${lo.avg.toFixed(1)}%` });
+  out.push({ l: li.avg < 4 ? 'warn' : 'info', t: `ข้อที่ได้คะแนนน้อยสุดคือ ${li.no} ${li.text} เฉลี่ย ${li.avg.toFixed(2)}/5` });
+  if (s.condFail) out.push({ l: 'warn', t: `${s.condFail} ${unit} ได้คะแนนถึง ${PASS_SCORE}% แต่ยังไม่ผ่านเงื่อนไขพิเศษ` });
+  if (s.override) out.push({ l: 'warn', t: `ผลการพิจารณาต่างจากเกณฑ์ ${s.override} ${unit} (${pct(s.override, s.n)}) ควรทบทวนเหตุผลประกอบ` });
+  const ev = s.evaluators.filter((e) => e.n >= 3);
+  if (ev.length >= 2) { const a = ev.slice().sort((x, y) => Math.abs(y.diff) - Math.abs(x.diff))[0]; if (Math.abs(a.diff) >= 5) out.push({ l: 'warn', t: `${a.name} ให้คะแนน${a.diff > 0 ? 'สูง' : 'ต่ำ'}กว่าค่าเฉลี่ยรวม ${Math.abs(a.diff).toFixed(1)} จุด ควรปรับความเข้าใจเกณฑ์ร่วมกัน` }); }
+  if (s.n < 3) out.push({ l: 'info', t: `มีข้อมูลเพียง ${s.n} ${unit} ยังไม่ควรสรุปแนวโน้ม` });
+  return out;
+}
+
+// ===== ชิ้นส่วนกราฟ (HTML/SVG ล้วน — ใช้ซ้ำได้ทั้งหน้าจอและรายงาน ไม่พึ่งไลบรารีกราฟ) =====
+function donutHTML(counts, total, unit) {
+  const R = 60, C = 2 * Math.PI * R; let off = 0;
+  const arcs = counts.map((v, i) => { if (!v || !total) return ''; const len = (v / total) * C, gap = v === total ? 0 : 2.5; const s = `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${DEC_STYLE[i].c}" stroke-width="24" stroke-dasharray="${Math.max(len - gap, 0.5)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"><title>${esc(DECISIONS[i])} ${v}</title></circle>`; off += len; return s; }).join('');
+  return `<div class="donut"><div class="ring"><svg viewBox="0 0 160 160" width="100%" height="100%" role="img" aria-label="สัดส่วนผลการพิจารณา"><circle cx="80" cy="80" r="${R}" fill="none" stroke="#94a3b8" stroke-opacity=".25" stroke-width="24"/>${arcs}</svg><div class="mid"><b class="num">${fmt(total)}</b><span>${unit}</span></div></div><div class="legend">${DECISIONS.map((d, i) => `<div><span><i style="background:${DEC_STYLE[i].c}"></i>${esc(d)}</span><b class="num" style="white-space:nowrap">${fmt(counts[i])} <span class="muted" style="font-weight:400">(${pct(counts[i], total, 0)})</span></b></div>`).join('')}</div></div>`;
+}
+const barHTML = (v, color, mark) => `<div class="bar"><i style="width:${Math.max(0, Math.min(100, v || 0))}%;background:${color}"></i>${mark ? `<u style="left:${mark}%" title="เกณฑ์ ${mark}%"></u>` : ''}</div>`;
+const catBars = (cats) => cats.map((c) => `<div class="catrow"><span>${c.i + 1}. ${esc(c.name)} <span class="muted small">น้ำหนัก ${c.w}%</span></span><b>${c.avg == null ? '-' : c.avg.toFixed(1) + '%'}</b>${barHTML(c.avg, CAT_COLORS[c.i], PASS_SCORE)}</div>`).join('');
+const bandBars = (s) => BANDS.map(([b, rg], i) => `<div class="catrow"><span>${esc(b)} <span class="muted small">${rg}</span></span><b>${fmt(s.band[i])} <span class="muted" style="font-weight:400">(${pct(s.band[i], s.n, 0)})</span></b>${barHTML(s.n ? (s.band[i] / s.n) * 100 : 0, BAND_STYLE[b].c)}</div>`).join('');
+const trendHTML = (t) => `<div class="colwrap"><div style="min-width:${t.length * 48}px"><div class="cols">${t.map((x) => `<div class="c"><b class="num">${x.avg.toFixed(1)}</b><i style="height:${x.avg}%;background:${BAND_STYLE[bandOf(round2(x.avg))].c}"></i></div>`).join('')}</div><div class="collab">${t.map((x) => `<span>${esc(x.label)}<br>${x.n} ครั้ง</span>`).join('')}</div></div></div>`;
+const insHTML = (a) => a.map((i) => `<div class="ins ${i.l}"><span>${esc(i.t)}</span></div>`).join('');
+const itemTable = (list) => `<table><thead><tr><th>ข้อ</th><th>หัวข้อ</th><th class="n">เฉลี่ย (เต็ม 5)</th></tr></thead><tbody>${list.map((x) => `<tr><td class="num">${x.no}</td><td>${esc(x.text)}</td><td class="n"><b>${x.avg.toFixed(2)}</b></td></tr>`).join('')}</tbody></table>`;
+const evalTable = (s) => `<table class="evt"><thead><tr><th>ผู้ประเมิน</th><th class="n">ครั้ง</th><th class="n">เฉลี่ย</th><th class="n">ต่างจากรวม</th><th class="n">ต่างจากเกณฑ์</th></tr></thead><tbody>${s.slice(0, 8).map((e) => `<tr><td>${esc(e.name)}</td><td class="n">${e.n}</td><td class="n">${e.avg.toFixed(2)}%</td><td class="n">${e.n < 3 ? '-' : (e.diff >= 0 ? '+' : '') + e.diff.toFixed(1)}</td><td class="n">${e.override}</td></tr>`).join('')}</tbody></table>`;
+function kpiData(s, p, unit) {
+  const cmp = (a, b, d, suf) => (p && p.n && a != null ? `${a - b >= 0 ? '▲' : '▼'} ${Math.abs(a - b).toFixed(d)}${suf} จากช่วงก่อน` : '');
+  const rate = (x) => (x && x.n ? (x.dec[0] / x.n) * 100 : 0);
+  return [
+    ['k1', 'พนักงานที่ประเมิน', `${fmt(s.people)} คน`, `รวม ${fmt(s.evals)} ครั้ง`],
+    ['k2', 'คะแนนเฉลี่ย', s.avg == null ? '-' : s.avg.toFixed(2) + '%', cmp(s.avg, p && p.avg, 2, ' จุด') || `เกณฑ์ผ่าน ${PASS_SCORE}%`],
+    ['k3', 'ผ่านทดลองงาน', pct(s.dec[0], s.n), `${fmt(s.dec[0])} ${unit}${p && p.n ? ' · ' + cmp(rate(s), rate(p), 1, ' จุด') : ''}`],
+    ['k4', 'มีเงื่อนไข / รอพิจารณา', fmt(s.dec[1] + s.dec[3]), `มีเงื่อนไข ${s.dec[1]} · รอ ${s.dec[3]}`],
+    ['k5', 'ไม่ผ่านทดลองงาน', fmt(s.dec[2]), `${pct(s.dec[2], s.n)} ของทั้งหมด`],
+    ['k6', 'พิจารณาต่างจากเกณฑ์', fmt(s.override), !s.override ? 'ตรงเกณฑ์ทั้งหมด' : s.noReason ? `ไม่ได้ระบุเหตุผล ${s.noReason}` : 'ระบุเหตุผลครบ'],
+  ];
+}
+
+// ===== RENDER: แดชบอร์ด =====
+function currentView() {
+  const f = STATE.filter, rg = rangeOf(f), s = computeStats(scopeRows(f, rg), f.basis);
+  const p = f.mode === 'all' ? null : computeStats(scopeRows(f, rg, true), f.basis);
+  return { f, rg, s, p, unit: f.basis === 'all' ? 'ครั้ง' : 'คน' };
+}
+function renderDash() {
+  const f = STATE.filter;
+  $('segMode').innerHTML = MODES.map(([k, l]) => `<button type="button" data-m="${k}" aria-pressed="${f.mode === k}">${l}</button>`).join('');
+  $('fltAnchorBox').hidden = f.mode === 'all' || f.mode === 'custom'; $('fltFromBox').hidden = $('fltToBox').hidden = f.mode !== 'custom';
+  $('fltAnchor').value = f.anchor; $('fltFrom').value = f.from; $('fltTo').value = f.to; $('fltBasis').value = f.basis;
+  const evs = [...new Set(STATE.rows.map((r) => r.evaluator))].sort((a, b) => a.localeCompare(b, 'th'));
+  if (f.evaluator && !evs.includes(f.evaluator)) f.evaluator = '';
+  $('fltEval').innerHTML = '<option value="">ทุกคน</option>' + evs.map((e) => `<option ${e === f.evaluator ? 'selected' : ''}>${esc(e)}</option>`).join('');
+  const none = !STATE.rows.length;
+  if (none && online() && !STATE.loaded && !STATE.demo) {
+    $('filterCard').hidden = $('btnExec').hidden = true; $('dashSub').textContent = CONFIG.ORG;
+    $('dashBody').innerHTML = !getPin() ? `<div class="card empty"><img src="${ICON}" alt=""><h3>ใส่ PIN เพื่อดูข้อมูล</h3><p class="muted" style="margin:4px 0 16px">เชื่อมต่อ Google Sheets แล้ว ผลประเมินเป็นข้อมูลบุคคลจึงต้องยืนยันก่อน</p><div class="row" style="justify-content:center"><button class="btn" type="button" data-go="pin">ใส่ PIN</button><button class="btn ghost" type="button" data-go="demo">ดูข้อมูลตัวอย่าง</button></div></div>`
+      : STATE.syncErr ? `<div class="card empty"><h3>ดึงข้อมูลไม่สำเร็จ</h3><p class="muted" style="margin:4px 0 16px">${esc(STATE.syncErr)}</p><button class="btn" type="button" data-go="pin">ลองอีกครั้ง</button></div>`
+      : '<div class="card loading"><div class="orb"></div><h3>กำลังดึงข้อมูลจาก Google Sheets</h3></div>';
+    return;
+  }
+  $('filterCard').hidden = none; $('btnExec').hidden = none;
+  if (none) {
+    $('dashSub').textContent = CONFIG.ORG;
+    $('dashBody').innerHTML = `<div class="card empty"><img src="${ICON}" alt=""><h3>ยังไม่มีผลประเมิน</h3><p class="muted" style="margin:4px 0 16px">เริ่มประเมินพนักงานคนแรก หรือดูหน้าตาระบบด้วยข้อมูลตัวอย่างก่อน</p><div class="row" style="justify-content:center"><button class="btn" type="button" data-go="form">เริ่มประเมิน</button><button class="btn ghost" type="button" data-go="demo">ดูข้อมูลตัวอย่าง</button></div></div>`;
+    return;
+  }
+  const { rg, s, p, unit } = currentView(), wl = watchList();
+  $('dashSub').textContent = rg.label + (f.evaluator ? ` · ผู้ประเมิน ${f.evaluator}` : '');
+  const watch = `<div class="card"><div class="head" style="margin-bottom:8px"><h3>ต้องติดตามตอนนี้ (${wl.length} คน)</h3><span class="muted small">สถานะวันนี้จากผลล่าสุดของทุกคน</span></div>${wl.length ? `<div class="tw"><table class="cards"><thead><tr><th>พนักงาน</th><th>สาเหตุ</th><th class="n">คะแนน</th><th>ครบทดลองงาน</th></tr></thead><tbody>${wl.slice(0, 10).map((x) => `<tr><td><button class="linkish" type="button" data-id="${esc(x.r.id)}">${esc(x.r.empName)}</button></td><td class="full">${x.why.map((w) => `<span class="tag ${w.p < 2 ? 't-fail' : 't-follow'}" style="margin:2px 4px 2px 0">${esc(w.t)}</span>`).join('')}</td><td class="n" data-l="คะแนน"><b>${x.r.total.toFixed(2)}%</b></td><td data-l="ครบ">${esc(thaiDate(x.due, true))}</td></tr>`).join('')}</tbody></table></div>${wl.length > 10 ? `<p class="muted small" style="margin-top:8px">แสดง 10 จาก ${wl.length} คน ดูครบได้ในรายงานสรุป</p>` : ''}` : '<p class="muted">ไม่มีรายการค้าง</p>'}</div>`;
+  if (!s.n) { $('dashBody').innerHTML = `<div class="card empty"><h3>ไม่มีการประเมินในช่วงนี้</h3><p class="muted">ลองเลือกช่วงอื่น หรือกด “ทั้งหมด”</p></div>${watch}`; return; }
+  const sorted = s.items.slice().sort((a, b) => a.avg - b.avg);
+  $('dashBody').innerHTML = `<div class="kpis">${kpiData(s, p, unit).map(([c, l, v, n]) => `<div class="kpi ${c}"><span>${l}</span><b>${esc(v)}</b><small>${esc(n)}</small></div>`).join('')}</div>
+    <div class="g2"><div class="card stack"><h3>ผลการพิจารณา</h3>${donutHTML(s.dec, s.n, unit)}</div><div class="card stack"><h3>ข้อสังเกตจากข้อมูล</h3><div class="stack" style="gap:8px">${insHTML(buildInsights(s, p, unit))}</div></div></div>
+    ${watch}
+    <div class="g2"><div class="card stack"><div><h3>คะแนนเฉลี่ยรายหมวด</h3><p class="muted small">เส้นตั้ง = เกณฑ์ผ่าน ${PASS_SCORE}%</p></div>${catBars(s.cats)}</div><div class="card stack"><div><h3>ระดับตามคะแนนรวม</h3><p class="muted small">ก่อนพิจารณาเงื่อนไขพิเศษ</p></div>${bandBars(s)}</div></div>
+    <div class="g2"><div class="card stack"><div><h3>คะแนนเฉลี่ยตามช่วงเวลา (%)</h3><p class="muted small">เฉพาะช่วงที่มีการประเมิน สีตามระดับคะแนน</p></div>${trendHTML(s.trend)}</div><div class="card stack"><div><h3>ความสม่ำเสมอของผู้ประเมิน</h3><p class="muted small">เทียบเมื่อประเมินตั้งแต่ 3 ครั้งขึ้นไป</p></div><div class="tw">${evalTable(s.evaluators)}</div></div></div>
+    <div class="g2"><div class="card stack"><h3>5 ข้อที่ต้องพัฒนา</h3><div class="tw">${itemTable(sorted.slice(0, 5))}</div></div><div class="card stack"><h3>5 ข้อที่ทำได้ดี</h3><div class="tw">${itemTable(sorted.slice(-5).reverse())}</div></div></div>`;
+  countUp();
+}
+
+// ตัวเลข KPI วิ่งขึ้นเมื่อข้อมูลเปลี่ยน แล้วจบด้วยข้อความเดิมเป๊ะ (ไม่ใช้ค่าที่ปัดระหว่างทาง)
+function countUp() {
+  if (document.body.dataset.fx === 'off') return;
+  document.querySelectorAll('#dashBody .kpi b').forEach((el) => {
+    const full = el.textContent, m = full.match(/^([\d,]+(?:\.(\d+))?)(.*)$/); if (!m) return;
+    const end = toNum(m[1]), dec = (m[2] || '').length, t0 = performance.now(), stop = setTimeout(() => { el.textContent = full; }, 1000);
+    const tick = (n) => { const k = Math.min(1, (n - t0) / 850); if (k >= 1 || !el.isConnected) { clearTimeout(stop); el.textContent = full; return; } el.textContent = fmt(end * (1 - Math.pow(1 - k, 3)), dec) + m[3]; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+}
+
+// ===== RENDER: รายการ =====
+const PAGE_SIZE = 25;
+function listRows() {
+  const q = $('qSearch').value.trim().toLowerCase(), d = $('qDec').value, so = $('qSort').value;
+  return STATE.rows.filter((r) => (!d || r.decision === d) && (!q || [r.empName, r.empCode, r.evaluator, r.docNo].join(' ').toLowerCase().includes(q)))
+    .sort(so === 'hi' ? (a, b) => b.total - a.total : so === 'lo' ? (a, b) => a.total - b.total : so === 'name' ? (a, b) => a.empName.localeCompare(b.empName, 'th') || byNewest(a, b) : byNewest);
+}
+function renderList() {
+  const rows = listRows(), pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  STATE.page = Math.min(STATE.page, pages);
+  $('listSub').textContent = `แสดง ${fmt(rows.length)} จาก ${fmt(STATE.rows.length)} รายการ`;
+  $('tBody').innerHTML = rows.slice((STATE.page - 1) * PAGE_SIZE, STATE.page * PAGE_SIZE).map((r) => `<tr class="click" data-id="${esc(r.id)}"><td><button class="linkish" type="button" data-id="${esc(r.id)}">${esc(r.empName)}</button>${r.empCode ? `<span class="muted small"> ${esc(r.empCode)}</span>` : ''}${r.pending ? ' <span class="tag t-follow">รอส่ง</span>' : ''}</td><td>${esc(thaiDate(r.evalDate, true))}</td><td class="n" data-l="ครั้งที่">${r.round}</td><td class="n" data-l="คะแนน"><b>${r.total.toFixed(2)}%</b></td><td class="full" data-l="ระดับ">${bandTag(r.j.band)}</td><td class="full" data-l="ผล">${decTag(r.decision)}</td><td class="full" data-l="ผู้ประเมิน">${esc(r.evaluator)}</td></tr>`).join('');
+  $('listEmpty').hidden = rows.length > 0;
+  $('listEmpty').innerHTML = STATE.rows.length ? '<h3>ไม่พบรายการที่ตรงกับเงื่อนไข</h3><p class="muted">ลองล้างคำค้นหรือเลือกผลทั้งหมด</p>' : '<h3>ยังไม่มีผลประเมิน</h3><p class="muted">บันทึกรายการแรกได้ที่แท็บ ประเมิน</p>';
+  $('pager').innerHTML = pages > 1 ? `<button class="btn ghost" type="button" data-p="-1" ${STATE.page <= 1 ? 'disabled' : ''}>ก่อนหน้า</button><span class="num">หน้า ${STATE.page} / ${pages}</span><button class="btn ghost" type="button" data-p="1" ${STATE.page >= pages ? 'disabled' : ''}>ถัดไป</button>` : '';
+}
+function condHTML(r) {
+  const c = (i) => `<div class="cond ${r.j.failCats.includes(i) ? 'x' : 'y'}">${esc(CRITERIA[i].name)} ${r.calc.cats[i].pct.toFixed(2)}% (ต้องไม่น้อยกว่า ${MUST_PCT}%)</div>`;
+  return MUST_CATS.map(c).join('') + `<div class="cond ${r.violation === VIOLATIONS[0] ? 'y' : r.violation === VIOLATIONS[1] ? 'w' : 'x'}">พฤติกรรมร้ายแรง: ${esc(r.violation)}</div>`;
+}
+const recCats = (r) => r.calc.cats.map((c, i) => ({ i, name: c.name, w: c.w, avg: c.pct }));
+function openDetail(id) {
+  const r = STATE.rows.find((x) => x.id === id); if (!r) return;
+  const hist = STATE.rows.filter((x) => x.person === r.person).sort((a, b) => byNewest(b, a)), d = $('dlgDetail'), due = dueDate(r);
+  const kv = [['เลขที่เอกสาร', r.docNo], ['ครั้งที่ประเมิน', r.round], ['วันที่ประเมิน', thaiDate(r.evalDate)], ['วันที่เริ่มงาน', thaiDate(r.startDate)], ['ครบทดลองงาน', due ? thaiDate(due) : '-'], ['ผู้ประเมิน', r.evaluator]];
+  if (r.followDate) kv.push(['วันที่ติดตาม', thaiDate(r.followDate)]);
+  d.innerHTML = `<div class="mh"><h3>${esc(r.empName)} ${r.empCode ? `<span class="muted small">${esc(r.empCode)}</span>` : ''}</h3><button class="btn" type="button" data-a="report">รายงาน A4</button><button class="btn ghost" type="button" data-a="copy">คัดลอกผล</button><button class="x" type="button" data-a="close" aria-label="ปิด">✕</button></div>
+    <div class="mb stack"><div class="row" style="gap:6px 18px"><span class="big" style="color:var(--text)">${r.total.toFixed(2)}%</span><div class="row">${bandTag(r.j.band)}${decTag(r.decision)}</div></div>
+    ${r.override ? `<div class="note"><b>พิจารณาต่างจากเกณฑ์</b> (ตามเกณฑ์: ${esc(r.j.system)})<br>เหตุผล: ${esc(r.reason || 'ไม่ได้ระบุ')}</div>` : ''}
+    <div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))">${kv.map(([k, v]) => `<div><span class="muted small">${k}</span><br><b>${esc(v)}</b></div>`).join('')}</div>
+    <div class="g2"><div class="stack" style="gap:10px">${catBars(recCats(r))}</div><div class="stack" style="gap:10px;align-content:start"><h3>เงื่อนไขพิเศษ</h3>${condHTML(r)}${r.violationNote ? `<p class="small">${esc(r.violationNote)}</p>` : ''}<h3>ความคิดเห็น</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.comment || 'ไม่ได้ระบุ')}</p></div></div>
+    ${hist.length > 1 ? `<div><h3>ประวัติการประเมิน</h3><div class="tw"><table><thead><tr><th>ครั้งที่</th><th>วันที่</th><th class="n">คะแนน</th><th>ผลการพิจารณา</th></tr></thead><tbody>${hist.map((h) => `<tr><td>${h.round}${h.id === r.id ? ' (รายการนี้)' : ''}</td><td>${esc(thaiDate(h.evalDate, true))}</td><td class="n"><b>${h.total.toFixed(2)}%</b></td><td>${decTag(h.decision)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+    <details><summary style="cursor:pointer;font-weight:700;min-height:44px">คะแนนรายข้อ ${ITEM_COUNT} ข้อ</summary><div class="tw"><table><tbody>${r.calc.cats.map((c, i) => c.vals.map((v, k) => `<tr><td class="num">${i + 1}.${k + 1}</td><td>${esc(CRITERIA[i].items[k])}</td><td class="n"><b>${v}</b> ${SCALE[v]}</td></tr>`).join('')).join('')}</tbody></table></div></details>
+    ${STATE.demo ? '' : '<div class="row"><button class="btn ghost" type="button" data-a="edit">แก้ไข</button><button class="btn danger" type="button" data-a="del">ลบรายการ</button></div>'}</div>`;
+  d.onclick = (e) => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'close') d.close();
+    if (a === 'report') openReport(personReport(r), 'portrait', `ผลประเมินทดลองงาน_${safeName(r.empName)}_${r.evalDate}`);
+    if (a === 'copy') copyText(resultText(r));
+    if (a === 'edit') { d.close(); startEdit(r); }
+    if (a === 'del') removeRec(r, b);
+  };
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
+const safeName = (s) => s.replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 60);
+function resultText(r) {
+  return [`📋 ผลประเมินทดลองงาน พนักงานรักษาความปลอดภัย`, CONFIG.ORG, ``, `ชื่อ: ${r.empName}${r.empCode ? ` (${r.empCode})` : ''}`, `เริ่มงาน: ${thaiDate(r.startDate)}`, `ประเมินครั้งที่ ${r.round}: ${thaiDate(r.evalDate)}`, ``, `คะแนนรวม: ${r.total.toFixed(2)}% (${r.j.band})`, ...r.calc.cats.map((c, i) => `${i + 1}. ${c.name}: ${c.pct.toFixed(2)}%`), ``, `ผลการพิจารณา: ${r.decision}`, r.override && r.reason ? `เหตุผล: ${r.reason}` : '', r.followDate ? `ติดตาม/ประเมินซ้ำ: ${thaiDate(r.followDate)}` : '', r.comment ? `ความคิดเห็น: ${r.comment}` : '', `ผู้ประเมิน: ${r.evaluator}`].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { // file:// หรือเบราว์เซอร์เก่าไม่ให้ใช้ clipboard API
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; (document.querySelector('dialog[open]') || document.body).appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove();
+    if (!ok) { toast('คัดลอกไม่ได้ในเบราว์เซอร์นี้', 'err'); return; }
+  }
+  toast('คัดลอกผลประเมินแล้ว วางใน LINE ได้เลย');
+}
+async function removeRec(r, btn) {
+  const ok = await ask({ title: 'ลบผลประเมินนี้?', text: `${r.empName} ครั้งที่ ${r.round} (${thaiDate(r.evalDate)})` + (online() ? ' รายการจะถูกซ่อนจากระบบ แต่ยังอยู่ในชีต' : ' ข้อมูลในเครื่องนี้จะหายถาวร'), ok: 'ลบรายการ', danger: true });
+  if (!ok) return;
+  await withLoading(btn, async () => {
+    if (!online()) { if (!LS.set('local', LS.get('local', []).filter((x) => x.id !== r.id))) throw new Error('ลบไม่สำเร็จ เบราว์เซอร์ไม่ยอมให้เขียนข้อมูล'); }
+    else {
+      if (STATE.server.some((x) => x.id === r.id)) { await ensureRole('admin'); const res = await api('delete', { id: r.id }); if (!res.ok) throw new Error(res.error); }
+      Queue.remove(r.id);
+      STATE.server = STATE.server.filter((x) => x.id !== r.id);
+    }
+    $('dlgDetail').close(); rebuild(); toast('ลบรายการแล้ว');
+  });
+}
+function exportCsv() {
+  const rows = listRows(); if (!rows.length) { toast('ไม่มีข้อมูลให้ส่งออก', 'warn'); return; }
+  const head = ['เลขที่เอกสาร', 'วันที่ประเมิน', 'ครั้งที่', 'รหัสพนักงาน', 'ชื่อ-นามสกุล', 'วันที่เริ่มงาน', 'ผู้ประเมิน', 'คะแนนรวม (%)', 'ระดับตามคะแนน', 'ผลตามเกณฑ์', 'ผลการพิจารณา', 'เหตุผล', 'พฤติกรรมร้ายแรง', 'รายละเอียดพฤติกรรม', 'วันที่ติดตาม', 'ความคิดเห็น', ...CRITERIA.map((c, i) => `หมวด ${i + 1} (%)`), ...CRITERIA.flatMap((c, i) => c.items.map((t, k) => `${i + 1}.${k + 1} ${t}`))];
+  const cell = (v) => { let s = String(v ?? ''); if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }; // กันสูตรแฝงเมื่อเปิดใน Excel
+  const body = rows.map((r) => [r.docNo, r.evalDate, r.round, r.empCode, r.empName, r.startDate, r.evaluator, r.total, r.j.band, r.j.system, r.decision, r.reason, r.violation, r.violationNote, r.followDate, r.comment, ...r.calc.cats.map((c) => c.pct), ...r.calc.cats.flatMap((c) => c.vals)]);
+  saveBlob(new Blob(['\uFEFF' + [head, ...body].map((x) => x.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), `ผลประเมินทดลองงาน_${today()}.csv`);
+  toast(`ส่งออก ${fmt(rows.length)} รายการ`);
+}
+
+// ===== FORM =====
+const radio = (n) => { const e = document.querySelector(`input[name="${n}"]:checked`); return e ? e.value : ''; };
+const setRadio = (n, v) => document.querySelectorAll(`input[name="${n}"]`).forEach((e) => { e.checked = e.value === v; });
+function initForm() {
+  $('cats').innerHTML = CRITERIA.map((c, i) => `<section class="card cat" style="--cc:${CAT_COLORS[i]}"><header><span class="no">${i + 1}</span><h3>${esc(c.name)}</h3><span class="muted small">น้ำหนัก ${c.w}%</span><b class="num" id="cp${i}">–</b></header>${c.items.map((t, k) => `<fieldset class="item" id="it${i}_${k}"><legend style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">${esc(t)}</legend><div aria-hidden="true">${k + 1}. ${esc(t)}</div><div class="rate">${[1, 2, 3, 4, 5].map((v) => `<label title="${SCALE[v]}"><input type="radio" name="s${i}_${k}" value="${v}" aria-label="${v} ${SCALE[v]}"><span class="r${v}">${v}</span></label>`).join('')}</div></fieldset>`).join('')}</section>`).join('');
+  $('scaleLegend').innerHTML = [5, 4, 3, 2, 1].map((v) => `<span><b>${v}</b> ${SCALE[v]}</span>`).join('') + '<button type="button" class="linkish small" data-go="rule">ดูแนวทางให้คะแนน</button>';
+  $('vioOpts').innerHTML = VIOLATIONS.map((v) => `<label><input type="radio" name="vio" value="${esc(v)}">${esc(v)}</label>`).join('');
+  $('decOpts').innerHTML = DECISIONS.map((v) => `<label><input type="radio" name="dec" value="${esc(v)}">${esc(v)}</label>`).join('');
+  $('fRound').innerHTML = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">ครั้งที่ ${i + 1}</option>`).join('');
+  resetForm();
+}
+const readScores = () => CRITERIA.map((c, i) => c.items.map((t, k) => radio(`s${i}_${k}`) || '0').join('')).join('');
+function readForm() {
+  const v = (id) => $(id).value.trim(), vio = radio('vio') || VIOLATIONS[0], dec = radio('dec');
+  const d = { empName: v('fName').replace(/\s+/g, ' '), empCode: v('fCode'), startDate: v('fStart'), evalDate: v('fDate'), evaluator: v('fEvaluator').replace(/\s+/g, ' '), round: Number($('fRound').value), scores: readScores(), violation: vio, violationNote: vio === VIOLATIONS[0] ? '' : v('fVioNote'), comment: v('fComment'), decision: dec, reason: '', followDate: dec === DECISIONS[1] || dec === DECISIONS[3] ? v('fFollow') : '' };
+  if (dec && dec !== judge(computeScore(d.scores), vio).system) d.reason = v('fReason');
+  return d;
+}
+function fillForm(d) {
+  $('fName').value = d.empName || ''; $('fCode').value = d.empCode || ''; $('fStart').value = d.startDate || ''; $('fDate').value = d.evalDate || today(); $('fEvaluator').value = d.evaluator || ''; $('fRound').value = String(Math.min(10, d.round || 1));
+  let p = 0; CRITERIA.forEach((c, i) => c.items.forEach((t, k) => setRadio(`s${i}_${k}`, String(d.scores || '')[p++] || '0')));
+  setRadio('vio', d.violation || VIOLATIONS[0]); $('fVioNote').value = d.violationNote || ''; $('fComment').value = d.comment || ''; setRadio('dec', d.decision || ''); $('fReason').value = d.reason || ''; $('fFollow').value = d.followDate || '';
+  document.querySelectorAll('#fForm .err-msg').forEach((e) => { e.textContent = ''; }); document.querySelectorAll('.item.miss').forEach((e) => e.classList.remove('miss'));
+  renderLive();
+}
+function resetForm() {
+  STATE.editing = null; STATE.roundTouched = false;
+  $('formTitle').textContent = 'แบบประเมินผลการทดลองงาน'; $('btnSave').textContent = 'บันทึกผลประเมิน'; $('btnCancelEdit').hidden = true; $('draftNote').hidden = true; $('btnClear').hidden = false;
+  fillForm({ evalDate: today(), evaluator: getUser() });
+}
+function startEdit(r) {
+  STATE.editing = r; STATE.roundTouched = true;
+  fillForm(r);
+  $('formTitle').textContent = 'แก้ไขผลประเมิน'; $('btnSave').textContent = 'บันทึกการแก้ไข'; $('btnCancelEdit').hidden = false; $('btnClear').hidden = true;
+  $('draftNote').hidden = false; $('draftNote').textContent = `กำลังแก้ไข ${r.docNo} ของ ${r.empName}`;
+  showTab('form');
+}
+// แสดงผลสดทุกครั้งที่ฟอร์มเปลี่ยน — คะแนนรวมแสดงเมื่อครบทุกข้อเท่านั้น กันเข้าใจผิดว่าคะแนนต่ำ
+function renderLive() {
+  const d = readForm(), calc = computeScore(d.scores), j = judge(calc, d.violation), full = calc.complete;
+  calc.cats.forEach((c, i) => { $('cp' + i).textContent = c.vals.every(Boolean) ? c.pct.toFixed(2) + '%' : `${c.vals.filter(Boolean).length}/${c.vals.length} ข้อ`; });
+  const st = parseDateSmart(d.startDate), ev = parseDateSmart(d.evalDate);
+  $('hDate').textContent = ev ? thaiDate(ev) : '';
+  $('hStart').textContent = st ? `${thaiDate(st)}${ev && ev >= st ? ` · ทำงานแล้ว ${dayDiff(st, ev) + 1} วัน` : ''} · ครบทดลองงาน ${thaiDate(dueDate(d), true)}` : '';
+  $('hFollow').textContent = $('fFollow').value ? thaiDate($('fFollow').value) : '';
+  const prev = STATE.editing ? [] : STATE.rows.filter((r) => samePerson(r, d));
+  if (!STATE.roundTouched) $('fRound').value = String(Math.min(10, prev.reduce((m, r) => Math.max(m, r.round), 0) + 1));
+  $('hRound').textContent = prev.length ? `เคยประเมินแล้ว ${prev.length} ครั้ง ล่าสุด ${prev.slice().sort(byNewest)[0].total.toFixed(2)}%` : '';
+  $('vioBox').hidden = d.violation === VIOLATIONS[0];
+  $('sysHint').textContent = full ? `ผลตามเกณฑ์: ${j.system} — หากเลือกต่างจากนี้ต้องระบุเหตุผล` : 'ให้คะแนนครบทุกข้อแล้วระบบจะแสดงผลตามเกณฑ์';
+  $('reasonBox').hidden = !(full && d.decision && d.decision !== j.system);
+  $('followBox').hidden = !(d.decision === DECISIONS[1] || d.decision === DECISIONS[3]);
+  $('livePanel').innerHTML = `<div><span class="muted small">ให้คะแนนแล้ว ${calc.done}/${ITEM_COUNT} ข้อ</span>${barHTML((calc.done / ITEM_COUNT) * 100, '#1d4ed8')}</div>
+    <div><span class="lbl">คะแนนรวม</span><div class="big">${full ? calc.total.toFixed(2) + '%' : '–'}</div>${full ? bandTag(j.band) : '<span class="muted small">แสดงเมื่อให้คะแนนครบ</span>'}</div>
+    <div class="stack" style="gap:8px"><span class="lbl">เงื่อนไขพิเศษ</span>${MUST_CATS.map((i) => { const c = calc.cats[i], ok = c.vals.every(Boolean); return `<div class="cond ${!ok ? '' : j.failCats.includes(i) ? 'x' : 'y'}">หมวด ${i + 1} ไม่น้อยกว่า ${MUST_PCT}%${ok ? ` (${c.pct.toFixed(2)}%)` : ''}</div>`; }).join('')}<div class="cond ${j.violationOk ? 'y' : d.violation === VIOLATIONS[1] ? 'w' : 'x'}">พฤติกรรมร้ายแรง: ${esc(d.violation)}</div></div>
+    ${full ? `<div><span class="lbl">ผลตามเกณฑ์</span>${decTag(j.system)}</div>` : ''}`;
+  $('liveBar').innerHTML = `<div>${full ? `<b class="num">${calc.total.toFixed(2)}%</b><br>${esc(j.band)}` : `<b class="num">${calc.done}/${ITEM_COUNT}</b> ข้อ<br>เหลืออีก ${ITEM_COUNT - calc.done} ข้อ`}</div><button type="button" class="btn" id="btnNext" style="background:#f5b52e;color:#0b2545">${full ? 'ไปที่สรุปผล' : 'ข้อถัดไป'}</button>`;
+}
+const samePerson = (r, d) => (d.empCode && r.empCode ? r.empCode === d.empCode : !!d.empName && nameKey(r) === nameKey(d));
+function validateForm(d) {
+  const e = {}, vd = parseDateSmart(d.evalDate), sd = parseDateSmart(d.startDate), fd = parseDateSmart(d.followDate), calc = computeScore(d.scores);
+  if (!d.empName) e.eName = 'กรุณาระบุชื่อ-นามสกุล';
+  if (!d.evaluator) e.eEvaluator = 'กรุณาระบุผู้ประเมิน';
+  if (!vd) e.eDate = 'กรุณาเลือกวันที่ประเมิน'; else if (d.evalDate > today()) e.eDate = 'วันที่ประเมินต้องไม่เกินวันนี้';
+  if (!sd) e.eStart = 'กรุณาเลือกวันที่เริ่มงาน'; else if (vd && sd > vd) e.eStart = 'วันที่เริ่มงานต้องไม่อยู่หลังวันที่ประเมิน';
+  if (d.violation !== VIOLATIONS[0] && !d.violationNote) e.eVio = 'กรุณาระบุรายละเอียด วันเวลา และผู้แจ้ง';
+  if (!d.decision) e.eDec = 'กรุณาเลือกผลการพิจารณา';
+  else if (calc.complete && d.decision !== judge(calc, d.violation).system && !d.reason) e.eReason = 'กรุณาระบุเหตุผล เพื่อให้ตรวจสอบย้อนหลังได้';
+  if (d.decision === DECISIONS[1] && !fd) e.eFollow = 'กรุณาเลือกวันที่ติดตาม'; else if (fd && vd && fd < vd) e.eFollow = 'วันที่ติดตามต้องไม่อยู่ก่อนวันที่ประเมิน';
+  return { e, miss: ITEM_COUNT - calc.done };
+}
+function gotoNextItem() {
+  for (let i = 0; i < CRITERIA.length; i++) for (let k = 0; k < CRITERIA[i].items.length; k++) if (!radio(`s${i}_${k}`)) { $(`it${i}_${k}`).scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+  $('decOpts').scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+async function submitForm() {
+  const d = readForm(), { e, miss } = validateForm(d);
+  ['eName', 'eEvaluator', 'eDate', 'eStart', 'eVio', 'eDec', 'eReason', 'eFollow'].forEach((k) => { $(k).textContent = e[k] || ''; });
+  CRITERIA.forEach((c, i) => c.items.forEach((t, k) => $(`it${i}_${k}`).classList.toggle('miss', !radio(`s${i}_${k}`))));
+  const first = document.querySelector('#fForm .err-msg:not(:empty), #fForm .item.miss');
+  if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); toast(miss ? `ยังไม่ได้ให้คะแนน ${miss} ข้อ` : 'กรุณาแก้ช่องที่มีข้อความสีแดง', 'warn'); return; }
+  const ed = STATE.editing;
+  if (!ed) {
+    const dup = STATE.demo ? null : STATE.rows.find((r) => samePerson(r, d) && r.round === d.round);
+    if (dup && !(await ask({ title: 'มีผลประเมินครั้งนี้แล้ว', text: `${d.empName} มีผลประเมินครั้งที่ ${d.round} เมื่อ ${thaiDate(dup.evalDate)} อยู่แล้ว ต้องการบันทึกเพิ่มอีกรายการหรือไม่`, ok: 'บันทึกเพิ่ม' }))) return;
+  }
+  await withLoading($('btnSave'), async () => {
+    // id ผูกกับแบบร่าง: ถ้าบันทึกครั้งแรกไม่แน่ใจผลแล้วกดซ้ำ เซิร์ฟเวอร์จะรู้ว่าเป็นรายการเดิม
+    const id = ed ? ed.id : (STATE.draftId = STATE.draftId || newId());
+    const rec = { ...d, id, docNo: ed ? ed.docNo : `SGP-${d.evalDate.replace(/-/g, '')}-${id.slice(-4).toUpperCase()}` };
+    const where = await persist(rec, ed ? 'update' : 'save');
+    LS.set('evaluator', d.evaluator);
+    STATE.draftId = ''; if (!ed) LS.del('draft');
+    if (STATE.demo) STATE.demo = null;
+    resetForm();
+    if (where === 'sheet') await loadRows(true).catch((er) => console.error(er));
+    rebuild();
+    openDetail(id); // เปิดก่อน toast เพื่อให้ข้อความอยู่เหนือหน้าต่าง
+    toast({ sheet: 'บันทึกลง Google Sheets แล้ว', queued: 'เก็บไว้ในเครื่องแล้ว จะส่งขึ้นชีตเองเมื่อเชื่อมต่อได้', local: 'บันทึกในเครื่องนี้แล้ว' }[where], where === 'queued' ? 'warn' : 'ok');
+  });
+}
+let draftT = null;
+function onFormInput(e) {
+  if (e.target.id === 'fRound') STATE.roundTouched = true;
+  if (e.target.id === 'fName' && e.type === 'change') { // เลือกคนเดิมจากรายการ → เติมข้อมูลให้
+    const hit = latestPerPerson(STATE.rows).filter((r) => nameKey(r) === nameKey({ empName: $('fName').value.trim() }));
+    if (hit.length === 1) { if (!$('fCode').value) $('fCode').value = hit[0].empCode; if (!$('fStart').value) $('fStart').value = hit[0].startDate; }
+  }
+  const it = e.target.closest('.item'); if (it) it.classList.remove('miss');
+  renderLive();
+  if (STATE.editing) return;
+  clearTimeout(draftT); draftT = setTimeout(() => LS.set('draft', readForm()), 400); // ปิดแท็บกลางคันก็ไม่ต้องเริ่มใหม่
+}
+function restoreDraft() {
+  const d = LS.get('draft', null);
+  if (!d || (!d.empName && !/[1-5]/.test(d.scores || ''))) return;
+  fillForm(d); STATE.roundTouched = true;
+  $('draftNote').hidden = false; $('draftNote').textContent = 'กู้คืนแบบประเมินที่กรอกค้างไว้แล้ว กด “ล้างฟอร์ม” หากต้องการเริ่มใหม่';
+}
+
+// ===== RENDER: เกณฑ์ / ระบบ =====
+function renderRule() {
+  $('ruleBody').innerHTML = `<div class="g2"><div class="card stack"><h3>ความหมายของคะแนน</h3><div class="tw"><table><thead><tr><th>คะแนน</th><th>ระดับ</th><th>แนวทางให้คะแนน</th></tr></thead><tbody>${[5, 4, 3, 2, 1].map((v) => `<tr><td><b>${v}</b></td><td style="white-space:nowrap">${SCALE[v]}</td><td>${SCALE_GUIDE[v]}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card stack"><h3>เกณฑ์ตัดสินผลการทดลองงาน</h3><div class="tw"><table><tbody>${BANDS.map(([b, r]) => `<tr><td class="num"><b>${r}</b></td><td>${bandTag(b)}</td></tr>`).join('')}</tbody></table></div><h3>เงื่อนไขพิเศษ แม้คะแนนรวมถึง ${PASS_SCORE}%</h3>${MUST_CATS.map((i) => `<div class="cond y">หมวด${esc(CRITERIA[i].name)} ต้องได้ไม่น้อยกว่า ${MUST_PCT}% ของคะแนนหมวด</div>`).join('')}<div class="cond y">ต้องไม่มีพฤติกรรมทุจริต ละทิ้งหน้าที่ หรือฝ่าฝืนระเบียบความปลอดภัยอย่างร้ายแรง โดยต้องตรวจสอบข้อเท็จจริงก่อนพิจารณา</div></div></div>
+    <div class="card stack"><div><h3>หมวดและน้ำหนักคะแนน</h3><p class="muted small">คะแนนหมวด = ผลรวมคะแนนที่ได้ ÷ (จำนวนข้อ × 5) × น้ำหนักของหมวด แล้วรวมทุกหมวดเป็นคะแนนเต็ม 100%</p></div><div class="g2">${CRITERIA.map((c, i) => `<div style="border-left:5px solid ${CAT_COLORS[i]};padding-left:14px"><b>${i + 1}. ${esc(c.name)} (${c.w}%)</b><ol class="small" style="margin:4px 0 0;padding-left:20px">${c.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>`).join('')}</div></div>`;
+}
+async function renderSys(ping) {
+  $('fUrl').value = apiUrl() || '';
+  const q = Queue.load(), local = LS.get('local', []), row = (k, v, bad) => `<tr><th>${esc(k)}</th><td ${bad ? 'style="color:var(--err);font-weight:700"' : ''}>${esc(v)}</td></tr>`;
+  const base = row('เวอร์ชันแอป', CONFIG.APP_VERSION) + row('แหล่งข้อมูล', online() ? 'Google Sheets' : 'เบราว์เซอร์เครื่องนี้') + row('รายการที่ใช้งาน', fmt(STATE.rows.length)) + (STATE.badCount ? row('ข้ามเพราะข้อมูลไม่ครบ', STATE.badCount + ' แถว', true) : '') + (STATE.mismatch ? row('คะแนนรวมในชีตไม่ตรงรายข้อ', STATE.mismatch + ' แถว (แอปคำนวณใหม่จากรายข้อ)', true) : '') + (online() ? row('รอส่ง', q.length + ' รายการ', q.length > 0) : '');
+  $('health').innerHTML = `<table>${base}</table>`;
+  $('btnFlush').hidden = !q.length; $('btnPin').hidden = $('btnPing').hidden = $('btnUrlOff').hidden = !online();
+  $('btnMigrate').hidden = !(online() && local.length); $('btnMigrate').textContent = `ส่งข้อมูลในเครื่องขึ้นชีต (${local.length})`;
+  $('btnRestore').hidden = online();
+  $('btnDemo').textContent = STATE.demo ? 'ออกจากข้อมูลตัวอย่าง' : 'แสดงข้อมูลตัวอย่าง';
+  $('queueList').innerHTML = q.filter((x) => x.err).map((x) => `<div class="note err"><b>${esc(x.data.empName)}</b> ${esc(x.err)}<br><button class="linkish" type="button" data-retry="${esc(x.qid)}">ลองส่งใหม่</button> &nbsp; <button class="linkish" type="button" data-drop="${esc(x.data.id)}">ลบออกจากคิว</button></div>`).join('');
+  if (!ping || !online()) return;
+  const r = await checkBackend();
+  $('health').innerHTML = `<table>${base}${r ? row('เวอร์ชันเซิร์ฟเวอร์', r.version, r.version !== CONFIG.BACKEND_VERSION) + row('แถวในชีต', fmt(r.rows)) + row('เวลาเซิร์ฟเวอร์', r.now) + row('ติดตั้ง (setup)', r.pinRequired ? 'เรียบร้อย' : 'ยังไม่ได้รัน setup', !r.pinRequired) : row('การเชื่อมต่อ', 'ไม่สำเร็จ', true)}</table>`;
+}
+async function checkBackend() {
+  try {
+    const r = await api('ping');
+    if (!r || !r.ok) throw new Error((r && r.error) || 'เซิร์ฟเวอร์ไม่ตอบ');
+    if (r.version !== CONFIG.BACKEND_VERSION) showBanner(`เซิร์ฟเวอร์ยังเป็น ${esc(r.version)} แต่แอปนี้ต้องใช้ ${CONFIG.BACKEND_VERSION} กรุณา Deploy Code.gs เป็น New version`);
+    else if (!r.pinRequired) showBanner('เชื่อมต่อได้แล้ว แต่ยังไม่ได้รันฟังก์ชัน setup ใน Apps Script');
+    else modeBanner();
+    return r;
+  } catch (e) { showBanner(esc(e.message), 'err'); return null; }
+}
+function modeBanner() {
+  if (STATE.demo) showBanner('<b>กำลังแสดงข้อมูลตัวอย่าง</b> รายชื่อและคะแนนทั้งหมดเป็นข้อมูลสมมติ <button class="linkish" type="button" data-go="demo">ออกจากข้อมูลตัวอย่าง</button>');
+  else if (!online()) { showBanner('ตอนนี้ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น เครื่องอื่นจะไม่เห็น <button class="linkish" type="button" data-go="sys">เชื่อม Google Sheets</button>'); setConnState('ในเครื่องนี้', 'warn'); }
+  else {
+    const n = LS.get('local', []).length; // ข้อมูลที่เคยบันทึกในเครื่องก่อนเชื่อมชีต ต้องไม่ถูกลืม
+    showBanner(n ? `มีผลประเมิน ${n} รายการที่บันทึกในเครื่องนี้ก่อนเชื่อมชีต <button class="linkish" type="button" data-go="migrate">ส่งขึ้น Google Sheets</button>` : '');
+  }
+}
+function showTab(t) {
+  STATE.tab = t;
+  document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== t; });
+  document.querySelectorAll('#tabs button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === t); b.toggleAttribute('aria-current', b.dataset.tab === t); });
+  $('main').classList.toggle('has-live', t === 'form');
+  window.scrollTo(0, 0);
+  if (t === 'sys') renderSys(true); if (t === 'form') renderLive();
+}
+function renderAll() {
+  renderDash(); renderList(); modeBanner(); onQueueChange();
+  const opt = (a) => [...new Set(a)].filter(Boolean).sort((x, y) => x.localeCompare(y, 'th')).map((x) => `<option value="${esc(x)}">`).join('');
+  $('dlNames').innerHTML = STATE.demo ? '' : opt(STATE.rows.map((r) => r.empName)); $('dlEvals').innerHTML = STATE.demo ? '' : opt(STATE.rows.map((r) => r.evaluator));
+  if (STATE.tab === 'sys') renderSys(false);
+}
+
+// ===== รายงาน A4 =====
+const docStamp = () => { const d = new Date(); return { no: `RPT-${today().replace(/-/g, '')}-${pad(d.getHours())}${pad(d.getMinutes())}`, at: `${thaiDate(d)} ${time24(d)} น.` }; };
+const rpHead = (title, sub, right) => `<div class="rh"><img src="${ICON}" alt=""><div class="tt"><b>${esc(title)}</b>${[].concat(sub).map((x) => `<span>${esc(x)}</span>`).join('')}</div><div class="dd">${right}</div></div>`;
+const rpFoot = (i, n, left) => `<div class="rf"><span>${esc(left)}</span><span>${STATE.demo ? 'ข้อมูลตัวอย่าง · ' : ''}${i === n ? 'สิ้นสุดรายงาน · ' : ''}หน้า ${i}/${n}</span></div>`;
+function personReport(r) {
+  const due = dueDate(r), st = parseDateSmart(r.startDate), ev = parseDateSmart(r.evalDate), o = docStamp();
+  const head = rpHead('แบบประเมินผลการทดลองงาน', ['ตำแหน่ง พนักงานรักษาความปลอดภัย (Security Guard)', CONFIG.ORG], `<b>${esc(r.docNo)}</b><br>ออกเอกสาร ${o.at}`);
+  const info = `<div class="bx kv">${[['ชื่อ-นามสกุล', r.empName], ['รหัสพนักงาน', r.empCode || '-'], ['วันที่เริ่มงาน', thaiDate(r.startDate)], ['ครบทดลองงาน', due ? thaiDate(due) : '-'], ['ผู้ประเมิน', r.evaluator], ['วันที่ประเมิน', thaiDate(r.evalDate)], ['ประเมินครั้งที่', r.round], ['อายุงาน ณ วันประเมิน', st && ev ? `${dayDiff(st, ev) + 1} วัน` : '-']].map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
+  const bc = BAND_STYLE[r.j.band].c;
+  const result = `<div class="bx" style="display:flex;gap:18px;align-items:center;border-left:8px solid ${bc}"><div style="width:150px"><span class="muted">คะแนนรวม</span><div style="font-size:32px;font-weight:700;line-height:1.25">${r.total.toFixed(2)}%</div></div><div style="flex:1">${barHTML(r.total, bc, PASS_SCORE)}<div class="muted" style="font-size:11.5px;margin-top:4px">เส้นตั้ง = เกณฑ์ผ่าน ${PASS_SCORE}%</div><div style="margin-top:2px">ระดับตามคะแนน <b>${esc(r.j.band)}</b></div></div><div style="width:270px"><span class="muted">ผลการพิจารณา</span><div style="font-size:14.5px;font-weight:700;line-height:1.4">${esc(r.decision)}</div>${r.followDate ? `<div>ติดตาม/ประเมินซ้ำ ${thaiDate(r.followDate, true)}</div>` : ''}</div></div>`;
+  const cat = (i) => `<table style="margin-bottom:7px"><tr><th style="text-align:left;background:${CAT_COLORS[i]};white-space:normal">${i + 1}. ${esc(CRITERIA[i].name)}</th><th style="background:${CAT_COLORS[i]};text-align:right">${CRITERIA[i].w}%</th></tr>${r.calc.cats[i].vals.map((v, k) => `<tr><td>${k + 1}. ${esc(CRITERIA[i].items[k])}</td><td class="sc">${v}</td></tr>`).join('')}<tr><td style="background:#e8eff6"><b>คะแนนหมวด ${r.calc.cats[i].sum}/${r.calc.cats[i].max}</b> (ได้ ${r.calc.cats[i].point.toFixed(2)} จาก ${CRITERIA[i].w})</td><td style="background:#e8eff6;text-align:right;white-space:nowrap"><b>${r.calc.cats[i].pct.toFixed(2)}%</b></td></tr></table>`;
+  const items = `<div class="cc"><div>${[0, 1, 2].map(cat).join('')}</div><div>${[3, 4, 5].map(cat).join('')}</div></div>`;
+  const cond = `<div class="bx"><h4>เงื่อนไขพิเศษ</h4>${condHTML(r)}<div>ผลตามเกณฑ์: <b>${esc(r.j.system)}</b></div></div>`;
+  const texts = [];
+  if (r.violationNote) texts.push(['รายละเอียดพฤติกรรมที่พบ', r.violationNote]);
+  if (r.override) texts.push(['เหตุผลที่พิจารณาต่างจากเกณฑ์', r.reason || 'ไม่ได้ระบุ']);
+  texts.push(['ความคิดเห็นของผู้ประเมิน', r.comment || 'ไม่ได้ระบุ']);
+  const tx = ([h, t]) => `<h4>${h}</h4><div class="pre" style="margin-bottom:6px">${esc(t)}</div>`;
+  const rule = `<div class="muted" style="font-size:11.5px;line-height:1.5">คะแนนรายข้อ: 5 ดีเยี่ยม · 4 ดี · 3 ปานกลาง · 2 ต้องปรับปรุง · 1 ไม่ผ่าน<br>เกณฑ์รวม: ${BANDS.map(([b, x]) => `${x} ${b}`).join(' · ')}</div>`;
+  const page = (body, i, n) => `<div class="rp pt">${body}${rpFoot(i, n, 'คะแนนหมวด = ผลรวม ÷ (จำนวนข้อ × 5) × น้ำหนัก')}</div>`;
+  const one = page(head + info + result + items + `<div class="cc" style="flex:1">${cond}<div class="bx">${texts.map(tx).join('')}</div></div>` + rule, 1, 1);
+  if (!overflows(one)) return [one];
+  // ข้อความยาวเกินหน้าเดียว → ขึ้นหน้าใหม่แทนการย่อตัวอักษรจนอ่านยาก
+  const bodies = [head + info + result + items + cond + rule], mini = head + `<div class="bx"><b>${esc(r.empName)}</b> · ประเมินครั้งที่ ${r.round} · คะแนนรวม ${r.total.toFixed(2)}%</div>`;
+  let cur = mini;
+  texts.forEach((t) => { const box = `<div class="bx">${tx(t)}</div>`; if (cur !== mini && overflows(page(cur + box, 2, 3))) { bodies.push(cur); cur = mini; } cur += box; });
+  bodies.push(cur);
+  return bodies.map((x, i) => page(x, i + 1, bodies.length));
+}
+function overflows(html) { const st = $('offstage'); st.innerHTML = html; const p = st.firstElementChild, bad = p.scrollHeight > p.clientHeight + 1; st.innerHTML = ''; return bad; }
+// แบ่งแถวตามความสูงจริง ไม่ใช้จำนวนแถวตายตัว เพราะชื่อยาวอาจขึ้นบรรทัดใหม่
+function paginate(rows, makeBody) {
+  const pages = []; let i = 0;
+  while (i < rows.length) {
+    let n = Math.min(22, rows.length - i);
+    while (n > 1 && overflows(`<div class="rp">${makeBody(rows.slice(i, i + n))}${rpFoot(1, 2, '-')}</div>`)) n--;
+    pages.push(makeBody(rows.slice(i, i + n))); i += n;
+  }
+  return pages;
+}
+function execReport() {
+  const { f, rg, s, p, unit } = currentView(), wl = watchList(), o = docStamp();
+  const sub = `${CONFIG.ORG} · ${rg.label}${f.evaluator ? ' · ผู้ประเมิน ' + f.evaluator : ''}`;
+  const head = (t) => rpHead(t, sub, `<b>${o.no}</b><br>ออกรายงาน ${o.at}<br>${f.basis === 'all' ? 'นับทุกครั้งที่ประเมิน' : 'นับผลครั้งล่าสุดของแต่ละคน'}`);
+  const KC = ['#1e40af', '#155e75', '#065f46', '#92400e', '#9f1239', '#4c1d95'], sorted = s.items.slice().sort((a, b) => a.avg - b.avg);
+  const p1 = head('รายงานสรุปผลการทดลองงาน พนักงานรักษาความปลอดภัย') + `<div class="rk">${kpiData(s, p, unit).map(([, l, v, n], i) => `<div style="background:${KC[i]}"><span>${l}</span><b>${esc(v)}</b><small>${esc(n)}</small></div>`).join('')}</div>
+    <div class="cc"><div class="bx"><h4>ผลการพิจารณา</h4>${donutHTML(s.dec, s.n, unit)}</div><div class="bx"><h4>ข้อสังเกตจากข้อมูล</h4>${insHTML(buildInsights(s, p, unit))}</div></div>
+    <div class="cc" style="flex:1"><div class="bx"><h4>คะแนนเฉลี่ยรายหมวด (เส้นตั้ง = เกณฑ์ผ่าน ${PASS_SCORE}%)</h4>${catBars(s.cats)}</div><div class="bx"><h4>ระดับตามคะแนนรวม</h4>${bandBars(s)}</div></div>`;
+  const weak = s.cats.slice().sort((a, b) => a.avg - b.avg).slice(0, 3);
+  const p2 = head('วิเคราะห์ผลและข้อเสนอแนะ') + `<div class="cc"><div class="bx"><h4>5 ข้อที่ต้องพัฒนา</h4>${itemTable(sorted.slice(0, 5))}</div><div class="bx"><h4>5 ข้อที่ทำได้ดี</h4>${itemTable(sorted.slice(-5).reverse())}</div></div>
+    <div class="cc"><div class="bx"><h4>คะแนนเฉลี่ยตามช่วงเวลา (%)</h4>${trendHTML(s.trend)}</div><div class="bx"><h4>ความสม่ำเสมอของผู้ประเมิน</h4>${evalTable(s.evaluators.slice(0, 5))}</div></div>
+    <div class="bx" style="flex:1"><h4>ข้อเสนอแนะตามหมวดที่คะแนนน้อยที่สุด</h4><table><thead><tr><th>หมวด</th><th class="n">เฉลี่ย</th><th>แนวทางพัฒนา</th></tr></thead><tbody>${weak.map((c) => `<tr><td>${c.i + 1}. ${esc(c.name)}</td><td class="n"><b>${c.avg.toFixed(1)}%</b></td><td>${esc(ADVICE[c.i])}</td></tr>`).join('')}</tbody></table></div>`;
+  const bodies = [p1, p2];
+  if (wl.length) bodies.push(...paginate(wl, (rs) => head(`รายชื่อที่ต้องติดตาม ณ ${thaiDate(today())} (${wl.length} คน)`) + `<p class="muted">จากผลล่าสุดของพนักงานทุกคนในระบบ ระยะทดลองงาน ${CONFIG.PROBATION_DAYS} วัน</p><table><thead><tr><th>พนักงาน</th><th>ผลล่าสุด</th><th class="n">คะแนน</th><th>สาเหตุ</th><th>ครบทดลองงาน</th><th>ผู้ประเมิน</th></tr></thead><tbody>${rs.map((x) => `<tr><td><b>${esc(x.r.empName)}</b> ${esc(x.r.empCode)}</td><td>${esc(x.r.decision)}</td><td class="n">${x.r.total.toFixed(2)}%</td><td>${esc(x.why.map((w) => w.t).join(' · '))}</td><td>${thaiDate(x.due, true)}</td><td>${esc(x.r.evaluator)}</td></tr>`).join('')}</tbody></table>`));
+  const list = s.rows.slice().sort((a, b) => b.total - a.total).map((r, i) => ({ r, i: i + 1 }));
+  bodies.push(...paginate(list, (rs) => head(`รายชื่อและผลการประเมิน (${fmt(s.n)} ${unit})`) + `<table><thead><tr><th class="n">ลำดับ</th><th>พนักงาน</th><th>วันที่ประเมิน</th><th class="n">ครั้งที่</th>${CAT_SHORT.map((c) => `<th class="n">${c}</th>`).join('')}<th class="n">รวม</th><th>ผลการพิจารณา</th></tr></thead><tbody>${rs.map(({ r, i }) => `<tr><td class="n">${i}</td><td><b>${esc(r.empName)}</b></td><td style="white-space:nowrap">${thaiDate(r.evalDate, true)}</td><td class="n">${r.round}</td>${r.calc.cats.map((c) => `<td class="n">${c.pct.toFixed(0)}</td>`).join('')}<td class="n"><b>${r.total.toFixed(2)}%</b></td><td>${esc(decIdx(r.decision) === 1 ? 'มีเงื่อนไข / ติดตาม' : r.decision)}${r.override ? ' *' : ''}</td></tr>`).join('')}</tbody></table><p class="muted" style="font-size:12px">คะแนนรายหมวดเป็น % ของคะแนนเต็มหมวด · * พิจารณาต่างจากเกณฑ์</p>`));
+  return bodies.map((b, i) => `<div class="rp">${b}${rpFoot(i + 1, bodies.length, `เกณฑ์ผ่าน ${PASS_SCORE}% และผ่านเงื่อนไขพิเศษ 3 ข้อ`)}</div>`);
+}
+
+// ===== EXPORT =====
+const loadScript = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error('โหลดตัวสร้างไฟล์ไม่ได้ ตรวจอินเทอร์เน็ต หรือใช้ปุ่ม “พิมพ์” แล้วเลือกบันทึกเป็น PDF')); }; document.head.appendChild(s); });
+async function ensureLibs() { // โหลดเมื่อใช้จริง หน้าแรกจึงเปิดเร็ว และแอปใช้งานได้แม้ CDN ล่ม
+  if (!window.html2canvas) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if (!window.jspdf) await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+}
+const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function saveBlob(blob, name) { const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
+async function renderCanvases(pages) {
+  await document.fonts.ready; // ฟอนต์ไทยต้องพร้อมก่อน ไม่งั้นสระเพี้ยน
+  const st = $('offstage'), out = [];
+  for (const html of pages) {
+    st.innerHTML = html; const el = st.firstElementChild;
+    await Promise.all([...el.querySelectorAll('img')].map((im) => im.decode().catch(() => {})));
+    // html2canvas วาดตัวอักษร Sarabun ต่ำกว่าจริงเล็กน้อย → ยกข้อความขึ้นเฉพาะตอนส่งออก
+    out.push(await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', logging: false, width: el.offsetWidth, height: el.offsetHeight, windowWidth: 1400 }));
+  }
+  st.innerHTML = '';
+  return out;
+}
+function openReport(pages, orient, name) {
+  const d = $('dlgReport'), W = orient === 'portrait' ? 794 : 1123, H = orient === 'portrait' ? 1123 : 794;
+  d.innerHTML = `<div class="mh"><h3>ตัวอย่างรายงาน (${pages.length} หน้า)</h3><button class="btn" type="button" data-x="pdf">PDF</button><button class="btn ghost" type="button" data-x="jpg">JPEG</button><button class="btn ghost" type="button" data-x="print">พิมพ์</button><button class="x" type="button" data-x="close" aria-label="ปิด">✕</button></div><div class="pgwrap">${pages.map((p) => `<div class="pgscale">${p}</div>`).join('')}</div>`;
+  const fit = () => { const w = d.querySelector('.pgwrap'); if (!w || !d.open) return; const k = Math.min(1, (d.clientWidth - 28) / W); d.querySelectorAll('.pgscale').forEach((x) => { x.style.width = W * k + 'px'; x.style.height = H * k + 'px'; x.firstElementChild.style.cssText = `transform:scale(${k});transform-origin:0 0`; }); };
+  let ready = null; // ไฟล์ที่เตรียมไว้สำหรับ iOS
+  d.onclick = (e) => {
+    const b = e.target.closest('[data-x]'); if (!b) return;
+    const x = b.dataset.x;
+    if (x === 'close') { d.close(); return; }
+    if (x === 'print') { printPages(pages, orient); return; }
+    if (x === 'share') { navigator.share({ files: ready }).catch((er) => { if (er.name !== 'AbortError') ready.forEach((f) => saveBlob(f, f.name)); }); return; }
+    withLoading(b, async () => {
+      await ensureLibs();
+      const cs = await renderCanvases(pages), files = [];
+      if (x === 'pdf') {
+        const pdf = new window.jspdf.jsPDF({ orientation: orient, unit: 'mm', format: 'a4', compress: true }), [w, h] = orient === 'portrait' ? [210, 297] : [297, 210];
+        cs.forEach((c, i) => { if (i) pdf.addPage('a4', orient); pdf.addImage(c.toDataURL('image/jpeg', 0.93), 'JPEG', 0, 0, w, h); });
+        files.push(new File([pdf.output('blob')], name + '.pdf', { type: 'application/pdf' }));
+      } else for (let i = 0; i < cs.length; i++) files.push(new File([await new Promise((r) => cs[i].toBlob(r, 'image/jpeg', 0.93))], `${name}${cs.length > 1 ? '_หน้า' + (i + 1) : ''}.jpg`, { type: 'image/jpeg' }));
+      if (isIOS() && navigator.canShare && navigator.canShare({ files })) { // iOS บังคับให้แตะอีกครั้งหลังสร้างไฟล์เสร็จ
+        ready = files; d.querySelector('[data-x=share]')?.remove(); b.insertAdjacentHTML('beforebegin', '<button class="btn" type="button" data-x="share" style="background:#b45309">แตะเพื่อบันทึก/แชร์</button>'); toast('ไฟล์พร้อมแล้ว แตะปุ่มสีส้มเพื่อบันทึก', 'info'); return;
+      }
+      for (const f of files) { saveBlob(f, f.name); await sleep(300); }
+      toast('ส่งออกไฟล์แล้ว');
+    });
+  };
+  if (!d.open) d.showModal();
+  d.scrollTop = 0; fit(); window.addEventListener('resize', fit); d.addEventListener('close', () => window.removeEventListener('resize', fit), { once: true });
+}
+function printPages(pages, orient) { // พิมพ์จากเบราว์เซอร์ = ตัวอักษรคมชัดกว่าไฟล์ภาพ
+  let st = $('pageCss'); if (!st) { st = document.createElement('style'); st.id = 'pageCss'; document.head.appendChild(st); }
+  st.textContent = `@page{size:A4 ${orient};margin:0}`;
+  $('printRoot').innerHTML = pages.join('');
+  setTimeout(() => window.print(), 80);
+}
+
+// ===== ข้อมูลตัวอย่าง (อยู่ในหน่วยความจำเท่านั้น ไม่ถูกบันทึก) =====
+function demoRows() {
+  let seed = 20261217; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const now = parseDateSmart(today()), evs = [['ผู้ประเมินตัวอย่าง ก', 0.25], ['ผู้ประเมินตัวอย่าง ข', 0], ['ผู้ประเมินตัวอย่าง ค', -0.2]], weak = [0.2, 0.1, -0.35, 0.15, 0.05, -0.25], out = [];
+  for (let i = 1; i <= 28; i++) {
+    const start = addDays(now, -(20 + Math.floor(rnd() * 190))); let level = 3.1 + rnd() * 1.65;
+    for (let rd = 1; rd <= 2; rd++) {
+      const day = addDays(start, rd === 1 ? 25 + Math.floor(rnd() * 20) : 75 + Math.floor(rnd() * 25)); if (day > now) break;
+      const [ev, bias] = evs[i % 3], scores = CRITERIA.map((c, ci) => c.items.map(() => Math.max(1, Math.min(5, Math.round(level + bias + weak[ci] + (rnd() - 0.5) * 1.5)))).join('')).join('');
+      const vio = i === 9 ? VIOLATIONS[1] : VIOLATIONS[0], sys = judge(computeScore(scores), vio).system, over = i % 3 === 0 && sys === DECISIONS[2], dec = over ? DECISIONS[1] : sys, id = `demo-${i}-${rd}`;
+      out.push({ id, docNo: `SGP-${isoLocal(day).replace(/-/g, '')}-D${pad(i)}${rd}`, evalDate: isoLocal(day), round: rd, empCode: `TEST${pad(i)}`, empName: `พนักงานตัวอย่าง ${pad(i)}`, startDate: isoLocal(start), evaluator: ev, violation: vio, violationNote: vio === VIOLATIONS[0] ? '' : 'ข้อมูลสมมติ: ได้รับแจ้งว่าออกจากจุดประจำการ อยู่ระหว่างตรวจกล้อง', decision: dec, reason: over ? 'ข้อมูลสมมติ: คะแนนดีขึ้นต่อเนื่อง ขอขยายเวลาติดตาม' : '', followDate: dec === DECISIONS[1] ? isoLocal(addDays(day, 30)) : '', comment: 'ข้อมูลสมมติ: ตั้งใจทำงาน ควรฝึกการรายงานเหตุทางวิทยุเพิ่มเติม', scores, savedAt: isoLocal(day) });
+      level += 0.25; if (dec === DECISIONS[0] || dec === DECISIONS[2]) break;
+    }
+  }
+  return out;
+}
+function toggleDemo() { STATE.demo = STATE.demo ? null : demoRows(); rebuild(); if (STATE.demo) showTab('dash'); }
+
+// ===== ระบบ: เชื่อมต่อ / สำรอง =====
+async function connectUrl() {
+  const u = $('fUrl').value.trim(), ok = /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(u);
+  $('eUrl').textContent = ok ? '' : 'URL ต้องขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้าย /exec'; if (!ok) return;
+  LS.set('url_v2', u); STATE.stamp = ''; STATE.server = []; STATE.demo = null; STATE.loaded = false;
+  await withLoading($('btnUrl'), async () => { await renderSys(true); await loadRows(); });
+  renderSys(false);
+}
+async function migrateLocal() {
+  await ensureRole('staff');
+  let n = 0;
+  for (const x of LS.get('local', [])) {
+    const rec = {}; FIELDS.forEach((k) => { rec[k] = x[k] ?? ''; });
+    await persist(rec, 'save'); // ถึงชีตหรือเข้าคิวแล้วเท่านั้นจึงลบจากเครื่อง
+    LS.set('local', LS.get('local', []).filter((y) => y.id !== x.id)); n++;
+  }
+  await loadRows(true); renderSys(false); toast(`ย้ายข้อมูล ${n} รายการแล้ว`);
+}
+function backupJson() {
+  if (STATE.demo) { toast('ออกจากข้อมูลตัวอย่างก่อนสำรอง', 'warn'); return; }
+  const rows = STATE.rows.map((r) => Object.fromEntries(FIELDS.concat('savedAt').map((k) => [k, r[k]])));
+  saveBlob(new Blob([JSON.stringify({ app: CONFIG.APP_KEY, version: CONFIG.APP_VERSION, rows }, null, 1)], { type: 'application/json' }), `สำรองผลประเมินทดลองงาน_${today()}.json`);
+  toast(`สำรอง ${rows.length} รายการ`);
+}
+async function restoreJson(file) {
+  let j; try { j = JSON.parse(await file.text()); } catch (e) { throw new Error('ไฟล์นี้ไม่ใช่ไฟล์สำรองของระบบ'); }
+  if (!j || j.app !== CONFIG.APP_KEY || !Array.isArray(j.rows)) throw new Error('ไฟล์นี้ไม่ใช่ไฟล์สำรองของระบบ');
+  const cur = LS.get('local', []), ids = new Set(cur.map((x) => x.id)), add = j.rows.filter((r) => r && !normalize(r).bad && !ids.has(r.id)).map((r) => Object.fromEntries(FIELDS.concat('savedAt').map((k) => [k, r[k] ?? ''])));
+  if (!LS.set('local', cur.concat(add))) throw new Error('พื้นที่ในเครื่องไม่พอ นำเข้าไม่สำเร็จ');
+  rebuild(); toast(`นำเข้า ${add.length} รายการ${j.rows.length - add.length ? ` ข้าม ${j.rows.length - add.length} รายการที่ซ้ำหรือไม่ครบ` : ''}`);
+}
+
+// ===== EVENTS =====
+function go(t) { if (t === 'pin') { STATE.syncErr = ''; openSheet(); } else if (t === 'migrate') withLoading(null, migrateLocal); else if (t === 'demo') toggleDemo(); else showTab(t); }
+function handleEvents() {
+  const on = (id, ev, fn) => $(id).addEventListener(ev, fn);
+  on('tabs', 'click', (e) => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
+  document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
+  on('btnTheme', 'click', () => { const t = document.body.dataset.theme === 'dark' ? 'light' : 'dark'; document.body.dataset.theme = t; LS.set('theme', t); });
+  on('btnFx', 'click', () => { const v = document.body.dataset.fx === 'off' ? 'on' : 'off'; LS.set('fx', v); document.body.dataset.fx = v; renderFxBtn(); });
+  on('queueBadge', 'click', () => showTab('sys'));
+  on('segMode', 'click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; const f = STATE.filter; if (f.mode === 'all' && b.dataset.m !== 'all' && b.dataset.m !== 'custom') f.anchor = STATE.rows.slice().sort(byNewest)[0].evalDate; f.mode = b.dataset.m; renderDash(); }); // เปิดที่วันล่าสุดที่มีข้อมูล
+  [['fltAnchor', 'anchor'], ['fltFrom', 'from'], ['fltTo', 'to'], ['fltEval', 'evaluator'], ['fltBasis', 'basis']].forEach(([id, k]) => on(id, 'change', (e) => { if (!e.target.value && k !== 'evaluator') return; STATE.filter[k] = e.target.value; renderDash(); }));
+  on('btnReload', 'click', (e) => withLoading(e.currentTarget, () => loadRows()));
+  on('btnExec', 'click', () => { if (!currentView().s.n) { toast('ช่วงนี้ไม่มีข้อมูลให้ออกรายงาน', 'warn'); return; } openReport(execReport(), 'landscape', `สรุปผลทดลองงาน_รปภ_${today()}`); });
+  on('dashBody', 'click', (e) => { const b = e.target.closest('[data-id]'); if (b) openDetail(b.dataset.id); });
+  on('tBody', 'click', (e) => { const b = e.target.closest('[data-id]'); if (b) openDetail(b.dataset.id); });
+  on('qSearch', 'input', () => { STATE.page = 1; renderList(); }); on('qDec', 'change', () => { STATE.page = 1; renderList(); }); on('qSort', 'change', renderList);
+  on('pager', 'click', (e) => { const b = e.target.closest('[data-p]'); if (b) { STATE.page += Number(b.dataset.p); renderList(); } });
+  on('btnCsv', 'click', exportCsv);
+  on('fForm', 'input', onFormInput); on('fForm', 'change', onFormInput);
+  on('fForm', 'submit', (e) => { e.preventDefault(); submitForm(); });
+  on('fForm', 'keydown', (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); }); // กันกด Enter แล้วบันทึกทั้งที่ยังกรอกไม่เสร็จ
+  on('liveBar', 'click', (e) => { if (e.target.closest('#btnNext')) gotoNextItem(); });
+  on('btnClear', 'click', async () => { if (await ask({ title: 'ล้างฟอร์ม?', text: 'คะแนนและข้อความที่กรอกไว้ในแบบนี้จะหายทั้งหมด', ok: 'ล้างฟอร์ม', danger: true })) { clearTimeout(draftT); LS.del('draft'); STATE.draftId = ''; resetForm(); window.scrollTo(0, 0); } });
+  on('btnCancelEdit', 'click', () => { resetForm(); restoreDraft(); showTab('list'); });
+  on('btnUrl', 'click', connectUrl);
+  on('btnUrlOff', 'click', async () => { if (Queue.load().length) { toast('ยังมีรายการรอส่งขึ้นชีต กรุณาส่งให้หมดก่อน', 'warn'); return; } LS.set('url_v2', ''); STATE.server = []; STATE.stamp = ''; rebuild(); });
+  on('btnPing', 'click', (e) => withLoading(e.currentTarget, () => renderSys(true)));
+  on('btnPin', 'click', (e) => withLoading(e.currentTarget, async () => { setPin(''); LS.del('pin'); ROLE = { pin: '', role: '' }; await loadRows(); }));
+  on('btnFlush', 'click', (e) => withLoading(e.currentTarget, async () => { await ensureRole('staff'); const n = await flushQueue(); toast(n ? `ส่งสำเร็จ ${n} รายการ` : 'ยังส่งไม่ได้ ดูสาเหตุใต้ปุ่ม', n ? 'ok' : 'warn'); renderSys(false); }));
+  on('btnMigrate', 'click', (e) => withLoading(e.currentTarget, migrateLocal));
+  on('queueList', 'click', async (e) => {
+    const r = e.target.closest('[data-retry]'), x = e.target.closest('[data-drop]');
+    if (r) { Queue.save(Queue.load().map((q) => (q.qid === r.dataset.retry ? { ...q, failed: false } : q))); $('btnFlush').click(); }
+    if (x && await ask({ title: 'ลบออกจากคิว?', text: 'รายการนี้ยังไม่ถึงชีต ลบแล้วจะกู้คืนไม่ได้', ok: 'ลบ', danger: true })) { Queue.remove(x.dataset.drop); rebuild(); }
+  });
+  on('btnBackup', 'click', backupJson); on('btnRestore', 'click', () => $('fRestore').click());
+  on('fRestore', 'change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) withLoading($('btnRestore'), () => restoreJson(f)); });
+  on('btnDemo', 'click', toggleDemo);
+  window.addEventListener('online', () => flushQueue()); setInterval(() => { if (Queue.load().some((x) => !x.failed)) flushQueue(); }, 60000);
+  window.addEventListener('beforeunload', (e) => { if (FLUSHING || (APP_BUSY && online())) e.preventDefault(); });
+}
+
+const renderFxBtn = () => { $('btnFx').textContent = document.body.dataset.fx === 'off' ? 'เปิดเอฟเฟกต์' : 'ปิดเอฟเฟกต์'; };
+
+// ===== INIT =====
+const ICON = document.querySelector('link[rel="icon"]').href;
+function init() {
+  document.body.dataset.theme = LS.get('theme', 'light');
+  // ค่าเริ่มต้นตามการตั้งค่า "ลดการเคลื่อนไหว" ของเครื่อง · ผู้ใช้เปลี่ยนเองได้ที่แท็บ ระบบ
+  document.body.dataset.fx = LS.get('fx', matchMedia('(prefers-reduced-motion:reduce)').matches ? 'off' : 'on'); renderFxBtn();
+  document.querySelectorAll('[data-org]').forEach((e) => { e.textContent = CONFIG.ORG; });
+  $('qDec').innerHTML = '<option value="">ทั้งหมด</option>' + DECISIONS.map((d) => `<option>${esc(d)}</option>`).join('');
+  initForm(); handleEvents(); renderRule(); rebuild(); restoreDraft();
+  autoSync(); // เริ่มดึงตั้งแต่หน้าโลโก้ (ถ้าจำ PIN ไว้) เข้าแล้วเห็นข้อมูลทันที
+  setInterval(autoSync, CONFIG.REFRESH_MS);
+  document.addEventListener('visibilitychange', autoSync);
+  window.addEventListener('app:unlock', () => { if (STATE.tab === 'dash') { if (STATE.rows.length) renderDash(); } });
+  window.addEventListener('app:unlock', () => { if (online()) checkBackend().then((r) => { if (r && r.pinRequired && !getPin() && !STATE.demo) openSheet(); }); }, { once: true });
+}
+init();
+</script>
+<script>
+// ===== SPLASH / IDLE LOCK =====
+(function splashIdle() {
+  const AUTO_ENTER_MS = 3900;          // ให้เห็นฉากเปิดจบ แล้วเข้าเอง
+  const IDLE_MS = 4 * 60 * 1000;       // 3–5 นาที
+  const sp = document.getElementById('splash');
+  if (!sp) return;
+  const bar = document.getElementById('splashBar');
+  const clock = document.getElementById('splashClock');
+  let locked = true, enterT = null, idleT = null, barT = null, hiddenAt = 0, started = 0;
+
+  function tickClock() {
+    if (!clock) return;
+    const d = new Date();
+    clock.innerHTML = `<div class="sp-time">${time24(d)}:${pad(d.getSeconds())}</div><div class="sp-date">วัน${TH_DAYS[d.getDay()]}ที่ ${thaiDate(d)}</div>`;
+  }
+  function startAuto() {
+    clearTimeout(enterT); clearInterval(barT);
+    started = Date.now();
+    if (bar) barT = setInterval(() => { bar.style.width = Math.min(100, ((Date.now() - started) / AUTO_ENTER_MS) * 100) + '%'; }, 60);
+    enterT = setTimeout(unlock, AUTO_ENTER_MS);
+  }
+  function unlock() {
+    if (!locked) return;
+    locked = false;
+    clearTimeout(enterT); clearInterval(barT);
+    if (bar) bar.style.width = '100%';
+    sp.classList.add('hide');
+    document.body.classList.remove('locked');
+    resetIdle();
+    window.dispatchEvent(new Event('app:unlock'));
+  }
+  function lock() {
+    if (APP_BUSY) { resetIdle(); return; } // ห้ามล็อกระหว่างบันทึก/export
+    locked = true;
+    clearTimeout(idleT);
+    sp.classList.remove('hide');
+    document.body.classList.add('locked');
+    window.dispatchEvent(new Event('app:lock')); // ให้แอปปิด modal/ล้างฟอร์ม/กลับหน้าแรก
+    startAuto();
+  }
+  function resetIdle() { if (locked) return; clearTimeout(idleT); idleT = setTimeout(lock, IDLE_MS); }
+
+  // หน้าต่างรายงานเปิดอยู่ก็นับเป็นการใช้งาน (event ยังส่งถึง window)
+  ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll', 'input'].forEach((ev) =>
+    window.addEventListener(ev, () => { if (!locked) resetIdle(); }, { passive: true, capture: true }));
+  sp.addEventListener('click', unlock);
+  document.addEventListener('keydown', (e) => { if (locked && (e.key === 'Enter' || e.key === ' ')) unlock(); });
+  // ไม่ล็อกทันทีเมื่อแท็บถูกซ่อน: การเปิดกล้องถ่ายรูปทำให้แท็บถูกซ่อนชั่วคราว
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!locked && hiddenAt && Date.now() - hiddenAt >= IDLE_MS) lock(); else resetIdle();
+    hiddenAt = 0;
+  });
+  tickClock(); setInterval(tickClock, 1000);
+  document.body.classList.add('locked');
+  startAuto();
+})();
+
+// ===== เอฟเฟกต์พื้นหลัง (canvas) — วาดเฉพาะชั้นที่กำลังเห็น หยุดเมื่อสลับแท็บ/ปิดเอฟเฟกต์ เพื่อไม่กินแบต =====
+(function effects() {
+  const COLORS = ['#ff2e93', '#8b3dff', '#00b7ff', '#00d69a', '#ffb300', '#ff5c38']; // 6 สี = 6 หมวดประเมิน
+  // จุดเรืองแสงวาดไว้ครั้งเดียวแล้วใช้ซ้ำ (เร็วกว่า shadowBlur ทุกเฟรมมาก)
+  const sprites = COLORS.concat('#ffffff').map((c) => { const s = document.createElement('canvas'); s.width = s.height = 64; const g = s.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#ffffff'); r.addColorStop(0.18, c); r.addColorStop(0.45, c + '66'); r.addColorStop(1, c + '00'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return s; });
+  const dot = (g, i, x, y, r, a) => { g.globalAlpha = a; g.drawImage(sprites[i], x - r, y - r, r * 2, r * 2); };
+  const layer = (cv) => ({ cv, g: cv.getContext('2d'), w: 0, h: 0 });
+  const sp = layer(document.querySelector('#splash > canvas')), bg = layer(document.querySelector('#bgfx canvas')), splash = document.getElementById('splash');
+  let nodes = [], stars = [], t0 = performance.now(), last = 0, wasSplash = false;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function size() {
+    const k = Math.min(window.devicePixelRatio || 1, 1.5);
+    [sp, bg].forEach((l) => { l.w = innerWidth; l.h = innerHeight; l.cv.width = l.w * k; l.cv.height = l.h * k; l.g.setTransform(k, 0, 0, k, 0, 0); });
+    const n = Math.round(Math.min(46, Math.max(16, (innerWidth * innerHeight) / 26000)));
+    nodes = Array.from({ length: n }, (_, i) => ({ x: rnd(0, bg.w), y: rnd(0, bg.h), vx: rnd(-16, 16), vy: rnd(-22, -6), r: rnd(7, 20), c: i % 6, p: rnd(0, 6.3) }));
+    stars = Array.from({ length: 70 }, (_, i) => ({ a: rnd(0, 6.3), d: rnd(0, 1), v: rnd(0.12, 0.34), r: rnd(3, 9), c: i % 7 }));
+  }
+  // หน้าเข้าระบบ: 31 จุด (= 31 ข้อประเมิน) ใน 6 วงสี หมุนเข้าหาโลโก้ + ประกายพุ่งออกจากกลางจอ
+  function drawSplash(t, dt) {
+    const { g, w, h } = sp, cx = w / 2, logo = document.querySelector('.sp-logo').getBoundingClientRect(), cy = logo.top + logo.height / 2, R = Math.max(w, h) * 0.75;
+    g.clearRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
+    stars.forEach((s) => { s.d += s.v * dt; if (s.d > 1) { s.d = 0; s.a = rnd(0, 6.3); } const d = 60 + s.d * s.d * R; dot(g, s.c, cx + Math.cos(s.a) * d, cy + Math.sin(s.a) * d, s.r * (0.5 + s.d * 1.6), Math.min(1, s.d * 4) * (1 - s.d)); });
+    const come = 1 - Math.pow(1 - Math.min(1, t / 1.6), 3);
+    [4, 5, 5, 5, 7, 5].forEach((n, ring) => { for (let i = 0; i < n; i++) for (let q = 0; q < 7; q++) { // q = หางของจุด
+      const dir = ring % 2 ? -1 : 1, a = (i / n) * 6.283 + dir * (t * (0.9 - ring * 0.08) - q * 0.045) + (1 - come) * 4 * dir, rad = logo.width * (0.56 + ring * 0.085) + (1 - come) * R;
+      dot(g, ring, cx + Math.cos(a) * rad, cy + Math.sin(a) * rad * 0.96, 11 - q * 1.2, 0.95 - q * 0.13);
+    } });
+    g.globalCompositeOperation = 'source-over';
+  }
+  // พื้นหลังแอป: จุดสีลอยขึ้นช้า ๆ มีเส้นเชื่อมเมื่ออยู่ใกล้กัน — จางพอให้อ่านตัวเลขสบายตา
+  function drawBg(t, dt) {
+    const { g, w, h } = bg, dark = document.body.dataset.theme === 'dark', k = dark ? 0.75 : 0.6;
+    g.clearRect(0, 0, w, h);
+    nodes.forEach((n) => { n.x += (n.vx + Math.sin(t * 0.5 + n.p) * 8) * dt; n.y += n.vy * dt; if (n.y < -30) { n.y = h + 30; n.x = rnd(0, w); } if (n.x < -30) n.x = w + 30; if (n.x > w + 30) n.x = -30; });
+    g.lineWidth = 1.2;
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j], d = Math.hypot(a.x - b.x, a.y - b.y); if (d < 150) { g.globalAlpha = (1 - d / 150) * 0.45 * k; g.strokeStyle = COLORS[a.c]; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); } }
+    nodes.forEach((n) => dot(g, n.c, n.x, n.y, n.r * (1 + 0.2 * Math.sin(t * 1.4 + n.p)), k));
+    g.globalAlpha = 1;
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const on = !splash.classList.contains('hide');
+    if (on && !wasSplash) t0 = now; // กลับมาหน้าเข้าระบบ = เล่นฉากเปิดใหม่
+    wasSplash = on;
+    if (document.hidden || document.body.dataset.fx === 'off' || APP_BUSY && !on || now - last < (on ? 15 : 32)) return; // พื้นหลังแอป ~30 เฟรม/วินาที พอแล้ว
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (on) drawSplash((now - t0) / 1000, dt); else drawBg(now / 1000, dt);
+  }
+  window.addEventListener('resize', size); size(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
