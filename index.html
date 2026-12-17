@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <!--
-  ระบบ: ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย (SBK) · SBK_Guard_Probation_v3.html · คู่กับ Code_Guard_Probation_v1.gs
+  ระบบ: ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย (SBK) · SBK_Guard_Probation_v4.html · คู่กับ Code_Guard_Probation_v1.gs
   PROJECT (ย่อ): ฟอร์ม 31 ข้อ 6 หมวด + แดชบอร์ด + รายงาน A4 ในไฟล์เดียว · เก็บใน Google Sheets หรือในเครื่อง · รายละเอียดใน PROJECT.md
-  v3 (17 ธ.ค. 2569): แยกสิทธิ์บนหน้าจอ ผู้ประเมิน = ดู/บันทึก · หัวหน้า = แก้ไข/ลบ/ส่งออก/สำรอง
+  v4 (17 ธ.ค. 2569): เปลี่ยนคำเรียกสิทธิ์ "หัวหน้า" เป็น "Admin" ทั้งแอป
+  v3 (17 ธ.ค. 2569): แยกสิทธิ์บนหน้าจอ ผู้ประเมิน = ดู/บันทึก · Admin = แก้ไข/ลบ/ส่งออก/สำรอง
   v2 (17 ธ.ค. 2569): ฝัง URL Apps Script, ซิงค์อัตโนมัติทุก 1 นาที, จำ PIN ผู้ประเมินได้, หน้าเข้าระบบและพื้นหลังเคลื่อนไหวชุดใหม่
   v1 (17 ธ.ค. 2569): เวอร์ชันแรก
   วิธีใช้: เปิดไฟล์ → ใส่ PIN ผู้ประเมิน → ข้อมูลบันทึกและดึงจาก Google Sheets อัตโนมัติ
@@ -290,7 +291,7 @@
         <div class="row"><button class="btn" id="btnUrl" type="button">บันทึกและเชื่อมต่อ</button><button class="btn ghost" id="btnUrlOff" type="button">กลับไปเก็บในเครื่อง</button></div></div>
       <div class="card stack"><h3>สถานะระบบ</h3><div class="tw" id="health"></div><div class="row"><button class="btn ghost" id="btnPing" type="button">ตรวจอีกครั้ง</button><button class="btn ghost" id="btnPin" type="button">ใส่ PIN</button><button class="btn" id="btnFlush" type="button">ส่งรายการที่รอ</button><button class="btn" id="btnMigrate" type="button" hidden></button></div><div id="queueList" class="stack" style="gap:8px"></div></div>
       <div class="card stack" id="cardBackup"><h3>สำรองข้อมูล</h3><p class="small muted">ไฟล์สำรองมีผลประเมินรายบุคคล ควรเก็บในที่ที่จำกัดสิทธิ์</p><div class="row"><button class="btn ghost" id="btnBackup" type="button">ดาวน์โหลดไฟล์สำรอง (JSON)</button><button class="btn ghost" id="btnRestore" type="button">นำเข้าไฟล์สำรอง</button><input type="file" id="fRestore" accept=".json,application/json" hidden></div></div>
-      <div class="card stack"><h3>สิทธิ์การใช้งาน</h3><div class="tw"><table><thead><tr><th>ทำได้</th><th>ผู้ประเมิน</th><th>หัวหน้า</th></tr></thead><tbody><tr><td>ดูผลและออกรายงาน A4</td><td>ได้</td><td>ได้</td></tr><tr><td>บันทึกผลประเมินใหม่</td><td>ได้</td><td>ได้</td></tr><tr><td>แก้ไขและลบผลประเมิน</td><td>ไม่ได้</td><td>ได้</td></tr><tr><td>ส่งออก CSV และสำรองข้อมูล</td><td>ไม่ได้</td><td>ได้</td></tr></tbody></table></div></div>
+      <div class="card stack"><h3>สิทธิ์การใช้งาน</h3><div class="tw"><table><thead><tr><th>ทำได้</th><th>ผู้ประเมิน</th><th>Admin</th></tr></thead><tbody><tr><td>ดูผลและออกรายงาน A4</td><td>ได้</td><td>ได้</td></tr><tr><td>บันทึกผลประเมินใหม่</td><td>ได้</td><td>ได้</td></tr><tr><td>แก้ไขและลบผลประเมิน</td><td>ไม่ได้</td><td>ได้</td></tr><tr><td>ส่งออก CSV และสำรองข้อมูล</td><td>ไม่ได้</td><td>ได้</td></tr></tbody></table></div></div>
       <div class="card stack"><h3>เอฟเฟกต์และอนิเมชัน</h3><p class="small muted">ปิดได้หากเครื่องช้าหรือต้องการประหยัดแบตเตอรี่ ตัวเลขและรายงานเหมือนเดิม</p><div class="row"><button class="btn ghost" id="btnFx" type="button"></button></div></div>
       <div class="card stack"><h3>ข้อมูลตัวอย่าง</h3><p class="small muted">ดูหน้าตาแดชบอร์ดและรายงานด้วยรายชื่อสมมติ โดยไม่บันทึกลงระบบ</p><div class="row"><button class="btn ghost" id="btnDemo" type="button">แสดงข้อมูลตัวอย่าง</button></div></div>
     </div>
@@ -353,8 +354,8 @@ function judge(calc, violation) {
 const CONFIG = {
   APP_NAME: 'ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย',
   ORG: 'แผนกรักษาความปลอดภัย ศูนย์การค้าซีคอนบางแค',
-  APP_VERSION: 'v3',
-  BACKEND_VERSION: 'v1',      // Code.gs ยังเป็น v1 (v2–v3 แก้เฉพาะหน้าเว็บ ไม่ต้อง Deploy ใหม่)
+  APP_VERSION: 'v4',
+  BACKEND_VERSION: 'v1',      // Code.gs ยังเป็น v1 (v2–v4 แก้เฉพาะหน้าเว็บ ไม่ต้อง Deploy ใหม่)
   API_URL: 'https://script.google.com/macros/s/AKfycbxzjuLYvnukfgl2dNNI434kevVpiTsqQR-sUQkRuAPEGgJRItzLIkjugBoGNl-vQ-8_jA/exec', // Web App ที่ฝังไว้ ทุกเครื่องเชื่อมชีตเดียวกันทันที
   REFRESH_MS: 60000,          // ดึงข้อมูลใหม่อัตโนมัติทุก 1 นาที (เฉพาะตอนเปิดหน้าจออยู่)
   APP_KEY: 'sbk_guard_probation',
@@ -463,7 +464,7 @@ const LS = {
 };
 // PIN เก็บเฉพาะแท็บนี้ ปิดแท็บแล้วหาย (เครื่องส่วนกลางใช้ร่วมกันหลายคน)
 let PIN_MEM = '';
-// เลือก "จำ PIN" ได้เฉพาะ PIN ผู้ประเมิน · PIN หัวหน้า (แก้ไข/ลบ) ไม่จำข้ามแท็บ กันคนอื่นใช้เครื่องลบข้อมูล
+// เลือก "จำ PIN" ได้เฉพาะ PIN ผู้ประเมิน · PIN Admin (แก้ไข/ลบ) ไม่จำข้ามแท็บ กันคนอื่นใช้เครื่องลบข้อมูล
 const getPin = () => { let s = ''; try { s = sessionStorage.getItem(CONFIG.APP_KEY + '_pin'); } catch (e) { /* ใช้ค่าในหน่วยความจำ */ } return s || PIN_MEM || LS.get('pin', ''); };
 const setPin = (p) => { PIN_MEM = p; try { sessionStorage.setItem(CONFIG.APP_KEY + '_pin', p); } catch (e) { /* ใช้ค่าในหน่วยความจำ */ } };
 const apiUrl = () => LS.get('url_v2', null) ?? CONFIG.API_URL;
@@ -480,7 +481,7 @@ function jsonp(url, params = {}, timeoutMs = 20000) {
     const finish = () => { done = true; clearTimeout(timer); s.remove(); window[cb] = () => {}; setTimeout(() => { delete window[cb]; }, 120000); };
     const fail = (msg, code) => { if (done) return; finish(); const e = new Error(msg); e.code = code; reject(e); };
     timer = setTimeout(() => fail('หมดเวลาเชื่อมต่อเซิร์ฟเวอร์ กรุณาลองใหม่', 'NET'), timeoutMs);
-    window[cb] = (data) => { if (!done) { finish(); resolve(data); } };
+    window[cb] = (data) => { if (!done) { finish(); if (data && data.error) data.error = String(data.error).replace('PIN หัวหน้า', 'PIN Admin'); resolve(data); } }; // Code.gs v1 ยังใช้คำเดิม แปลงที่นี่จึงไม่ต้อง Deploy ใหม่
     s.onerror = () => fail('เชื่อมต่อ Apps Script ไม่ได้ ตรวจ URL การ Deploy และอินเทอร์เน็ต', 'NET');
     // โหลดเสร็จแต่ไม่เรียก callback = Google ส่งหน้าเว็บมาแทนข้อมูล → แจ้งทันที ไม่ต้องรอหมดเวลา
     s.onload = () => setTimeout(() => fail('Apps Script ตอบกลับเป็นหน้าเว็บแทนข้อมูล ตรวจว่า Deploy เป็น Anyone กด Authorize แล้ว และ URL ลงท้าย /exec', 'HTML'), 0);
@@ -536,26 +537,26 @@ async function ensureRole(level) {
   const okNow = () => !!getPin() && ROLE.pin === getPin() && (level === 'staff' || ROLE.role === 'admin');
   if (okNow()) return;
   if (getPin() && await checkRole() && okNow()) return;
-  const before = ROLE.pin === getPin() ? getPin() : ''; // PIN เดิมที่ใช้ได้ — คืนให้เมื่อยกเลิกหรือใส่ PIN หัวหน้าผิด
-  const intro = level === 'admin' ? 'การแก้ไขและลบผลประเมินทำได้เฉพาะหัวหน้า' : 'ผลประเมินเป็นข้อมูลบุคคล จึงต้องใส่ PIN ก่อนใช้งาน';
+  const before = ROLE.pin === getPin() ? getPin() : ''; // PIN เดิมที่ใช้ได้ — คืนให้เมื่อยกเลิกหรือใส่ PIN Adminผิด
+  const intro = level === 'admin' ? 'การแก้ไขและลบผลประเมินทำได้เฉพาะ Admin' : 'ผลประเมินเป็นข้อมูลบุคคล จึงต้องใส่ PIN ก่อนใช้งาน';
   try {
     for (let i = 0; i < 4; i++) {
-      const pin = await ask({ title: level === 'admin' ? 'ใส่ PIN หัวหน้า' : 'ใส่ PIN', text: i ? 'PIN นี้ไม่ถูกต้องหรือสิทธิ์ไม่พอ กรุณาใส่ใหม่' : intro, ok: 'ยืนยัน', input: 'PIN', remember: level === 'staff' });
+      const pin = await ask({ title: level === 'admin' ? 'ใส่ PIN Admin' : 'ใส่ PIN', text: i ? 'PIN นี้ไม่ถูกต้องหรือสิทธิ์ไม่พอ กรุณาใส่ใหม่' : intro, ok: 'ยืนยัน', input: 'PIN', remember: level === 'staff' });
       if (!pin) { const e = new Error('ยกเลิก'); e.code = 'CANCEL'; throw e; }
       const remember = ASK_REMEMBER; setPin(pin);
       if (!(await checkRole()) || !okNow()) continue;
-      if (ROLE.role === 'admin') { if (before) STAFF_PIN = before; if (remember) toast('ระบบไม่จำ PIN หัวหน้าไว้ในเครื่อง เพื่อความปลอดภัย', 'info'); }
+      if (ROLE.role === 'admin') { if (before) STAFF_PIN = before; if (remember) toast('ระบบไม่จำ PIN Admin ไว้ในเครื่อง เพื่อความปลอดภัย', 'info'); }
       else if (remember) LS.set('pin', pin);
       return;
     }
-    throw new Error('ใส่ PIN ไม่ถูกต้องหลายครั้ง กรุณาสอบถามหัวหน้า');
+    throw new Error('ใส่ PIN ไม่ถูกต้องหลายครั้ง กรุณาสอบถาม Admin');
   } catch (e) {
     if (getPin() !== before) { setPin(before); ROLE = { pin: before, role: before ? 'staff' : '' }; applyRole(); }
     throw e;
   }
 }
-let STAFF_PIN = ''; // PIN ผู้ประเมินที่ใช้อยู่ก่อนเข้าสิทธิ์หัวหน้า
-function leaveAdmin() { // ออกจากสิทธิ์หัวหน้า กลับเป็นผู้ประเมิน (หรือหน้าใส่ PIN ถ้าเข้ามาด้วย PIN หัวหน้าตั้งแต่แรก)
+let STAFF_PIN = ''; // PIN ผู้ประเมินที่ใช้อยู่ก่อนเข้าสิทธิ์ Admin
+function leaveAdmin() { // ออกจากสิทธิ์ Admin กลับเป็นผู้ประเมิน (หรือหน้าใส่ PIN ถ้าเข้ามาด้วย PIN Adminตั้งแต่แรก)
   if (!online() || ROLE.role !== 'admin') return;
   setPin(STAFF_PIN); STAFF_PIN = '';
   const p = getPin(); ROLE = { pin: p, role: p ? 'staff' : '' };
@@ -566,8 +567,8 @@ function leaveAdmin() { // ออกจากสิทธิ์หัวหน�
 }
 function applyRole() {
   const b = $('roleBadge'), known = online() && !STATE.demo && ROLE.role && ROLE.pin === getPin(), adm = isAdmin();
-  b.hidden = !known; b.textContent = adm ? 'หัวหน้า · ออก' : 'ผู้ประเมิน';
-  b.setAttribute('aria-label', adm ? 'ออกจากสิทธิ์หัวหน้า' : 'ผู้ประเมิน แตะเพื่อเข้าสิทธิ์หัวหน้า');
+  b.hidden = !known; b.textContent = adm ? 'Admin · ออก' : 'ผู้ประเมิน';
+  b.setAttribute('aria-label', adm ? 'ออกจากสิทธิ์ Admin' : 'ผู้ประเมิน แตะเพื่อเข้าสิทธิ์ Admin');
   b.style.background = adm ? '#f5b52e' : ''; b.style.color = adm ? '#23085a' : '';
   $('btnCsv').hidden = $('cardBackup').hidden = !adm;
 }
@@ -886,7 +887,7 @@ function openDetail(id) {
     <div class="g2"><div class="stack" style="gap:10px">${catBars(recCats(r))}</div><div class="stack" style="gap:10px;align-content:start"><h3>เงื่อนไขพิเศษ</h3>${condHTML(r)}${r.violationNote ? `<p class="small">${esc(r.violationNote)}</p>` : ''}<h3>ความคิดเห็น</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.comment || 'ไม่ได้ระบุ')}</p></div></div>
     ${hist.length > 1 ? `<div><h3>ประวัติการประเมิน</h3><div class="tw"><table><thead><tr><th>ครั้งที่</th><th>วันที่</th><th class="n">คะแนน</th><th>ผลการพิจารณา</th></tr></thead><tbody>${hist.map((h) => `<tr><td>${h.round}${h.id === r.id ? ' (รายการนี้)' : ''}</td><td>${esc(thaiDate(h.evalDate, true))}</td><td class="n"><b>${h.total.toFixed(2)}%</b></td><td>${decTag(h.decision)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
     <details><summary style="cursor:pointer;font-weight:700;min-height:44px">คะแนนรายข้อ ${ITEM_COUNT} ข้อ</summary><div class="tw"><table><tbody>${r.calc.cats.map((c, i) => c.vals.map((v, k) => `<tr><td class="num">${i + 1}.${k + 1}</td><td>${esc(CRITERIA[i].items[k])}</td><td class="n"><b>${v}</b> ${SCALE[v]}</td></tr>`).join('')).join('')}</tbody></table></div></details>
-    ${STATE.demo ? '' : r.pending ? '<p class="muted small">รายการนี้รอส่งขึ้นชีต แก้ไขหรือลบได้หลังส่งสำเร็จ</p>' : isAdmin() ? '<div class="row"><button class="btn ghost" type="button" data-a="edit">แก้ไข</button><button class="btn danger" type="button" data-a="del">ลบรายการ</button></div>' : '<p class="muted small">แก้ไขและลบได้เฉพาะหัวหน้า <button class="linkish" type="button" data-a="admin" style="margin-left:6px">เข้าสิทธิ์หัวหน้า</button></p>'}</div>`;
+    ${STATE.demo ? '' : r.pending ? '<p class="muted small">รายการนี้รอส่งขึ้นชีต แก้ไขหรือลบได้หลังส่งสำเร็จ</p>' : isAdmin() ? '<div class="row"><button class="btn ghost" type="button" data-a="edit">แก้ไข</button><button class="btn danger" type="button" data-a="del">ลบรายการ</button></div>' : '<p class="muted small">แก้ไขและลบได้เฉพาะ Admin <button class="linkish" type="button" data-a="admin" style="margin-left:6px">เข้าสิทธิ์ Admin</button></p>'}</div>`;
   d.onclick = (e) => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a;
@@ -1283,7 +1284,7 @@ function handleEvents() {
   document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
   on('btnTheme', 'click', () => { const t = document.body.dataset.theme === 'dark' ? 'light' : 'dark'; document.body.dataset.theme = t; LS.set('theme', t); });
   on('btnFx', 'click', () => { const v = document.body.dataset.fx === 'off' ? 'on' : 'off'; LS.set('fx', v); document.body.dataset.fx = v; renderFxBtn(); });
-  on('roleBadge', 'click', (e) => { if (isAdmin()) { leaveAdmin(); toast('ออกจากสิทธิ์หัวหน้าแล้ว', 'info'); } else withLoading(null, async () => { await ensureRole('admin'); toast('เข้าสิทธิ์หัวหน้าแล้ว แก้ไขและลบได้'); }); });
+  on('roleBadge', 'click', (e) => { if (isAdmin()) { leaveAdmin(); toast('ออกจากสิทธิ์ Admin แล้ว', 'info'); } else withLoading(null, async () => { await ensureRole('admin'); toast('เข้าสิทธิ์ Admin แล้ว แก้ไขและลบได้'); }); });
   on('queueBadge', 'click', () => showTab('sys'));
   on('segMode', 'click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; const f = STATE.filter; if (f.mode === 'all' && b.dataset.m !== 'all' && b.dataset.m !== 'custom') f.anchor = STATE.rows.slice().sort(byNewest)[0].evalDate; f.mode = b.dataset.m; renderDash(); }); // เปิดที่วันล่าสุดที่มีข้อมูล
   [['fltAnchor', 'anchor'], ['fltFrom', 'from'], ['fltTo', 'to'], ['fltEval', 'evaluator'], ['fltBasis', 'basis']].forEach(([id, k]) => on(id, 'change', (e) => { if (!e.target.value && k !== 'evaluator') return; STATE.filter[k] = e.target.value; renderDash(); }));
@@ -1334,7 +1335,7 @@ function init() {
   document.addEventListener('visibilitychange', autoSync);
   window.addEventListener('app:unlock', () => { if (STATE.tab === 'dash') { if (STATE.rows.length) renderDash(); } });
   window.addEventListener('app:unlock', () => { if (online()) checkBackend().then((r) => { if (r && r.pinRequired && !getPin() && !STATE.demo) openSheet(); }); }, { once: true });
-  window.addEventListener('app:lock', leaveAdmin); // วางเครื่องทิ้งไว้ 4 นาที = หมดสิทธิ์หัวหน้าเอง
+  window.addEventListener('app:lock', leaveAdmin); // วางเครื่องทิ้งไว้ 4 นาที = หมดสิทธิ์ Adminเอง
   window.addEventListener('app:unlock', () => { if (online() && STATE.hadLoad && !getPin() && !STATE.demo) openSheet(); });
 }
 init();
