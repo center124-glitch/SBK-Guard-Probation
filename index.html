@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!--
-  ระบบ: ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย (SBK) · SBK_Guard_Probation_v4.html · คู่กับ Code_Guard_Probation_v1.gs
+  ระบบ: ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย (SBK) · SBK_Guard_Probation_v5.html · คู่กับ Code_Guard_Probation_v1.gs
   PROJECT (ย่อ): ฟอร์ม 31 ข้อ 6 หมวด + แดชบอร์ด + รายงาน A4 ในไฟล์เดียว · เก็บใน Google Sheets หรือในเครื่อง · รายละเอียดใน PROJECT.md
+  v5 (17 ธ.ค. 2569): เมนู ระบบ แสดงเฉพาะ Admin · ผู้ประเมินส่งรายการค้างจากป้าย "รอส่ง"
   v4 (17 ธ.ค. 2569): เปลี่ยนคำเรียกสิทธิ์ "หัวหน้า" เป็น "Admin" ทั้งแอป
   v3 (17 ธ.ค. 2569): แยกสิทธิ์บนหน้าจอ ผู้ประเมิน = ดู/บันทึก · Admin = แก้ไข/ลบ/ส่งออก/สำรอง
   v2 (17 ธ.ค. 2569): ฝัง URL Apps Script, ซิงค์อัตโนมัติทุก 1 นาที, จำ PIN ผู้ประเมินได้, หน้าเข้าระบบและพื้นหลังเคลื่อนไหวชุดใหม่
@@ -209,7 +210,7 @@
     <button type="button" data-tab="form"><svg viewBox="0 0 24 24"><path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8.5 14l2.5 2.5 4.5-5"/></svg>ประเมิน</button>
     <button type="button" data-tab="list"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>ผลประเมิน</button>
     <button type="button" data-tab="rule"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6zM9 12l2 2 4-4"/></svg>เกณฑ์</button>
-    <button type="button" data-tab="sys"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>ระบบ</button>
+    <button type="button" data-tab="sys" id="tabSys" hidden><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>ระบบ</button>
   </nav>
 </header>
 
@@ -291,7 +292,7 @@
         <div class="row"><button class="btn" id="btnUrl" type="button">บันทึกและเชื่อมต่อ</button><button class="btn ghost" id="btnUrlOff" type="button">กลับไปเก็บในเครื่อง</button></div></div>
       <div class="card stack"><h3>สถานะระบบ</h3><div class="tw" id="health"></div><div class="row"><button class="btn ghost" id="btnPing" type="button">ตรวจอีกครั้ง</button><button class="btn ghost" id="btnPin" type="button">ใส่ PIN</button><button class="btn" id="btnFlush" type="button">ส่งรายการที่รอ</button><button class="btn" id="btnMigrate" type="button" hidden></button></div><div id="queueList" class="stack" style="gap:8px"></div></div>
       <div class="card stack" id="cardBackup"><h3>สำรองข้อมูล</h3><p class="small muted">ไฟล์สำรองมีผลประเมินรายบุคคล ควรเก็บในที่ที่จำกัดสิทธิ์</p><div class="row"><button class="btn ghost" id="btnBackup" type="button">ดาวน์โหลดไฟล์สำรอง (JSON)</button><button class="btn ghost" id="btnRestore" type="button">นำเข้าไฟล์สำรอง</button><input type="file" id="fRestore" accept=".json,application/json" hidden></div></div>
-      <div class="card stack"><h3>สิทธิ์การใช้งาน</h3><div class="tw"><table><thead><tr><th>ทำได้</th><th>ผู้ประเมิน</th><th>Admin</th></tr></thead><tbody><tr><td>ดูผลและออกรายงาน A4</td><td>ได้</td><td>ได้</td></tr><tr><td>บันทึกผลประเมินใหม่</td><td>ได้</td><td>ได้</td></tr><tr><td>แก้ไขและลบผลประเมิน</td><td>ไม่ได้</td><td>ได้</td></tr><tr><td>ส่งออก CSV และสำรองข้อมูล</td><td>ไม่ได้</td><td>ได้</td></tr></tbody></table></div></div>
+      <div class="card stack"><h3>สิทธิ์การใช้งาน</h3><div class="tw"><table><thead><tr><th>ทำได้</th><th>ผู้ประเมิน</th><th>Admin</th></tr></thead><tbody><tr><td>ดูผลและออกรายงาน A4</td><td>ได้</td><td>ได้</td></tr><tr><td>บันทึกผลประเมินใหม่</td><td>ได้</td><td>ได้</td></tr><tr><td>แก้ไขและลบผลประเมิน</td><td>ไม่ได้</td><td>ได้</td></tr><tr><td>ส่งออก CSV และสำรองข้อมูล</td><td>ไม่ได้</td><td>ได้</td></tr><tr><td>เมนูระบบ (ตั้งค่าการเชื่อมต่อ)</td><td>ไม่เห็น</td><td>ได้</td></tr></tbody></table></div></div>
       <div class="card stack"><h3>เอฟเฟกต์และอนิเมชัน</h3><p class="small muted">ปิดได้หากเครื่องช้าหรือต้องการประหยัดแบตเตอรี่ ตัวเลขและรายงานเหมือนเดิม</p><div class="row"><button class="btn ghost" id="btnFx" type="button"></button></div></div>
       <div class="card stack"><h3>ข้อมูลตัวอย่าง</h3><p class="small muted">ดูหน้าตาแดชบอร์ดและรายงานด้วยรายชื่อสมมติ โดยไม่บันทึกลงระบบ</p><div class="row"><button class="btn ghost" id="btnDemo" type="button">แสดงข้อมูลตัวอย่าง</button></div></div>
     </div>
@@ -354,8 +355,8 @@ function judge(calc, violation) {
 const CONFIG = {
   APP_NAME: 'ประเมินผลการทดลองงาน พนักงานรักษาความปลอดภัย',
   ORG: 'แผนกรักษาความปลอดภัย ศูนย์การค้าซีคอนบางแค',
-  APP_VERSION: 'v4',
-  BACKEND_VERSION: 'v1',      // Code.gs ยังเป็น v1 (v2–v4 แก้เฉพาะหน้าเว็บ ไม่ต้อง Deploy ใหม่)
+  APP_VERSION: 'v5',
+  BACKEND_VERSION: 'v1',      // Code.gs ยังเป็น v1 (v2–v5 แก้เฉพาะหน้าเว็บ ไม่ต้อง Deploy ใหม่)
   API_URL: 'https://script.google.com/macros/s/AKfycbxzjuLYvnukfgl2dNNI434kevVpiTsqQR-sUQkRuAPEGgJRItzLIkjugBoGNl-vQ-8_jA/exec', // Web App ที่ฝังไว้ ทุกเครื่องเชื่อมชีตเดียวกันทันที
   REFRESH_MS: 60000,          // ดึงข้อมูลใหม่อัตโนมัติทุก 1 นาที (เฉพาะตอนเปิดหน้าจออยู่)
   APP_KEY: 'sbk_guard_probation',
@@ -570,7 +571,8 @@ function applyRole() {
   b.hidden = !known; b.textContent = adm ? 'Admin · ออก' : 'ผู้ประเมิน';
   b.setAttribute('aria-label', adm ? 'ออกจากสิทธิ์ Admin' : 'ผู้ประเมิน แตะเพื่อเข้าสิทธิ์ Admin');
   b.style.background = adm ? '#f5b52e' : ''; b.style.color = adm ? '#23085a' : '';
-  $('btnCsv').hidden = $('cardBackup').hidden = !adm;
+  $('btnCsv').hidden = $('cardBackup').hidden = $('tabSys').hidden = !adm;
+  if (!adm && STATE.tab === 'sys') showTab('dash'); // หมดสิทธิ์ขณะเปิดเมนูระบบอยู่
 }
 
 // ===== OFFLINE QUEUE =====
@@ -1096,6 +1098,7 @@ function modeBanner() {
   }
 }
 function showTab(t) {
+  if (t === 'sys' && !isAdmin()) t = 'dash'; // เมนูระบบเปิดได้เฉพาะ Admin
   STATE.tab = t;
   document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== t; });
   document.querySelectorAll('#tabs button').forEach((b) => { b.classList.toggle('on', b.dataset.tab === t); b.toggleAttribute('aria-current', b.dataset.tab === t); });
@@ -1247,6 +1250,10 @@ function toggleDemo() { STATE.demo = STATE.demo ? null : demoRows(); rebuild(); 
 async function connectUrl() {
   const u = $('fUrl').value.trim(), ok = /^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[\w-]+\/exec$/.test(u);
   $('eUrl').textContent = ok ? '' : 'URL ต้องขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้าย /exec'; if (!ok) return;
+  // ทดสอบก่อนบันทึก: URL ผิดจะทำให้ยืนยันสิทธิ์ไม่ได้ และเข้าเมนูระบบกลับมาแก้ไม่ได้
+  const good = await withLoading($('btnUrl'), async () => { const p = await jsonp(u, { action: 'ping' }); if (!p || !p.ok) throw new Error((p && p.error) || 'เซิร์ฟเวอร์ไม่ตอบ'); return true; });
+  if (!good) { $('eUrl').textContent = 'เชื่อมต่อ URL นี้ไม่ได้ ยังใช้การเชื่อมต่อเดิมอยู่'; return; }
+  ROLE = { pin: '', role: '' };
   LS.set('url_v2', u); STATE.stamp = ''; STATE.server = []; STATE.demo = null; STATE.loaded = false;
   await withLoading($('btnUrl'), async () => { await renderSys(true); await loadRows(); });
   renderSys(false);
@@ -1285,7 +1292,17 @@ function handleEvents() {
   on('btnTheme', 'click', () => { const t = document.body.dataset.theme === 'dark' ? 'light' : 'dark'; document.body.dataset.theme = t; LS.set('theme', t); });
   on('btnFx', 'click', () => { const v = document.body.dataset.fx === 'off' ? 'on' : 'off'; LS.set('fx', v); document.body.dataset.fx = v; renderFxBtn(); });
   on('roleBadge', 'click', (e) => { if (isAdmin()) { leaveAdmin(); toast('ออกจากสิทธิ์ Admin แล้ว', 'info'); } else withLoading(null, async () => { await ensureRole('admin'); toast('เข้าสิทธิ์ Admin แล้ว แก้ไขและลบได้'); }); });
-  on('queueBadge', 'click', () => showTab('sys'));
+  on('queueBadge', 'click', () => { // ผู้ประเมินไม่มีเมนูระบบ จึงส่งซ้ำได้จากป้ายนี้โดยตรง
+    if (isAdmin()) { showTab('sys'); return; }
+    withLoading(null, async () => {
+      toast('กำลังส่งรายการที่รอ…', 'info', 2000);
+      await ensureRole('staff');
+      Queue.save(Queue.load().map((q) => ({ ...q, failed: false })));
+      await flushQueue();
+      const left = Queue.load();
+      toast(left.length ? `ยังส่งไม่ได้ ${left.length} รายการ: ${left[0].err || 'ตรวจอินเทอร์เน็ต'}${left.some((q) => q.failed) ? ' กรุณาแจ้ง Admin' : ''}` : 'ส่งขึ้นชีตครบแล้ว', left.length ? 'warn' : 'ok', 6000);
+    });
+  });
   on('segMode', 'click', (e) => { const b = e.target.closest('[data-m]'); if (!b) return; const f = STATE.filter; if (f.mode === 'all' && b.dataset.m !== 'all' && b.dataset.m !== 'custom') f.anchor = STATE.rows.slice().sort(byNewest)[0].evalDate; f.mode = b.dataset.m; renderDash(); }); // เปิดที่วันล่าสุดที่มีข้อมูล
   [['fltAnchor', 'anchor'], ['fltFrom', 'from'], ['fltTo', 'to'], ['fltEval', 'evaluator'], ['fltBasis', 'basis']].forEach(([id, k]) => on(id, 'change', (e) => { if (!e.target.value && k !== 'evaluator') return; STATE.filter[k] = e.target.value; renderDash(); }));
   on('btnReload', 'click', (e) => withLoading(e.currentTarget, () => loadRows()));
